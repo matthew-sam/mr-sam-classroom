@@ -146,7 +146,7 @@ function problemPrompt(p) {
     if (p.type === 'connectEquation') return 'Given an equation, complete the table and graph the line.';
     if (p.type === 'graph') return formatEquation(p);
     if (p.type === 'extend') return 'Complete the next three (x, y) pairs and find slope (m).';
-    if (p.type === 'outputs' && p.verticalX !== undefined) return 'Find distinct integer outputs for ' + formatEquation(p) + '.';
+    if (p.type === 'outputs' && p.verticalX !== undefined) return 'Find the missing outputs for ' + formatEquation(p) + '.';
     return 'Find the missing outputs for ' + formatEquation({ n: p.n ?? p.rate, d: p.d ?? 1, b: p.b }) + '.'
 }
 function updateTeacher() {

@@ -1,0 +1,190 @@
+/*
+ * FILE: styles/03-lesson.css
+ * DOES: Progress meters, pause and completion styles.
+ * CHANGE HERE: Edit appearance of lesson flow UI.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+/*V10 daily lesson flow; print styles from V9 remain untouched*/
+@media screen {
+    .lesson-progress {
+        max-width: 850px;
+        margin: 0 auto 13px;
+        padding: 15px 19px;
+        border: 1px solid #d8e5e9;
+        border-radius: 13px;
+        background: white;
+    }
+
+    .progress-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 14px;
+        font-weight: 800;
+        margin-bottom: 6px;
+    }
+
+    .progress-label {
+        color: #49606b;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .segment-strip {
+        display: grid;
+        gap: 4px;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        margin-bottom: 11px;
+    }
+
+    .segment-strip span {
+        height: 13px;
+        background: #e9eef1;
+        border-radius: 3px;
+        min-width: 2px;
+    }
+
+    .segment-strip span.done {
+        background: #188668;
+    }
+
+    .segment-strip span.attempt {
+        background: #518bbd;
+    }
+
+    .student-nav.topnav {
+        max-width: 850px;
+        margin: 0 auto 14px;
+    }
+
+    .student-nav.topnav .status {
+        font-weight: 800;
+    }
+
+    .lesson-panel {
+        max-width: 750px;
+        margin: 0 auto 25px;
+        background: white;
+        border: 1px solid #dce5e9;
+        border-radius: 15px;
+        padding: 25px;
+    }
+
+    .lesson-panel h2 {
+        font-size: 24px;
+        margin: 5px 0;
+    }
+
+    .vocab-bank {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 9px;
+        margin: 15px 0;
+    }
+
+    .vocab-term,.vocab-def {
+        border: 2px solid #d3e1e6;
+        border-radius: 11px;
+        background: white;
+        padding: 13px;
+        text-align: left;
+        font-weight: 750;
+        min-height: 60px;
+        touch-action: manipulation;
+    }
+
+    .vocab-term.selected {
+        border-color: #008778;
+        background: #e4f8f2;
+    }
+
+    .vocab-term.used {
+        opacity: .42;
+    }
+
+    .vocab-def {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-weight: 600;
+    }
+
+    .vocab-def.matched {
+        border-color: #65bca0;
+        background: #eaf9f2;
+    }
+
+    .vocab-tip {
+        font-size: 13px;
+        color: #647d87;
+    }
+
+    .lesson-toast {
+        position: fixed;
+        z-index: 1000;
+        left: 50%;
+        top: 27%;
+        transform: translateX(-50%);
+        background: white;
+        border: 3px solid #118464;
+        border-radius: 18px;
+        box-shadow: 0 16px 65px #152f3540;
+        min-width: 240px;
+        padding: 26px 35px;
+        text-align: center;
+        pointer-events: none;
+        animation: toastpop .25s ease-out;
+    }
+
+    .lesson-toast.no {
+        border-color: #d78c55;
+    }
+
+    .lesson-toast strong {
+        font-size: 31px;
+        display: block;
+    }
+
+    .lesson-toast span {
+        font-size: 16px;
+        color: #546c78;
+    }
+
+    @keyframes toastpop {
+        from {
+            opacity: 0;
+            transform: translate(-50%,18px) scale(.95);
+        }
+
+        to {
+            opacity: 1;
+            transform: translate(-50%,0) scale(1);
+        }
+
+    }
+
+    .finish-view {
+        text-align: center;
+    }
+
+    .finish-view h2 {
+        font-size: 30px;
+    }
+
+    .finish-view .finish-icon {
+        font-size: 55px;
+    }
+
+    #teacherUnlockWord {
+        font-size: 25px;
+        font-weight: 850;
+        letter-spacing: 2px;
+        color: #086e65;
+    }
+
+}
+

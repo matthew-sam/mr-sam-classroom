@@ -1,0 +1,213 @@
+/*
+ * FILE: core/codes.js
+ * DOES: Class-code encoding and validation.
+ * CHANGE HERE: Edit when a NEW setting must travel in the class code. Maintain old decoding paths to preserve assignments.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+function checksum(a) {
+    let c = 0x5B;
+    for (const v of a) c = ((c * 33) ^ v) & 255;
+    return c
+}
+function bytesToCode(a) {
+    let bits = 0, value = 0, out = '';
+    for (const byte of a) {
+        value = (value << 8) | byte;
+        bits += 8;
+        while (bits >= 5) {
+            bits -= 5;
+            out += ALPHABET[(value >>> bits) & 31]
+        }
+    }
+    if (bits > 0) out += ALPHABET[(value << (5 - bits)) & 31];
+    return out
+}
+function codeToBytes(raw) {
+    const code = raw.toUpperCase().replace(/[\s-]/g, '');
+    if (![16, 24, 40, 52, 55, 64, 90].includes(code.length)) throw Error('Enter a complete supported lesson code.');
+    let a = [], bits = 0, value = 0;
+    for (const c of code) {
+        const k = ALPHABET.indexOf(c);
+        if (k < 0) throw Error('Invalid character in class code.');
+        value = (value << 5) | k;
+        bits += 5;
+        if (bits >= 8) {
+            bits -= 8;
+            a.push((value >>> bits) & 255)
+        }
+    }
+    return { a, code }
+}
+function decodeBase(raw) {
+    const { a, code } = codeToBytes(raw);
+    let s;
+    if (code.length === 16) {
+        if (a.length !== 10 || checksum(a.slice(0, 9)) !== a[9] || a[0] !== 1) throw Error('Incorrect or unsupported code.');
+        s = { version: 3,
+            graphCount: a[1],
+            extendCount: 0,
+            outputsCount: 0,
+            mask: a[2],
+            intercepts: a[3],
+            grid: a[4],
+            tableMode: 0,
+            ordering: 0,
+            seed: ((a[5] << 24) | (a[6] << 16) | (a[7] << 8) | a[8]) >>> 0 }
+    }
+    else if (code.length === 24) {
+        if (a.length !== 15 || a[0] !== 2 || checksum(a.slice(0, 14)) !== a[14]) throw Error('Incorrect or unsupported code.');
+        s = { version: 3,
+            graphCount: a[1],
+            extendCount: a[2],
+            outputsCount: a[3],
+            mask: a[4],
+            intercepts: a[5],
+            grid: a[6],
+            tableMode: a[7],
+            ordering: a[8],
+            seed: ((a[9] << 24) | (a[10] << 16) | (a[11] << 8) | a[12]) >>> 0 }
+    }
+    else if (code.length === 40) {
+        if (a.length !== 25 || a[0] !== 4 || checksum(a.slice(0, 24)) !== a[24]) throw Error('Incorrect or unsupported code.');
+        s = { version: 4,
+            graphCount: a[1],
+            extendCount: a[2],
+            outputsCount: a[3],
+            mask: a[4],
+            intercepts: a[5],
+            grid: a[6],
+            ordering: a[7],
+            extendLayout: a[8],
+            outputsLayout: a[9],
+            extendRateMin: a[10] - 10,
+            extendRateMax: a[11] - 10,
+            extendBMin: a[12] - 10,
+            extendBMax: a[13] - 10,
+            outputsRateMin: a[14] - 10,
+            outputsRateMax: a[15] - 10,
+            outputsBMin: a[16] - 10,
+            outputsBMax: a[17] - 10,
+            outputsXMode: a[18],
+            formMask: a[19],
+            seed: ((a[20] << 24) | (a[21] << 16) | (a[22] << 8) | a[23]) >>> 0 }
+    }
+    if (code.length === 52 || code.length === 55 || code.length === 64 || code.length === 90) {
+        if ((code.length === 52 && (a.length !== 32 || a[0] !== 5 || checksum(a.slice(0, 31)) !== a[31])) || (code.length === 55 && (a.length !== 34 || a[0] !== 6 || checksum(a.slice(0, 33)) !== a[33])) || (code.length === 64 && (a.length !== 40 || a[0] !== 7 || checksum(a.slice(0, 39)) !== a[39])) || (code.length === 90 && (a.length !== 56 || a[0] !== 8 || checksum(a.slice(0,55)) !== a[55]))) throw Error('Incorrect or unsupported class code.');
+
+        s = { version: code.length === 90 ? 8 : code.length === 64 ? 7 : code.length === 55 ? 6 : 5,
+            graphCount: a[1],
+            extendCount: a[2],
+            outputsCount: a[3],
+            mask: a[4],
+            intercepts: a[5],
+            grid: a[6],
+            ordering: a[7],
+            extendLayout: a[8],
+            outputsLayout: a[9],
+            extendRateMin: a[10] - 10,
+            extendRateMax: a[11] - 10,
+            extendBMin: a[12] - 10,
+            extendBMax: a[13] - 10,
+            outputsRateMin: a[14] - 10,
+            outputsRateMax: a[15] - 10,
+            outputsBMin: a[16] - 10,
+            outputsBMax: a[17] - 10,
+            outputsXMode: a[18],
+            formMask: a[19],
+            seed: ((a[20] << 24) | (a[21] << 16) | (a[22] << 8) | a[23]) >>> 0,
+            slopeTableCount: a[24],
+            slopePointsCount: a[25],
+            slopeGraphCount: a[26],
+            slopeMask: a[27],
+            slopeTableLayout: a[28],
+            twoPointAid: a[29] === 1,
+            slopeUndefined: code.length >= 55 && a[30] === 1,
+            plotCount: code.length >= 55 ? a[31] : 0,
+            plotLayout: code.length >= 55 ? a[32] : 0,
+            connectTableCount: code.length >= 64 ? a[33] : 0,
+            connectGraphCount: code.length >= 64 ? a[34] : 0,
+            connectEquationCount: code.length >= 64 ? a[35] : 0,
+            connectLayout: code.length >= 64 ? a[36] : 0,
+            askMask: code.length >= 64 ? a[37] : 1,
+            graphDirection: code.length >= 64 ? a[38] : 0 };
+    }
+    if (code.length === 90) {
+        const names = ['extendSlopeMask','extendBMask','outputsSlopeMask','outputsBMask',
+          'outputsXMask','graphBMask','graphDirectionMask','plotLayoutMask',
+          'slopeTableMask','slopePointsMask','slopeGraphMask',
+          'slopeTableAsk','slopePointsAsk','slopeGraphAsk'];
+        names.forEach((name,i)=>s[name]=a[39+i]);
+        s.connectZeroCenter = a[53] === 1;
+        s.reservedV13 = a[54];
+    }
+    validate(s);
+    makeProblems(s);
+    return s;
+}
+// Reject incompatible settings or unsupported code values.
+function validate(s) {
+    const counts = [s.graphCount, s.extendCount, s.outputsCount, ...(s.version >= 5 ? [s.slopeTableCount, s.slopePointsCount, s.slopeGraphCount] : []), ...(s.version >= 6 ? [s.plotCount] : []), ...(s.version >= 7 ? [s.connectTableCount, s.connectGraphCount, s.connectEquationCount] : [])];
+    if (counts.some(x => !Number.isInteger(x) || x < 0 || x > 40) || counts.reduce((a, b) => a + b, 0) < 1 || counts.reduce((a, b) => a + b, 0) > 40) throw Error('Choose 1–40 questions total.');
+    if (s.mask < 0 || s.mask > 15 || s.graphCount > 0 && s.mask === 0 || s.intercepts < 0 || s.intercepts > 3 || ![5, 10].includes(s.grid) || ![0, 1].includes(s.ordering)) throw Error('Invalid worksheet settings.');
+    if (s.version >= 4) {
+        for (const id of ['extendRateMin', 'extendRateMax', 'extendBMin', 'extendBMax', 'outputsRateMin', 'outputsRateMax', 'outputsBMin', 'outputsBMax']) if (!Number.isInteger(s[id]) || s[id] < -10 || s[id] > 10) throw Error('Slope and intercept values must be whole numbers from −10 to 10.');
+        if (s.extendRateMin > s.extendRateMax || s.extendBMin > s.extendBMax || s.outputsRateMin > s.outputsRateMax || s.outputsBMin > s.outputsBMax) throw Error('Minimum must not exceed maximum.');
+        if (![0, 1, 2].includes(s.extendLayout) || ![0, 1, 2].includes(s.outputsLayout) || ![0, 1].includes(s.outputsXMode) || s.formMask < 0 || s.formMask > 7 || s.outputsCount > 0 && s.formMask === 0) throw Error('Choose at least one equation form and valid layout settings.');
+    }
+    if (s.version >= 5 && (!Number.isInteger(s.slopeMask) || s.slopeMask < 0 || s.slopeMask > 15 || ((s.slopeTableCount + s.slopePointsCount + s.slopeGraphCount) > 0 && s.slopeMask === 0 && !s.slopeUndefined) || ![0, 1, 2].includes(s.slopeTableLayout) || typeof s.twoPointAid !== 'boolean')) throw Error('Invalid slope practice settings.');
+    if (s.version >= 6 && (![0, 1, 2].includes(s.plotLayout) || typeof s.slopeUndefined !== 'boolean')) throw Error('Invalid graph-the-table settings.');
+    if (s.version >= 7 && (![0, 1, 2].includes(s.connectLayout) || ![0, 1, 2].includes(s.graphDirection) || s.askMask < 1 || s.askMask > 7)) throw Error('Choose valid connection settings and at least one slope response.');
+    if (s.version === 8) {
+        const req=['extendSlopeMask','extendBMask','outputsSlopeMask','outputsBMask','outputsXMask',
+          'graphBMask','graphDirectionMask','plotLayoutMask','slopeTableMask','slopePointsMask',
+          'slopeGraphMask','slopeTableAsk','slopePointsAsk','slopeGraphAsk'];
+        for (const name of req) if (!Number.isInteger(s[name]) || s[name] < 0 || s[name] > 31)
+            throw Error('Invalid V13 checkbox settings: '+name);
+        const required=[['extendCount','extendSlopeMask'],['extendCount','extendBMask'],
+            ['outputsCount','outputsSlopeMask'],['outputsCount','outputsBMask'],['outputsCount','outputsXMask'],
+            ['graphCount','graphBMask'],['graphCount','graphDirectionMask'],['plotCount','plotLayoutMask'],
+            ['slopeTableCount','slopeTableMask'],['slopePointsCount','slopePointsMask'],['slopeGraphCount','slopeGraphMask'],
+            ['slopeTableCount','slopeTableAsk'],['slopePointsCount','slopePointsAsk'],['slopeGraphCount','slopeGraphAsk']];
+        for (const [count,setting] of required) if(s[count]>0 && s[setting]===0)
+            throw Error('Select at least one option in '+setting.replace(/([A-Z])/g,' $1').toLowerCase()+'.');
+        if (typeof s.connectZeroCenter !== 'boolean') throw Error('Invalid center-zero setting.');
+    }
+    else if (s.version < 4 && ![0, 1].includes(s.tableMode)) throw Error('Invalid table difficulty.')
+}
+function encodeBase(s) {
+    const a = [s.version === 8 ? 8 : s.version === 7 ? 7 : s.version === 6 ? 6 : s.version === 5 ? 5 : 4, s.graphCount, s.extendCount, s.outputsCount, s.mask, s.intercepts, s.grid, s.ordering, s.extendLayout, s.outputsLayout, s.extendRateMin + 10, s.extendRateMax + 10, s.extendBMin + 10, s.extendBMax + 10, s.outputsRateMin + 10, s.outputsRateMax + 10, s.outputsBMin + 10, s.outputsBMax + 10, s.outputsXMode, s.formMask, (s.seed >>> 24) & 255, (s.seed >>> 16) & 255, (s.seed >>> 8) & 255, s.seed & 255];
+    if (s.version >= 5) a.push(s.slopeTableCount, s.slopePointsCount, s.slopeGraphCount, s.slopeMask, s.slopeTableLayout, s.twoPointAid ? 1 : 0, s.version >= 6 && s.slopeUndefined ? 1 : 0);
+    if (s.version >= 6) a.push(s.plotCount, s.plotLayout);
+    if (s.version >= 7) a.push(s.connectTableCount, s.connectGraphCount, s.connectEquationCount, s.connectLayout, s.askMask, s.graphDirection);
+    if (s.version === 8) {
+        for(const name of ['extendSlopeMask','extendBMask','outputsSlopeMask','outputsBMask',
+          'outputsXMask','graphBMask','graphDirectionMask','plotLayoutMask','slopeTableMask',
+          'slopePointsMask','slopeGraphMask','slopeTableAsk','slopePointsAsk','slopeGraphAsk']) a.push(s[name]);
+        a.push(s.connectZeroCenter ? 1 : 0, 0);
+    }
+    a.push(checksum(a));
+    return bytesToCode(a)
+}
+
+// V10 uses the full V9 mathematical code plus one character for the vocabulary bank.
+// Older V9 codes remain supported (they open directly into practice).
+// Create a portable lesson code containing the worksheet settings and vocabulary bank.
+function encode(s) {
+    return encodeBase(s) + (s.warmupBucket || 'C')
+}
+// Read a lesson code, validate its settings, and select the vocabulary bank.
+function decode(raw) {
+    const clean = String(raw).trim().toUpperCase().replace(/[\s-]/g, '');
+    if (clean.length === 65 || clean.length === 91) {
+        const bank = clean.slice(-1);
+        if (!['A', 'B', 'C', 'N'].includes(bank)) throw Error('Invalid warm-up type in lesson code.');
+        const s = decodeBase(clean.slice(0, -1));
+        s.warmupBucket = bank;
+        return s;
+    }
+    const s = decodeBase(clean);
+    s.warmupBucket = 'N';
+    return s
+}

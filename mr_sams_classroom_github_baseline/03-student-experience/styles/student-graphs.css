@@ -1,0 +1,72 @@
+/*
+ * FILE: styles/02-student-graphs.css
+ * DOES: Large screen-only student graph styles.
+ * CHANGE HERE: Edit Chromebook graph sizing, axes and labels without changing print output.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+/*V9 classroom graph legibility; printer retains its established page geometry.*/
+@media screen {
+    #studentView .problems, #studentView .student-nav {
+        max-width: 850px;
+    }
+
+    #studentView .graph {
+        max-width: 650px;
+    }
+
+    #studentView .slope-visual {
+        max-width: 650px;
+    }
+
+    #studentView .slope-visual .graph {
+        max-width: 650px;
+    }
+
+    #studentView .plot-graph, #studentView .plot-graph .graph {
+        max-width: 650px;
+    }
+
+    #studentView .connect-graph, #studentView .connect-graph .graph {
+        max-width: 650px;
+        margin: auto;
+    }
+
+    #studentView .problem {
+        padding: 16px 22px;
+    }
+
+}
+
+.slope-extra[hidden] {
+    display: none !important;
+}
+
+@media screen {
+    #studentView .graph.enlarged-student-grid text {
+        font-size: 17px;
+        font-weight: 800;
+        fill: #233745;
+    }
+
+    #studentView .graph.enlarged-student-grid .ax {
+        stroke-width: 3.5;
+        stroke: #263d4b;
+    }
+
+    #studentView .graph.enlarged-student-grid .gridline {
+        stroke-width: 1.15;
+        stroke: #cbd8df;
+    }
+
+    #studentView .graph.enlarged-student-grid .arrow {
+        fill: #263d4b;
+    }
+
+    #studentView .graph.enlarged-student-grid .dot {
+        r: 6.5;
+    }
+
+}
+

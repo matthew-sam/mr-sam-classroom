@@ -1,0 +1,5069 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<!-- V15 teacher and student page. Controls are read in 01-teacher-builder/teacher.js; student stages live in 05-lesson-activities/lesson.js. -->
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>
+   Mr Sam’s Classroom | Worksheet Library
+  </title>
+<!-- STYLES: Each file controls a separate part of teacher, student and print presentation. -->
+
+
+
+
+<style>
+/*
+ * FILE: styles/01-base-and-print.css
+ * DOES: Base components and print page CSS.
+ * CHANGE HERE: Edit common buttons, panels, page margins and printed graph sizing. Contains shared CSS.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+:root {
+    font-family: Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif;
+    color: #172b38;
+    background: #f3f6f8;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+button,input,select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.top {
+    background: #fff;
+    border-bottom: 1px solid #dae3e8;
+}
+
+.topin {
+    max-width: 1120px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 24px;
+    gap: 12px;
+}
+
+.brand {
+    font-weight: 850;
+    font-size: 20px;
+    letter-spacing: -.7px;
+}
+
+.brand span {
+    color: #177b78;
+}
+
+.top small {
+    font-weight: 500;
+    color: #73828e;
+    font-size: 12px;
+    letter-spacing: 0;
+}
+
+.tabs {
+    display: flex;
+    gap: 7px;
+}
+
+.tabs button {
+    border: 1px solid #dae3e8;
+    background: #fff;
+    border-radius: 9px;
+    padding: 9px 14px;
+    color: #425967;
+}
+
+.tabs button.active {
+    background: #e2f3f0;
+    border-color: #9ed1c9;
+    color: #006e66;
+    font-weight: 750;
+}
+
+.wrap {
+    max-width: 1120px;
+    margin: auto;
+    padding: 32px 24px 60px;
+}
+
+.hero h1 {
+    margin: 0 0 7px;
+    font-size: 29px;
+    letter-spacing: -1px;
+}
+
+.muted {
+    color: #687d89;
+}
+
+.hero p {
+    margin: 0 0 24px;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 320px minmax(0,1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.panel {
+    background: #fff;
+    border: 1px solid #dce5e9;
+    border-radius: 14px;
+    box-shadow: 0 2px 12px #1b45520a;
+    padding: 22px;
+}
+
+.panel h2 {
+    font-size: 16px;
+    margin: 0 0 16px;
+}
+
+.field {
+    margin: 0 0 17px;
+}
+
+.field label,.section-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 750;
+    color: #334c58;
+    margin-bottom: 8px;
+}
+
+.field input[type=number],.field select,.codeinput {
+    display: block;
+    width: 100%;
+    background: #fff;
+    border: 1px solid #cbd9df;
+    border-radius: 9px;
+    padding: 11px 12px;
+    outline-color: #16877c;
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 0;
+    font-size: 14px;
+}
+
+.check input {
+    accent-color: #007c73;
+    width: 16px;
+    height: 16px;
+}
+
+.hint {
+    font-size: 12px;
+    color: #718490;
+    line-height: 1.5;
+    margin: 7px 0 0;
+}
+
+.btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 11px 15px;
+    font-weight: 750;
+    background: #0d8178;
+    color: white;
+    transition: background .12s;
+}
+
+.btn:hover {
+    background: #086a63;
+}
+
+.btn.secondary {
+    background: #eef3f5;
+    color: #344c5b;
+}
+
+.btn.secondary:hover {
+    background: #dee9ec;
+}
+
+.btn.outline {
+    background: white;
+    border: 1px solid #cbdadf;
+    color: #334b5a;
+}
+
+.btn.full {
+    width: 100%;
+}
+
+.btnrow {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.btnrow>.btn {
+    flex: 1 1 130px;
+}
+
+.headrow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.headrow h2 {
+    margin: 0;
+}
+
+.pill {
+    border-radius: 99px;
+    padding: 5px 9px;
+    background: #e7f4f1;
+    color: #13766d;
+    font-weight: 750;
+    font-size: 12px;
+}
+
+.publish {
+    background: #eff9f7;
+    border: 1px solid #a9d8d0;
+    border-radius: 12px;
+    padding: 17px;
+    margin-top: 18px;
+}
+
+.publish strong {
+    font-size: 14px;
+}
+
+.code {
+    font-size: 27px;
+    letter-spacing: 2px;
+    font-weight: 850;
+    color: #086e65;
+    margin: 8px 0 12px;
+    word-break: break-word;
+    font-variant-numeric: tabular-nums;
+}
+
+.notice {
+    background: #f7f9fa;
+    border-radius: 9px;
+    padding: 12px 14px;
+    color: #58717d;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 14px 0;
+}
+
+.preview {
+    margin-top: 18px;
+}
+
+.equations {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 11px;
+}
+
+.equation {
+    border: 1px solid #dfe8eb;
+    border-radius: 10px;
+    padding: 14px;
+    background: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.eqtext {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.num {
+    font-size: 12px;
+    color: #8696a0;
+    margin-right: 8px;
+}
+
+.empty {
+    text-align: center;
+    padding: 55px 20px;
+    color: #677d89;
+    border: 2px dashed #d9e3e7;
+    border-radius: 14px;
+}
+
+.student-landing {
+    max-width: 480px;
+    margin: 34px auto;
+}
+
+.student-landing h2 {
+    font-size: 23px;
+    letter-spacing: -.5px;
+    margin: 0 0 8px;
+}
+
+.codeinput {
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 750;
+    margin: 18px 0 12px;
+}
+
+.error {
+    color: #b12f3b;
+    font-size: 13px;
+    font-weight: 650;
+    margin-top: 10px;
+}
+
+.worksheet-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.worksheet-title h1 {
+    font-size: 27px;
+    margin: 0 0 5px;
+}
+
+.problems {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 18px;
+}
+
+.problem {
+    background: #fff;
+    border: 1px solid #dce5e9;
+    border-radius: 14px;
+    padding: 18px;
+    min-width: 0;
+}
+
+.problem-head {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 9px;
+}
+
+.problem h3 {
+    font-size: 21px;
+    margin: 0;
+}
+
+.graph {
+    width: 100%;
+    max-width: 390px;
+    margin: auto;
+    display: block;
+    touch-action: manipulation;
+    user-select: none;
+    cursor: crosshair;
+}
+
+.graph circle.hit {
+    fill: transparent;
+}
+
+.graph .dot {
+    fill: #0e87a0;
+    stroke: #fff;
+    stroke-width: 2;
+}
+
+.graph .studentline {
+    stroke: #087e99;
+    stroke-width: 3.5;
+}
+
+.graph .correctline {
+    stroke: #147a55;
+    stroke-width: 3;
+}
+
+.graph text {
+    fill: #667784;
+    font-size: 12px;
+    pointer-events: none;
+}
+
+.graph .ax {
+    stroke: #576875;
+    stroke-width: 1.8;
+}
+
+.graph .gridline {
+    stroke: #dbe3e8;
+    stroke-width: 1;
+}
+
+.graph .arrow {
+    fill: #576875;
+}
+
+.graph.printgraph {
+    max-width: none;
+    cursor: default;
+}
+
+.feedback {
+    font-size: 13px;
+    font-weight: 750;
+    min-height: 20px;
+    margin-top: 8px;
+}
+
+.feedback.good {
+    color: #11794c;
+}
+
+.feedback.bad {
+    color: #bb3b38;
+}
+
+.subbtn {
+    background: white;
+    color: #48606b;
+    border: 1px solid #d8e2e6;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.subbtn:hover {
+    background: #f3f7f8;
+}
+
+.actionline {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.actionline .btn {
+    padding: 8px 13px;
+    font-size: 13px;
+}
+
+.status {
+    font-size: 12px;
+    color: #70828a;
+}
+
+.footer {
+    margin-top: 28px;
+    text-align: center;
+    color: #81909a;
+    font-size: 12px;
+}
+
+.print-root {
+    display: none;
+}
+
+.tiny {
+    font-size: 12px;
+    color: #78909b;
+}
+
+.print-sheet {
+    background: #fff;
+    color: #000;
+    page-break-after: always;
+}
+
+.print-head {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #222;
+    padding-bottom: 8px;
+    margin-bottom: 9px;
+}
+
+.print-title {
+    font-size: 17pt;
+    font-weight: bold;
+}
+
+.print-questions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 4mm 8mm;
+    height: 235mm;
+}
+
+.print-problem {
+    min-height: 0;
+    break-inside: avoid;
+    display: flex;
+    flex-direction: column;
+}
+
+.print-equation {
+    font-size: 15pt;
+    font-weight: 650;
+    margin: 0 0 2mm;
+}
+
+.print-problem svg {
+    max-width: 100%;
+    height: 95mm;
+    align-self: center;
+    flex: 1;
+    min-height: 0;
+}
+
+.print-root .graph text {
+    font-size: 13px;
+    fill: #111;
+}
+
+.print-root .graph .gridline {
+    stroke: #b8b8b8;
+}
+
+.print-root .graph .ax {
+    stroke: #111;
+}
+
+.print-root .graph .arrow {
+    fill: #111;
+}
+
+@media (max-width:760px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .problems {
+        grid-template-columns: 1fr;
+    }
+
+    .equations {
+        grid-template-columns: 1fr;
+    }
+
+    .wrap {
+        padding: 24px 14px;
+    }
+
+    .topin {
+        padding: 12px 14px;
+    }
+
+    .brand small {
+        display: none;
+    }
+
+    .panel {
+        padding: 17px;
+    }
+
+}
+
+@page {
+    size: letter portrait;
+    margin: 12mm;
+}
+
+@media print {
+    html,body {
+        background: white !important;
+        color: black !important;
+        margin: 0 !important;
+    }
+
+    .top,.wrap,.footer {
+        display: none !important;
+    }
+
+    .print-root {
+        display: block !important;
+    }
+
+    .print-sheet {
+        height: 252mm;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .print-sheet:last-child {
+        page-break-after: auto;
+    }
+
+    .print-head {
+        margin-top: 0;
+    }
+
+    .print-questions {
+        height: 228mm;
+    }
+
+    .print-problem svg {
+        height: 92mm;
+    }
+
+}
+
+/*Stacked fractions are used in both the on-screen assignment and the print output.*/
+.fraction {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    line-height: 1.05;
+    font-size: .83em;
+    margin: 0 .12em;
+    min-width: 1.15em;
+    white-space: nowrap;
+}
+
+.fraction .numerator {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 0 .13em .08em;
+    border-bottom: 1.7px solid currentColor;
+}
+
+.fraction .denominator {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: .08em .13em 0;
+}
+
+.eqtext,.print-equation,.problem h3 {
+    display: inline-flex;
+    align-items: center;
+    gap: .04em;
+    flex-wrap: wrap;
+}
+
+.problem h3 {
+    font-size: 26px;
+}
+
+.problems {
+    display: block;
+    max-width: 670px;
+    margin: 0 auto;
+}
+
+.problem {
+    padding: 22px;
+}
+
+.problem .graph {
+    max-width: 440px;
+}
+
+.student-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: 670px;
+    margin: 18px auto 0;
+}
+
+.student-nav .status {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width:520px) {
+    .student-nav {
+        flex-wrap: wrap;
+    }
+
+    .student-nav .btn {
+        flex: 1;
+    }
+
+    .student-nav .status {
+        order: -1;
+        width: 100%;
+        text-align: center;
+    }
+
+    .brand {
+        font-size: 17px;
+    }
+
+    .problem h3 {
+        font-size: 23px;
+    }
+
+}
+
+.skillrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid #eef2f4;
+    padding: 9px 0;
+}
+
+.skillrow label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #334c58;
+}
+
+.skillrow input {
+    width: 67px;
+    border: 1px solid #cbd9df;
+    border-radius: 8px;
+    padding: 8px;
+    text-align: center;
+}
+
+.skillhint {
+    margin: 2px 0 10px;
+}
+
+.advanced {
+    margin: 15px 0;
+    border: 1px solid #dce5e9;
+    padding: 11px;
+    border-radius: 10px;
+}
+
+.advanced summary {
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    color: #286c68;
+}
+
+.table-question-title {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0 0 13px;
+    line-height: 1.45;
+}
+
+.data-table {
+    border-collapse: collapse;
+    width: 100%;
+    max-width: 440px;
+    margin: 12px auto 16px;
+    table-layout: fixed;
+}
+
+.data-table th,.data-table td {
+    border: 1px solid #9caeba;
+    text-align: center;
+    height: 57px;
+    padding: 6px;
+    font-size: 19px;
+}
+
+.data-table th {
+    background: #edf3f5;
+    font-size: 16px;
+    width: 65px;
+}
+
+.data-table input {
+    width: 95%;
+    max-width: 105px;
+    border: 1px solid #9fbbc3;
+    border-radius: 7px;
+    text-align: center;
+    padding: 7px 4px;
+    font-size: 21px;
+    font-weight: 700;
+    background: white;
+    color: #162b3a;
+}
+
+.data-table input:focus {
+    outline: 2px solid #0d8178;
+}
+
+.data-table input.correct {
+    background: #e3f8ec;
+    border-color: #198354;
+}
+
+.data-table input.incorrect {
+    background: #fff0ec;
+    border-color: #bb3b38;
+}
+
+.data-table .given {
+    background: #f7fafb;
+}
+
+.mathrule {
+    font-size: 23px;
+    font-weight: 800;
+    text-align: center;
+    margin: 8px 0;
+}
+
+.print-table {
+    border-collapse: collapse;
+    table-layout: fixed;
+    width: 100%;
+    margin: 7mm auto 0;
+}
+
+.print-table th,.print-table td {
+    border: 1px solid #666;
+    text-align: center;
+    padding: 5px 3px;
+    height: 13mm;
+    font-size: 15pt;
+    color: #000;
+}
+
+.print-table th {
+    background: #f1f1f1;
+    width: 18%;
+}
+
+.print-table td.blank {
+    background: white;
+}
+
+.print-workspace {
+    flex: 1;
+    min-height: 24mm;
+}
+
+.print-table-problem .print-equation {
+    font-size: 13.5pt;
+    line-height: 1.4;
+}
+
+.print-sheet.table-only .print-questions {
+    grid-template-rows: repeat(4,1fr);
+}
+
+.print-sheet.table-only .print-problem {
+    padding-bottom: 3mm;
+}
+
+@media (max-width:520px) {
+    .data-table th,.data-table td {
+        height: 52px;
+        padding: 3px;
+        font-size: 16px;
+    }
+
+    .data-table input {
+        font-size: 18px;
+        padding: 5px 1px;
+    }
+
+}
+
+.skill-panel {
+    border: 1px solid #dce5e9;
+    border-radius: 11px;
+    margin: 11px 0;
+    overflow: hidden;
+}
+
+.skill-panel>summary {
+    cursor: pointer;
+    padding: 13px;
+    background: #f5faf9;
+    font-weight: 800;
+    font-size: 14px;
+    color: #205f5b;
+    list-style-position: inside;
+}
+
+.skill-inner {
+    padding: 10px 13px 15px;
+}
+
+.range-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+}
+
+.range-pair label {
+    font-size: 12px;
+    color: #415767;
+    display: block;
+}
+
+.range-pair input {
+    max-width: 100%;
+    margin-top: 4px;
+}
+
+.data-table.vertical {
+    width: auto;
+    max-width: 280px;
+    margin: 14px auto;
+}
+
+.data-table.vertical th,.data-table.vertical td {
+    min-width: 95px;
+    height: 48px;
+}
+
+.data-table.vertical th {
+    width: auto;
+}
+
+.print-table.vertical {
+    width: 55%;
+    margin: 4mm auto;
+}
+
+.print-sheet.vertical-heavy .print-questions {
+    grid-template-rows: repeat(2,1fr);
+}
+
+.print-table.vertical th,.print-table.vertical td {
+    height: 10mm;
+}
+
+.slope-response {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    margin: 13px auto;
+    font-weight: 700;
+}
+
+.slope-response input {
+    width: 110px;
+    border: 1px solid #9fbbc3;
+    border-radius: 7px;
+    padding: 9px;
+    text-align: center;
+    font-size: 20px;
+}
+
+.print-slope {
+    margin-top: 5mm;
+    font-size: 13pt;
+}
+
+@media (max-width:520px) {
+    .data-table.vertical th,.data-table.vertical td {
+        min-width: 75px;
+    }
+
+}
+
+.slope-answer {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    margin: 16px auto;
+    flex-wrap: wrap;
+    font-size: 19px;
+    font-weight: 750;
+}
+
+.slope-answer input {
+    width: 125px;
+    text-align: center;
+    padding: 10px;
+    border: 1px solid #9fbbc3;
+    border-radius: 8px;
+    font-size: 20px;
+}
+
+.slope-visual {
+    max-width: 380px;
+    margin: 10px auto;
+}
+
+.slope-visual .graph {
+    max-width: 320px;
+}
+
+.slope-help {
+    font-size: 12px;
+    text-align: center;
+    color: #627882;
+    margin: 3px auto 9px;
+}
+
+.slope-scratch-actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 5px 0 10px;
+}
+
+.fraction-preview {
+    min-height: 33px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #086e65;
+    font-weight: 750;
+    font-size: 20px;
+}
+
+.fraction-preview .fraction {
+    font-size: 1em;
+}
+
+.fraction-preview:empty {
+    display: none;
+}
+
+.slope-points {
+    font-size: 22px;
+    text-align: center;
+    font-weight: 750;
+    margin: 12px 0;
+}
+
+.print-slope-space {
+    height: 25mm;
+    border-bottom: 1px dotted #ccc;
+    margin: 8px 0;
+}
+
+.print-problem.slope-print .print-visual {
+    width: 100%;
+    max-height: 80mm;
+    margin: 0 auto;
+}
+
+.print-problem.slope-print .print-visual svg {
+    max-height: 78mm;
+}
+
+.print-problem.slope-print .print-workspace {
+    min-height: 12mm;
+}
+
+.print-problem.slope-print .print-table {
+    margin-top: 2mm;
+}
+
+.print-problem.slope-print .print-equation {
+    font-size: 13pt;
+}
+
+@media print {
+    .print-problem.slope-print svg {
+        height: 74mm !important;
+    }
+
+}
+
+.plot-table-note {
+    font-size: 13px;
+    color: #627882;
+    text-align: center;
+    margin: 5px;
+}
+
+.plot-graph {
+    max-width: 420px;
+    margin: auto;
+}
+
+.plot-graph .graph {
+    max-width: 410px;
+}
+
+.slope-undefined {
+    background: #edf3f5;
+    border: 1px solid #aabdc7;
+    border-radius: 9px;
+    padding: 10px 15px;
+    font-weight: 800;
+    color: #254455;
+    cursor: pointer;
+}
+
+.slope-undefined.chosen {
+    background: #d8f4ed;
+    border-color: #0d8178;
+    color: #075d55;
+}
+
+.print-problem.plot-print.plot-vertical {
+    display: grid;
+    grid-template-columns: 38% 62%;
+    grid-template-rows: auto 1fr;
+    align-items: center;
+    column-gap: 2mm;
+}
+
+.print-problem.plot-print.plot-vertical .print-equation {
+    grid-column: 1/-1;
+}
+
+.print-problem.plot-print.plot-vertical .print-table.vertical {
+    width: 95%;
+    margin: 0 auto;
+}
+
+.print-problem.plot-print.plot-vertical svg {
+    max-width: 100%;
+    max-height: 84mm;
+}
+
+@media print {
+    .plot-graph {
+        max-width: 100%;
+    }
+
+    .print-problem.plot-print .print-table {
+        margin: 1mm auto;
+    }
+
+    .print-problem.plot-print svg {
+        height: 67mm !important;
+    }
+
+}
+
+.connect-label {
+    margin: 14px 0 7px;
+    color: #425d6b;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.connect-source {
+    font-size: 27px;
+    font-weight: 800;
+    text-align: center;
+    margin: 16px;
+}
+
+.connect-graph .graph {
+    max-width: 385px;
+}
+
+.eq-answer {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    font-size: 21px;
+    font-weight: 750;
+    margin: 12px 0;
+}
+
+.eq-answer input {
+    width: 75px;
+    min-width: 0;
+    border: 1px solid #b7cbd3;
+    border-radius: 7px;
+    padding: 8px;
+    text-align: center;
+}
+
+.print-sheet.connect-sheet .print-questions {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr;
+    height: 225mm;
+}
+
+.print-problem.connect-print {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.print-problem.connect-print svg {
+    width: 92%;
+    height: 68mm !important;
+    flex: none;
+    margin: 1mm auto;
+}
+
+.print-problem.connect-print .print-table {
+    margin: 2mm auto;
+}
+
+.print-problem.connect-print .print-equation {
+    font-size: 11pt;
+}
+
+.print-problem.connect-print .print-slope {
+    font-size: 12pt;
+    margin-top: 3mm;
+}
+
+@media print {
+    .print-sheet.connect-sheet .print-questions {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr;
+    }
+
+    .print-sheet.connect-sheet .print-problem svg {
+        max-height: 73mm;
+    }
+
+}
+
+
+/* V13 teacher controls: responsive checkbox groups and unit navigation. */
+.checkbox-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+.setting-group {margin:12px 0 16px}
+.grid-toggle {display:flex;gap:8px;flex-wrap:wrap}
+.grid-toggle label {border:1px solid #c4d5da;border-radius:8px;padding:9px 12px;cursor:pointer}
+.grid-toggle input {accent-color:#0d8178}
+.unit-navigation {border:1px solid #dce5e9;border-radius:12px;padding:13px;margin:16px 0;background:#f8fbfc}
+.unit-navigation h2 {font-size:17px;margin:3px 0 8px}
+.unit-placeholder {padding:8px 3px;border-top:1px solid #e0e9ec;color:#2e5962}
+.unit-placeholder summary {font-weight:750;cursor:pointer}
+.unit-placeholder p {font-size:12px;margin:8px 0;line-height:1.5}
+@media (max-width:450px){.checkbox-grid{grid-template-columns:1fr}}
+/* Paper-only: compact keys remove unused writing space; graphs fill their assigned cells. */
+@media print {
+ .print-sheet.answer-key .print-workspace {display:none!important;min-height:0!important}
+ .print-sheet.answer-key .print-slope-space {height:5mm}
+ .print-problem .graph.printgraph {width:100%;max-width:100%;max-height:100%;}
+ .print-sheet.table-only .print-questions {grid-template-rows:repeat(3,1fr)}
+ .print-sheet.table-only .print-table {margin-top:2mm}
+ .print-sheet.table-only .print-table td,.print-sheet.table-only .print-table th {height:9mm}
+}
+
+/* V14: Permanent identifiers make every question traceable to a Unit 4 skill. */
+.skill-id {
+    display: block;
+    margin-bottom: 8px;
+    color: #506d7c;
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: .01em;
+}
+.equation .skill-id { margin-bottom: 5px; }
+.print-skill-id {
+    font-size: 9pt;
+    font-weight: 700;
+    color: #333;
+    white-space: nowrap;
+}
+/* All slope-type selectors use the existing two-column checkbox grid. */
+.slope-type-controls { margin: 6px 0 13px; }
+
+
+/* Shared V15 teacher-setting controls: all common options use the same two-column layout. */
+@media screen {
+    #teacherView .setting-group {
+        margin: 14px 0 18px;
+    }
+    #teacherView .setting-group .section-label {
+        margin-bottom: 9px;
+        font-size: 13px;
+        font-weight: 750;
+        color: #334c58;
+    }
+    #teacherView .checkbox-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+    #teacherView .checkbox-grid .check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 43px;
+        margin: 0;
+        padding: 9px 10px;
+        background: #f7fafb;
+        border: 1px solid #dce5e9;
+        border-radius: 9px;
+        font-size: 13px;
+        line-height: 1.25;
+        cursor: pointer;
+    }
+    #teacherView .checkbox-grid .check:has(input:checked) {
+        background: #eaf7f3;
+        border-color: #a8d4c7;
+    }
+    #teacherView .checkbox-grid .check input {
+        flex: 0 0 auto;
+        margin: 0;
+    }
+    #teacherView .table-layout-group select[hidden] {
+        display: none !important;
+    }
+}
+@media screen and (max-width: 450px) {
+    #teacherView .checkbox-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Unit → Section → Settings navigation (teacher builder). */
+.unit-navigation { margin: 12px 0 16px; padding: 10px 12px; background: #fff; }
+.unit-navigation h2 { margin: 2px 0 8px; font-size: 15px; }
+.unit-placeholder { border-top: 1px solid #e1e9ec; padding: 0; }
+.unit-placeholder > summary { padding: 12px 5px; font-size: 14px; color: #2e5962; }
+.unit-active[open] { padding-bottom: 5px; }
+.unit-active > .skill-panel { margin: 6px 0; background: #fff; }
+.unit-active > .skill-panel > summary { padding: 11px 12px; }
+.unit-active > .skill-panel > .skill-inner { padding: 10px 12px 12px; }
+.unit-active > .field { margin: 12px 0; }
+.unit-active .setting-group { margin: 9px 0 12px; }
+.unit-active .section-label { margin-bottom: 5px; }
+
+/* Task 04 — Teacher layout: task columns, nested three-column Unit 4 skills, full-width preview. */
+#teacherView { max-width: 1450px; }
+#teacherView .lesson-config-grid { display: grid; grid-template-columns: minmax(200px, .75fr) minmax(0, 2.6fr) minmax(200px, .75fr); gap: 16px; align-items: start; margin-bottom: 22px; }
+#teacherView .config-column { min-width: 0; padding: 18px; }
+#teacherView .config-column > h2 { margin: 0 0 14px; font-size: 17px; }
+#teacherView .worksheet-config .unit-navigation { padding: 0; margin: 0; border: 0; box-shadow: none; }
+#teacherView .worksheet-config .unit-navigation > h2 { display: none; }
+#teacherView .worksheet-config .unit-skill-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; padding: 10px 0 15px; align-items: start; }
+#teacherView .unit-skill-grid > .skill-panel { min-width: 0; margin: 0; border-radius: 10px; }
+#teacherView .unit-skill-grid > .skill-panel > summary { padding: 12px 9px; min-height: 68px; font-size: 12px; line-height: 1.3; }
+#teacherView .unit-skill-grid > .skill-panel[open] { grid-column: span 1; }
+#teacherView .unit-skill-grid .skill-inner { padding: 10px; }
+#teacherView .unit-skill-grid .checkbox-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+#teacherView .unit-skill-grid .check { min-width: 0; font-size: 11px; gap: 4px; }
+#teacherView .unit-skill-grid .skillrow { flex-wrap: wrap; }
+#teacherView .unit-skill-grid .range-pair { grid-template-columns: 1fr; }
+#teacherView .worksheet-config-footer { margin-top: 18px; }
+#teacherView .worksheet-config-footer .btn { width: 100%; }
+#teacherView .worksheet-preview-panel { width: 100%; margin-top: 6px; }
+#teacherView .worksheet-preview-panel .equations { grid-template-columns: repeat(3,minmax(0,1fr)); }
+@media (max-width: 1250px) {
+  #teacherView .lesson-config-grid { grid-template-columns: minmax(180px, .8fr) minmax(0, 2fr); }
+  #teacherView .closer-config { grid-column: 1 / -1; }
+}
+@media (max-width: 850px) {
+  #teacherView .lesson-config-grid { grid-template-columns: 1fr; }
+  #teacherView .closer-config { grid-column: auto; }
+  #teacherView .unit-skill-grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+  #teacherView .worksheet-preview-panel .equations { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 520px) {
+  #teacherView .unit-skill-grid { grid-template-columns: 1fr !important; }
+  #teacherView .worksheet-preview-panel .equations { grid-template-columns: 1fr; }
+}
+
+/* Task 05: vertical, uniform checkbox cards inside each Unit 4 skill. */
+@media screen {
+  /* Narrow nested skill cards should have one easy-to-scan setting per row. */
+  #teacherView .unit-skill-grid .checkbox-grid,
+  #teacherView .unit-skill-grid .checkbox-grid.slope-type-controls {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  #teacherView .unit-skill-grid .checkbox-grid .check {
+    display: flex;
+    align-items: center;
+    min-height: 39px;
+    padding: 8px 10px;
+    gap: 9px;
+    width: 100%;
+    font-size: 11px;
+    line-height: 1.35;
+    background: #f7fafb;
+    border: 1px solid #dce5e9;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  #teacherView .unit-skill-grid .checkbox-grid .check:has(input:checked) {
+    background: #eaf7f3;
+    border-color: #a8d4c7;
+  }
+  #teacherView .unit-skill-grid .checkbox-grid .check input {
+    margin: 0;
+    flex: 0 0 auto;
+  }
+  #teacherView .unit-skill-grid .unified-checkbox-options {
+    margin: 6px 0 12px;
+  }
+}
+
+/* TASK 06 — Consistent headings; task columns retain the original weighted widths. */
+#teacherView .config-column > h2 {
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+#teacherView .unit-navigation > details > summary {
+    font-weight: 750;
+}
+#teacherView .unit-skill-grid > .skill-panel > summary {
+    font-weight: 750;
+}
+#teacherView .unit-skill-grid .section-label,
+#teacherView .unit-skill-grid .field > label,
+#teacherView .unit-skill-grid .skillrow > label {
+    font-weight: 750;
+}
+#teacherView .worksheet-preview-panel {
+    margin-top: 20px;
+}
+#teacherView #publishArea {
+    margin: 22px 0 0;
+}
+@media (min-width: 1101px) and (max-width: 1350px) {
+    #teacherView .unit-skill-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (min-width: 851px) and (max-width: 1100px) {
+    #teacherView .lesson-config-grid {
+        grid-template-columns: 1fr;
+    }
+    #teacherView .closer-config {
+        grid-column: auto;
+    }
+}
+
+/* BASELINE FINAL: one-pixel reduction for section-setting text only. */
+#teacherView .unit-skill-grid .section-label,
+#teacherView .unit-skill-grid .field > label,
+#teacherView .unit-skill-grid .skillrow > label,
+#teacherView .unit-skill-grid .setting-group > label {
+    font-size: 12px;
+}
+#teacherView .unit-skill-grid .skill-inner .hint {
+    font-size: 11px;
+}
+
+/*
+ * FILE: styles/02-student-graphs.css
+ * DOES: Large screen-only student graph styles.
+ * CHANGE HERE: Edit Chromebook graph sizing, axes and labels without changing print output.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+/*V9 classroom graph legibility; printer retains its established page geometry.*/
+@media screen {
+    #studentView .problems, #studentView .student-nav {
+        max-width: 850px;
+    }
+
+    #studentView .graph {
+        max-width: 650px;
+    }
+
+    #studentView .slope-visual {
+        max-width: 650px;
+    }
+
+    #studentView .slope-visual .graph {
+        max-width: 650px;
+    }
+
+    #studentView .plot-graph, #studentView .plot-graph .graph {
+        max-width: 650px;
+    }
+
+    #studentView .connect-graph, #studentView .connect-graph .graph {
+        max-width: 650px;
+        margin: auto;
+    }
+
+    #studentView .problem {
+        padding: 16px 22px;
+    }
+
+}
+
+.slope-extra[hidden] {
+    display: none !important;
+}
+
+@media screen {
+    #studentView .graph.enlarged-student-grid text {
+        font-size: 17px;
+        font-weight: 800;
+        fill: #233745;
+    }
+
+    #studentView .graph.enlarged-student-grid .ax {
+        stroke-width: 3.5;
+        stroke: #263d4b;
+    }
+
+    #studentView .graph.enlarged-student-grid .gridline {
+        stroke-width: 1.15;
+        stroke: #cbd8df;
+    }
+
+    #studentView .graph.enlarged-student-grid .arrow {
+        fill: #263d4b;
+    }
+
+    #studentView .graph.enlarged-student-grid .dot {
+        r: 6.5;
+    }
+
+}
+
+
+/*
+ * FILE: styles/03-lesson.css
+ * DOES: Progress meters, pause and completion styles.
+ * CHANGE HERE: Edit appearance of lesson flow UI.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+/*V10 daily lesson flow; print styles from V9 remain untouched*/
+@media screen {
+    .lesson-progress {
+        max-width: 850px;
+        margin: 0 auto 13px;
+        padding: 15px 19px;
+        border: 1px solid #d8e5e9;
+        border-radius: 13px;
+        background: white;
+    }
+
+    .progress-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 14px;
+        font-weight: 800;
+        margin-bottom: 6px;
+    }
+
+    .progress-label {
+        color: #49606b;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .segment-strip {
+        display: grid;
+        gap: 4px;
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        margin-bottom: 11px;
+    }
+
+    .segment-strip span {
+        height: 13px;
+        background: #e9eef1;
+        border-radius: 3px;
+        min-width: 2px;
+    }
+
+    .segment-strip span.done {
+        background: #188668;
+    }
+
+    .segment-strip span.attempt {
+        background: #518bbd;
+    }
+
+    .student-nav.topnav {
+        max-width: 850px;
+        margin: 0 auto 14px;
+    }
+
+    .student-nav.topnav .status {
+        font-weight: 800;
+    }
+
+    .lesson-panel {
+        max-width: 750px;
+        margin: 0 auto 25px;
+        background: white;
+        border: 1px solid #dce5e9;
+        border-radius: 15px;
+        padding: 25px;
+    }
+
+    .lesson-panel h2 {
+        font-size: 24px;
+        margin: 5px 0;
+    }
+
+    .vocab-bank {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 9px;
+        margin: 15px 0;
+    }
+
+    .vocab-term,.vocab-def {
+        border: 2px solid #d3e1e6;
+        border-radius: 11px;
+        background: white;
+        padding: 13px;
+        text-align: left;
+        font-weight: 750;
+        min-height: 60px;
+        touch-action: manipulation;
+    }
+
+    .vocab-term.selected {
+        border-color: #008778;
+        background: #e4f8f2;
+    }
+
+    .vocab-term.used {
+        opacity: .42;
+    }
+
+    .vocab-def {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-weight: 600;
+    }
+
+    .vocab-def.matched {
+        border-color: #65bca0;
+        background: #eaf9f2;
+    }
+
+    .vocab-tip {
+        font-size: 13px;
+        color: #647d87;
+    }
+
+    .lesson-toast {
+        position: fixed;
+        z-index: 1000;
+        left: 50%;
+        top: 27%;
+        transform: translateX(-50%);
+        background: white;
+        border: 3px solid #118464;
+        border-radius: 18px;
+        box-shadow: 0 16px 65px #152f3540;
+        min-width: 240px;
+        padding: 26px 35px;
+        text-align: center;
+        pointer-events: none;
+        animation: toastpop .25s ease-out;
+    }
+
+    .lesson-toast.no {
+        border-color: #d78c55;
+    }
+
+    .lesson-toast strong {
+        font-size: 31px;
+        display: block;
+    }
+
+    .lesson-toast span {
+        font-size: 16px;
+        color: #546c78;
+    }
+
+    @keyframes toastpop {
+        from {
+            opacity: 0;
+            transform: translate(-50%,18px) scale(.95);
+        }
+
+        to {
+            opacity: 1;
+            transform: translate(-50%,0) scale(1);
+        }
+
+    }
+
+    .finish-view {
+        text-align: center;
+    }
+
+    .finish-view h2 {
+        font-size: 30px;
+    }
+
+    .finish-view .finish-icon {
+        font-size: 55px;
+    }
+
+    #teacherUnlockWord {
+        font-size: 25px;
+        font-weight: 850;
+        letter-spacing: 2px;
+        color: #086e65;
+    }
+
+}
+
+
+/*
+ * FILE: styles/04-warmup.css
+ * DOES: Vocabulary matching cards and columns.
+ * CHANGE HERE: Edit card sizes, horizontal layout and drag visuals.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+/*V10.1 warm-up refresh: generous touch targets and horizontal matching layout*/
+@media screen {
+    #studentWarmup.lesson-panel {
+        max-width: 1060px;
+        padding: 24px 26px;
+    }
+
+    #studentWarmup .vocab-layout {
+        display: grid;
+        grid-template-columns: minmax(220px,.8fr) minmax(290px,1.35fr);
+        gap: 18px;
+        align-items: start;
+        margin: 18px 0 14px;
+    }
+
+    #studentWarmup .vocab-column-title {
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: .08em;
+        color: #55707d;
+        margin: 0 0 9px;
+    }
+
+    #studentWarmup .vocab-bank,#studentWarmup .vocab-definition-bank {
+        display: grid;
+        grid-template-columns: minmax(0,1fr);
+        gap: 9px;
+        margin: 0;
+    }
+
+    #studentWarmup .vocab-term,#studentWarmup .vocab-def {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 78px;
+        padding: 14px 18px;
+        border-radius: 13px;
+        line-height: 1.25;
+        font-size: 17px;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: pan-y;
+        white-space: normal;
+    }
+
+    #studentWarmup .vocab-term {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        background: #f7fbfd;
+        border-color: #bfcfdb;
+        font-size: 19px;
+        font-weight: 850;
+        cursor: grab;
+    }
+
+    #studentWarmup .vocab-term:active {
+        cursor: grabbing;
+    }
+
+    #studentWarmup .vocab-def {
+        font-size: 15px;
+        font-weight: 650;
+        transition: border-color .12s,background .12s;
+    }
+
+    #studentWarmup .vocab-def.drop-hover {
+        border-color: #0f8b77;
+        background: #dcf6ed;
+        box-shadow: 0 0 0 2px #0f8b7736;
+    }
+
+    #studentWarmup .vocab-term.used {
+        opacity: .55;
+        cursor: default;
+    }
+
+    #studentWarmup .vocab-drag-ghost {
+        position: fixed;
+        z-index: 6000;
+        pointer-events: none;
+        width: 190px;
+        min-height: 64px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 8px 14px;
+        border: 2px solid #0b927d;
+        border-radius: 12px;
+        background: #ebfaf4;
+        box-shadow: 0 10px 25px #0002;
+        text-align: center;
+        font-size: 17px;
+        font-weight: 850;
+        transform: translate(-50%,-50%);
+    }
+
+    #studentWarmup .vocab-tip {
+        font-size: 14px;
+    }
+
+    @media (max-width:580px) {
+        #studentWarmup.lesson-panel {
+            padding: 16px 12px;
+        }
+
+        #studentWarmup .vocab-layout {
+            gap: 8px;
+            grid-template-columns: minmax(115px,.85fr) minmax(165px,1.25fr);
+        }
+
+        #studentWarmup .vocab-term,#studentWarmup .vocab-def {
+            padding: 10px;
+            min-height: 90px;
+            font-size: 14px;
+        }
+
+        #studentWarmup .vocab-term {
+            font-size: 15px;
+        }
+
+    }
+
+}
+
+
+</style>
+</head>
+<body>
+<div class="top">
+<div class="topin">
+<div class="brand">
+     Mr Sam’s
+     <span>
+      Classroom
+     </span>
+<small>
+      / Worksheet Library
+     </small>
+</div>
+<div class="tiny" hidden="" id="teacherNav">
+     Teacher worksheet builder
+    </div>
+</div>
+</div>
+<!-- TEACHER BUILDER: Select warm-up and worksheet skills, then generate a class code. -->
+<main class="wrap" id="teacherView">
+<div class="hero">
+<h1>
+     Build a math worksheet
+    </h1>
+</div>
+<div class="lesson-config-grid">
+<section class="panel config-column warmup-config">
+<h2>
+      Warm-up
+     </h2>
+<div class="field">
+<label for="warmupBucket">
+       Digital warm-up
+      </label>
+<select id="warmupBucket">
+<option selected="" value="C">
+        Mixed vocabulary — 25-term bank
+       </option>
+<option value="A">
+        Unit 4 academic vocabulary
+       </option>
+<option value="B">
+        Word-problem vocabulary
+       </option>
+<option value="N">
+        None — worksheet only
+       </option>
+</select>
+</div>
+</section>
+<section class="panel config-column worksheet-config">
+<h2>
+      Worksheet
+     </h2>
+<section class="unit-navigation">
+<h2>
+       Worksheet units
+      </h2>
+<details class="unit-placeholder">
+<summary>
+        Unit 1 — Equations &amp; Formulas · Coming later
+       </summary>
+</details>
+<details class="unit-placeholder">
+<summary>
+        Unit 2 — Multi-Step Equations · Coming later
+       </summary>
+</details>
+<details class="unit-placeholder unit-active" open="">
+<summary>
+        Unit 4 — Linear Relationships
+       </summary>
+<div class="unit-skill-grid">
+<details class="skill-panel">
+<summary>
+          Extend a table from a pattern
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="extendCount">
+            Number of questions
+           </label>
+<input id="extendCount" max="40" min="0" type="number" value="4"/>
+</div>
+<div class="field setting-group table-layout-group" data-layout-select="extendLayout">
+<div class="section-label">
+            Table layout
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-layout-choice="0" type="checkbox"/>
+             Horizontal
+            </label>
+<label class="check">
+<input data-layout-choice="1" type="checkbox"/>
+             Vertical
+            </label>
+</div>
+<select aria-hidden="true" hidden="" id="extendLayout" tabindex="-1">
+<option value="0">
+             Horizontal
+            </option>
+<option value="1">
+             Vertical
+            </option>
+<option value="2">
+             Mix both
+            </option>
+</select>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Slope types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="extendSlopeMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="extendSlopeMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="extendSlopeMask" type="checkbox" value="4"/>
+             Fractions
+            </label>
+<label class="check">
+<input checked="" data-mask-group="extendSlopeMask" type="checkbox" value="8"/>
+             Zero
+            </label>
+<label class="check">
+<input data-mask-group="extendSlopeMask" type="checkbox" value="16"/>
+             Undefined
+            </label>
+</div>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Y-intercept types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="extendBMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="extendBMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="extendBMask" type="checkbox" value="4"/>
+             Zero
+            </label>
+</div>
+</div>
+</div>
+</details>
+<details class="skill-panel">
+<summary>
+          Find outputs using an equation
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="outputsCount">
+            Number of questions
+           </label>
+<input id="outputsCount" max="40" min="0" type="number" value="4"/>
+</div>
+<div class="field setting-group table-layout-group" data-layout-select="outputsLayout">
+<div class="section-label">
+            Table layout
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-layout-choice="0" type="checkbox"/>
+             Horizontal
+            </label>
+<label class="check">
+<input data-layout-choice="1" type="checkbox"/>
+             Vertical
+            </label>
+</div>
+<select aria-hidden="true" hidden="" id="outputsLayout" tabindex="-1">
+<option value="0">
+             Horizontal
+            </option>
+<option value="1">
+             Vertical
+            </option>
+<option value="2">
+             Mix both
+            </option>
+</select>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Input x-values
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="outputsXMask" type="checkbox" value="1"/>
+             Start at 0, then positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="outputsXMask" type="checkbox" value="2"/>
+             Negative inputs ending at 0
+            </label>
+<label class="check">
+<input checked="" data-mask-group="outputsXMask" type="checkbox" value="4"/>
+             Include negatives and positives
+            </label>
+<label class="check">
+<input checked="" data-mask-group="outputsXMask" type="checkbox" value="8"/>
+             Mixed input positions
+            </label>
+</div>
+</div>
+<div class="section-label">
+           Allowed equation forms
+          </div>
+<div class="checkbox-grid unified-checkbox-options">
+<label class="check">
+<input checked="" id="formFull" type="checkbox"/>
+            y = mx + b
+           </label>
+<label class="check">
+<input checked="" id="formNoM" type="checkbox"/>
+            y = x + b (no coefficient shown)
+           </label>
+<label class="check">
+<input checked="" id="formNoB" type="checkbox"/>
+            y = mx (no constant)
+           </label>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Slope types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="outputsSlopeMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="outputsSlopeMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="outputsSlopeMask" type="checkbox" value="4"/>
+             Fractions
+            </label>
+<label class="check">
+<input checked="" data-mask-group="outputsSlopeMask" type="checkbox" value="8"/>
+             Zero
+            </label>
+</div>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Y-intercept types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="outputsBMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="outputsBMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="outputsBMask" type="checkbox" value="4"/>
+             Zero
+            </label>
+</div>
+</div>
+</div>
+</details>
+<details class="skill-panel">
+<summary>
+          Graph y = mx + b
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="graphCount">
+            Number of questions
+           </label>
+<input id="graphCount" max="40" min="0" type="number" value="4"/>
+</div>
+<div class="section-label">
+           Slope types
+          </div>
+<div class="checkbox-grid slope-type-controls">
+<label class="check">
+<input checked="" id="pos" type="checkbox"/>
+            Positive
+           </label>
+<label class="check">
+<input checked="" id="neg" type="checkbox"/>
+            Negative
+           </label>
+<label class="check">
+<input checked="" id="frac" type="checkbox"/>
+            Fractions
+           </label>
+<label class="check">
+<input id="zero" type="checkbox"/>
+            Zero
+           </label>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Y-intercept types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="graphBMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="graphBMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="graphBMask" type="checkbox" value="4"/>
+             Zero
+            </label>
+</div>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Slope movement on grid
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="graphDirectionMask" type="checkbox" value="1"/>
+             Standard rise/run fits
+            </label>
+<label class="check">
+<input checked="" data-mask-group="graphDirectionMask" type="checkbox" value="2"/>
+             Reverse rise/run required
+            </label>
+</div>
+</div>
+<div class="field">
+<label for="gridSize">
+            Coordinate grid
+           </label>
+<div aria-label="Coordinate grid" class="grid-toggle" role="group">
+<label>
+<input name="gridSizeChoice" type="radio" value="5"/>
+             −5 to +5
+            </label>
+<label>
+<input checked="" name="gridSizeChoice" type="radio" value="10"/>
+             −10 to +10
+            </label>
+</div>
+</div>
+</div>
+</details>
+<details class="skill-panel">
+<summary>
+          Graph ordered pairs from a table
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="plotCount">
+            Number of questions
+           </label>
+<input id="plotCount" max="40" min="0" type="number" value="4"/>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Table layout
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="plotLayoutMask" type="checkbox" value="1"/>
+             Horizontal
+            </label>
+<label class="check">
+<input checked="" data-mask-group="plotLayoutMask" type="checkbox" value="2"/>
+             Vertical
+            </label>
+</div>
+</div>
+</div>
+</details>
+<details class="skill-panel">
+<summary>
+          Find slope from a table
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="slopeTableCount">
+            Number of questions
+           </label>
+<input id="slopeTableCount" max="40" min="0" type="number" value="4"/>
+</div>
+<div class="field setting-group table-layout-group" data-layout-select="slopeTableLayout">
+<div class="section-label">
+            Table layout
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-layout-choice="0" type="checkbox"/>
+             Horizontal
+            </label>
+<label class="check">
+<input data-layout-choice="1" type="checkbox"/>
+             Vertical
+            </label>
+</div>
+<select aria-hidden="true" hidden="" id="slopeTableLayout" tabindex="-1">
+<option value="0">
+             Horizontal
+            </option>
+<option value="1">
+             Vertical
+            </option>
+<option value="2">
+             Mix both
+            </option>
+</select>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Slope types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopeTableMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopeTableMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopeTableMask" type="checkbox" value="4"/>
+             Fractions
+            </label>
+<label class="check">
+<input data-mask-group="slopeTableMask" type="checkbox" value="8"/>
+             Zero
+            </label>
+<label class="check">
+<input data-mask-group="slopeTableMask" type="checkbox" value="16"/>
+             Undefined
+            </label>
+</div>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Student responses
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopeTableAsk" type="checkbox" value="1"/>
+             Slope (m)
+            </label>
+<label class="check">
+<input data-mask-group="slopeTableAsk" type="checkbox" value="2"/>
+             Y-intercept (b)
+            </label>
+<label class="check">
+<input data-mask-group="slopeTableAsk" type="checkbox" value="4"/>
+             Equation (y = mx + b)
+            </label>
+</div>
+</div>
+</div>
+</details>
+<details class="skill-panel">
+<summary>
+          Find slope from two points
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="slopePointsCount">
+            Number of questions
+           </label>
+<input id="slopePointsCount" max="40" min="0" type="number" value="4"/>
+</div>
+<div class="checkbox-grid unified-checkbox-options">
+<label class="check">
+<input checked="" id="twoPointAid" type="checkbox"/>
+            Show blank coordinate grid for students to plot the two points
+           </label>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Slope types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopePointsMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopePointsMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopePointsMask" type="checkbox" value="4"/>
+             Fractions
+            </label>
+<label class="check">
+<input data-mask-group="slopePointsMask" type="checkbox" value="8"/>
+             Zero
+            </label>
+<label class="check">
+<input data-mask-group="slopePointsMask" type="checkbox" value="16"/>
+             Undefined
+            </label>
+</div>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Student responses
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopePointsAsk" type="checkbox" value="1"/>
+             Slope (m)
+            </label>
+<label class="check">
+<input data-mask-group="slopePointsAsk" type="checkbox" value="2"/>
+             Y-intercept (b)
+            </label>
+<label class="check">
+<input data-mask-group="slopePointsAsk" type="checkbox" value="4"/>
+             Equation (y = mx + b)
+            </label>
+</div>
+</div>
+</div>
+</details>
+<details class="skill-panel">
+<summary>
+          Find slope from a graph
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="slopeGraphCount">
+            Number of questions
+           </label>
+<input id="slopeGraphCount" max="40" min="0" type="number" value="4"/>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Slope types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopeGraphMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopeGraphMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopeGraphMask" type="checkbox" value="4"/>
+             Fractions
+            </label>
+<label class="check">
+<input data-mask-group="slopeGraphMask" type="checkbox" value="8"/>
+             Zero
+            </label>
+<label class="check">
+<input data-mask-group="slopeGraphMask" type="checkbox" value="16"/>
+             Undefined
+            </label>
+</div>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Student responses
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopeGraphAsk" type="checkbox" value="1"/>
+             Slope (m)
+            </label>
+<label class="check">
+<input data-mask-group="slopeGraphAsk" type="checkbox" value="2"/>
+             Y-intercept (b)
+            </label>
+<label class="check">
+<input data-mask-group="slopeGraphAsk" type="checkbox" value="4"/>
+             Equation (y = mx + b)
+            </label>
+</div>
+</div>
+</div>
+</details>
+<details class="skill-panel">
+<summary>
+          Connect Table ↔ Graph ↔ Equation
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="connectTableCount">
+            Given table → write equation + graph
+           </label>
+<input id="connectTableCount" max="40" min="0" type="number" value="0"/>
+</div>
+<div class="skillrow">
+<label for="connectGraphCount">
+            Given graph → complete table + equation
+           </label>
+<input id="connectGraphCount" max="40" min="0" type="number" value="0"/>
+</div>
+<div class="skillrow">
+<label for="connectEquationCount">
+            Given equation → complete table + graph
+           </label>
+<input id="connectEquationCount" max="40" min="0" type="number" value="0"/>
+</div>
+<div class="field setting-group table-layout-group" data-layout-select="connectLayout">
+<div class="section-label">
+            Table layout
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-layout-choice="0" type="checkbox"/>
+             Horizontal
+            </label>
+<label class="check">
+<input data-layout-choice="1" type="checkbox"/>
+             Vertical
+            </label>
+</div>
+<select aria-hidden="true" hidden="" id="connectLayout" tabindex="-1">
+<option value="0">
+             Horizontal
+            </option>
+<option value="1">
+             Vertical
+            </option>
+<option value="2">
+             Mixed
+            </option>
+</select>
+</div>
+<div class="checkbox-grid unified-checkbox-options">
+<label class="check">
+<input checked="" id="connectZeroCenter" type="checkbox"/>
+            Place x = 0 in the middle table column/row
+           </label>
+</div>
+</div>
+</details>
+</div>
+<div class="field">
+<label for="ordering">
+         Question order
+        </label>
+<select id="ordering">
+<option value="0">
+          Grouped by skill
+         </option>
+<option value="1">
+          Mixed practice (shuffle)
+         </option>
+</select>
+</div>
+</details>
+<details class="unit-placeholder">
+<summary>
+        Unit 5 — Systems · Coming later
+       </summary>
+</details>
+<details class="unit-placeholder">
+<summary>
+        Unit 6 — Functions · Coming later
+       </summary>
+</details>
+<details class="unit-placeholder">
+<summary>
+        Unit 7 — Inequalities · Coming later
+       </summary>
+</details>
+</section>
+<div class="worksheet-config-footer">
+<button class="btn full" id="generate">
+       Generate worksheet
+      </button>
+<p class="error" id="teacherError" role="alert">
+</p>
+</div>
+</section>
+<section class="panel config-column closer-config">
+<h2>
+      Closer
+     </h2>
+<details class="skill-panel">
+<summary>
+       Closer activities — coming later
+      </summary>
+<div class="skill-inner">
+<p>
+        Supportive arithmetic, multiplication, factors, radicals, math puzzles, and minigames will appear here when ready. No closer runs yet.
+       </p>
+</div>
+</details>
+</section>
+</div>
+<div id="publishArea" style="display:none">
+<div class="publish">
+<strong>
+       Student lesson code
+      </strong>
+<p class="hint">
+       Students enter this code once to open the warm-up and worksheet.
+      </p>
+<div class="code" id="classCode">
+</div>
+<div class="btnrow">
+<button class="btn" id="copyCode">
+        Copy code
+       </button>
+<button class="btn secondary" id="copyLink">
+        Copy student link
+       </button>
+<button class="btn outline" id="previewStudent">
+        Preview student view ↗
+       </button>
+</div>
+<div id="teacherUnlockArea" style="margin-top:10px">
+<strong>
+        Worksheet unlock word:
+        <span id="teacherUnlockWord">
+         —
+        </span>
+</strong>
+<p class="hint">
+        Say this word after the warm-up and instruction. It is not a secure password.
+       </p>
+</div>
+<p class="hint">
+       All students with the same lesson code receive the same questions and warm-up.
+      </p>
+</div>
+<div class="btnrow" style="margin-top:14px">
+<button class="btn outline" id="printBlank">
+       Print worksheet
+      </button>
+<button class="btn outline" id="printKey">
+       Print answer key
+      </button>
+</div>
+<p class="hint">
+      V13 printing: graph-heavy pages use up to 4 problems; table practice uses up to 6. Answer keys use a compact layout.
+     </p>
+<div class="notice">
+      To use codes across Chromebooks, host this HTML file on a shared website. Opening a local file works for testing on one computer only.
+     </div>
+</div><section class="panel worksheet-preview-panel">
+<div class="headrow">
+<h2>
+      Worksheet preview
+     </h2>
+<span class="pill" id="summary">
+      No worksheet yet
+     </span>
+</div>
+<div id="teacherContent">
+<div class="empty">
+      Generate a worksheet to see your equations here.
+     </div>
+</div>
+
+</section>
+</main>
+<!-- STUDENT APP: Code entry, vocabulary, pause, practice, and local completion. The Google Sites build uses this same markup. -->
+<main class="wrap" hidden="" id="studentView">
+<!-- STUDENT JOIN: Student enters the teacher-provided class code. -->
+<section class="panel student-landing" id="joinScreen">
+<h2>
+     Open your worksheet
+    </h2>
+<p class="muted">
+     Enter the class code your teacher gives you.
+    </p>
+<label class="section-label" for="joinCode">
+     Class code
+    </label>
+<input autocomplete="off" class="codeinput" id="joinCode" placeholder="ENTER CLASS CODE" spellcheck="false"/>
+<button class="btn full" id="join">
+     Open worksheet
+    </button>
+<p class="error" id="joinError" role="alert">
+</p>
+<p class="hint">
+     No account needed. Everyone with the same code gets the same questions.
+    </p>
+</section>
+<!-- WARM-UP SCREEN: Drag a term to its definition; see activities/warmup.js. -->
+<section class="lesson-panel" hidden="" id="studentWarmup">
+<div class="pill">
+     Stage 1 · Warm-up
+    </div>
+<h2>
+     Match the vocabulary
+    </h2>
+<p class="vocab-tip">
+     Drag the whole word card to the matching definition on the right. You can also click a word card, then its definition.
+    </p>
+<div class="vocab-layout">
+<div class="vocab-column">
+<div class="vocab-column-title">
+       WORDS
+      </div>
+<div class="vocab-bank" id="vocabTerms">
+</div>
+</div>
+<div class="vocab-column">
+<div class="vocab-column-title">
+       MATCH THE MEANING
+      </div>
+<div class="vocab-definition-bank" id="vocabDefs">
+</div>
+</div>
+</div>
+<p aria-live="polite" class="feedback" id="vocabMessage">
+</p>
+<div class="pill" id="warmupStatus">
+</div>
+</section>
+<!-- TEACHER PAUSE: The unlock word is chosen deterministically from the lesson seed. -->
+<section class="lesson-panel" hidden="" id="studentPause">
+<div class="pill">
+     Stage 2 · Teacher time
+    </div>
+<h2>
+     Warm-up complete! ✓
+    </h2>
+<p>
+     Wait for your teacher's instructions. Enter the word your teacher announces when it's time to start independent practice.
+    </p>
+<label class="section-label" for="unlockInput">
+     Teacher unlock word
+    </label>
+<input autocomplete="off" class="codeinput" id="unlockInput" maxlength="10" placeholder="WORD" spellcheck="false"/>
+<button class="btn full" id="unlockGo">
+     Start worksheet
+    </button>
+<p class="error" id="unlockError" role="alert">
+</p>
+</section>
+<!-- FINISH SCREEN: A local completion message; no network submission. -->
+<section class="lesson-panel finish-view" hidden="" id="studentFinish">
+<div class="finish-icon" id="finishIcon">
+     ★
+    </div>
+<h2 id="finishTitle">
+     Worksheet complete!
+    </h2>
+<p id="finishText">
+</p>
+<p class="pill" id="finishStats">
+</p>
+<div class="btnrow" style="margin-top:20px">
+<button class="btn secondary" id="reviewWorksheet">
+      Review worksheet
+     </button>
+<button class="btn" id="finishAgain">
+      Show completion screen
+     </button>
+</div>
+<p class="vocab-tip">
+     Show this screen to your teacher. Completion is saved on this device, not sent to your teacher.
+    </p>
+</section>
+<!-- WORKSHEET SCREEN: Progress, navigation, one active question and answer checking. -->
+<section hidden="" id="studentWorksheet">
+<div class="worksheet-title">
+<div>
+<h1>
+       Math practice
+      </h1>
+<div class="muted" id="studentInstructions">
+       Work one problem at a time, then check your answers.
+      </div>
+</div>
+<div class="btnrow">
+<span class="pill" id="studentSummary">
+</span>
+<button class="btn secondary" id="backToJoin">
+       Different code
+      </button>
+</div>
+</div>
+<div class="lesson-progress" id="lessonProgress">
+<div class="progress-heading">
+<span>
+       Completed correctly
+      </span>
+<span id="correctCount">
+       0 / 0
+      </span>
+</div>
+<div class="segment-strip" id="correctSegments">
+</div>
+<div class="progress-heading">
+<span>
+       Attempted (2 checks or correct)
+      </span>
+<span id="attemptCount">
+       0 / 0
+      </span>
+</div>
+<div class="segment-strip" id="attemptSegments">
+</div>
+</div>
+<div class="student-nav topnav">
+<button class="btn secondary" id="topPrevious">
+      ← Previous
+     </button>
+<span class="status" id="topQuestionProgress">
+</span>
+<button class="btn" id="topNext">
+      Next →
+     </button>
+</div>
+<div class="problems" id="studentProblems">
+</div>
+<div class="btnrow" style="max-width:850px;margin:20px auto 0">
+<button class="btn full" id="submitWorksheet">
+      Submit worksheet
+     </button>
+</div>
+<p class="vocab-tip" id="submitHint" style="text-align:center">
+</p>
+<div class="student-nav" id="studentNav">
+<button class="btn secondary" id="prevQuestion">
+      ← Previous
+     </button>
+<span aria-live="polite" class="status" id="questionProgress">
+</span>
+<button class="btn" id="nextQuestion">
+      Next question →
+     </button>
+</div>
+</section>
+</main>
+<!-- PRINT CONTAINER: Populated by ui/printing.js and displayed only in @media print. -->
+<div class="print-root" id="printRoot">
+</div>
+<footer class="footer">
+   Mr Sam’s Classroom · Complete Unit 4 · No student data collected
+  </footer>
+<!-- SCRIPT ORDER MATTERS: Global functions are shared across these classic scripts; do not rearrange without testing. -->
+
+
+
+
+
+
+
+
+<!-- Registry: permanent Unit/Skill IDs and source-file locations; no effect on class codes. -->
+
+
+
+
+
+
+
+
+
+
+
+
+
+<script>
+/*
+ * FILE: core/math.js
+ * DOES: Mathematical utilities and graph candidate selection.
+ * CHANGE HERE: Edit when changing slope fractions, randomization helpers, valid grid points, or equation formatting.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+'use strict';
+const $ = id => document.getElementById(id);
+let current = null, studentProblems = [], studentAnswers = [], studentSettings = null, currentQuestion = 0;
+const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', NS = 'http://www.w3.org/2000/svg';
+// Create repeatable random values from a seed so a class code recreates its worksheet.
+function rngFrom(seed) {
+    let state = seed >>> 0;
+    return () => {
+        state = (state + 0x6D2B79F5) >>> 0;
+        let t = state;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+    }
+}
+function randint(r, a, b) {
+    return a + Math.floor(r() * (b - a + 1))
+}
+function gcd(a, b) {
+    while (b) {
+        [a, b] = [b, a % b]
+    }
+    return Math.abs(a)
+}
+function shuffle(r, arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = randint(r, 0, i);
+        [arr[i], arr[j]] = [arr[j], arr[i]]
+    }
+    return arr
+}
+function formatEquation(p) {
+    const { n, d, b } = p;
+    let term = '';
+    if (n !== 0) {
+        if (d === 1) term = (n === 1 ? '' : n === -1 ? '−' : String(n).replace('-', '−')) + 'x'; else term = (n < 0 ? '−' : '') + '<span class="fraction" aria-label="' + Math.abs(n) + ' over ' + d + '"><span class="numerator">' + Math.abs(n) + '</span><span class="denominator">' + d + '</span></span>x'
+    }
+    return 'y = ' + (n === 0 ? String(b) : term + (b > 0 ? ' + ' + b : b < 0 ? ' − ' + Math.abs(b) : ''))
+}
+function allowedSlopes(mask) {
+    let slopes = [];
+    for (let n = -4; n <= 4; n++) {
+        if ((n > 0 && (mask & 1)) || (n < 0 && (mask & 2)) || (n === 0 && (mask & 8))) slopes.push({ n, d: 1 })
+    }
+    if (mask & 4) {
+        for (let d = 2; d <= 5; d++)for (let n = -4; n <= 4; n++) {
+            if (n !== 0 && gcd(Math.abs(n), d) === 1) slopes.push({ n, d })
+        }
+    }
+    return slopes
+}
+function bValues(mode, grid) {
+    let out = [];
+    let max = Math.min(6, grid - 1);
+    for (let b = -max; b <= max; b++) {
+        if (mode === 1 && b <= 0 || mode === 2 && b >= 0 || mode === 3 && b !== 0) continue;
+        out.push(b)
+    }
+    return out
+}
+function validPoints(p, g) {
+    let arr = [];
+    for (let x = -g; x <= g; x++) {
+        let y = p.n * x / p.d + p.b;
+        if (Number.isInteger(y) && Math.abs(y) <= g) arr.push([x, y])
+    }
+    return arr
+}
+function graphCandidates(s) {
+    let out = [];
+    for (const slope of allowedSlopes(s.mask)) for (const b of (s.version === 7 ? (s.intercepts === 3 ? [0] : Array.from({ length: 2 * s.grid - 1 }, (_, i) => i - (s.grid - 1))) : bValues(s.intercepts, s.grid))) {
+        let p = { ...slope, b };
+        if (validPoints(p, s.grid).length >= 2) out.push({ ...p, type: 'graph' })
+    }
+    return out
+}
+// V3 problem generator is preserved for all previously issued 24-character codes.
+
+/*
+ * FILE: skills/tables.js
+ * DOES: Generate extend-a-pattern and input/output problems.
+ * CHANGE HERE: Edit question creation rules for x/y tables. Coordinate with core/codes.js for new teacher settings.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+function tableProblemLegacy(r, type, mode) {
+    let rate, b, step, x0;
+    if (mode === 0) {
+        rate = randint(r, 1, 4);
+        b = randint(r, -3, 4);
+        step = 1;
+        x0 = randint(r, -3, 0)
+    }
+    else {
+        rate = randint(r, -4, 4);
+        b = randint(r, -5, 5);
+        step = randint(r, 0, 1) === 0 ? 1 : 2;
+        x0 = randint(r, -5, -1)
+    }
+    const xs = Array.from({ length: 5 }, (_, i) => x0 + i * step), ys = xs.map(x => rate * x + b);
+    return { type, rate, b, xs, ys, missing: type === 'extend' ? [2, 3, 4] : [1, 2, 3, 4], version: 3, layout: 0 };
+}
+function makeProblemsLegacy(s) {
+    const r = rngFrom(s.seed), problems = [];
+    if (s.graphCount) {
+        let pool = graphCandidates(s);
+        if (s.version === 7) pool = pool.filter(p => matchesGraphDirection(p, s.grid, s.graphDirection));
+        if (s.graphCount > pool.length) throw Error('Not enough graphing equations.');
+        shuffle(r, pool);
+        problems.push(...pool.slice(0, s.graphCount))
+    }
+    for (const type of ['extend', 'outputs']) {
+        const n = type === 'extend' ? s.extendCount : s.outputsCount;
+        let keys = new Set(), attempt = 0;
+        while (keys.size < n && attempt < 10000) {
+            attempt++;
+            const p = tableProblemLegacy(r, type, s.tableMode), key = [p.rate, p.b, p.xs[0], p.xs[1] - p.xs[0]].join(',');
+            if (keys.has(key)) continue;
+            keys.add(key);
+            problems.push(p)
+        }
+        if (keys.size < n) throw Error('Not enough table problems.')
+    }
+    if (s.ordering === 1) shuffle(r, problems);
+    return problems;
+}
+function rangeCandidateValues(min, max) {
+    return Array.from({ length: max - min + 1 }, (_, i) => min + i)
+}
+function makeTablePool(s, type) {
+    const isExtend = type === 'extend';
+    if (s.version === 8) return makeTablePoolV13(s,type);
+    const rmin = isExtend ? s.extendRateMin : s.outputsRateMin, rmax = isExtend ? s.extendRateMax : s.outputsRateMax, bmin = isExtend ? s.extendBMin : s.outputsBMin, bmax = isExtend ? s.extendBMax : s.outputsBMax;
+    const pool = [];
+    for (let m = rmin; m <= rmax; m++)for (let b = bmin; b <= bmax; b++) {
+        if (!isExtend) {
+            const full = (s.formMask & 1) !== 0 && m !== 0 && m !== 1 && b !== 0;
+            const noM = (s.formMask & 2) !== 0 && m === 1 && b !== 0;
+            const noB = (s.formMask & 4) !== 0 && m !== 0 && m !== 1 && b === 0;
+            if (!(full || noM || noB)) continue;
+        }
+
+        const steps = isExtend ? [1, 2] : [1];
+
+        for (const step of steps) for (let x0 = -10; x0 <= 10 - 4 * step; x0++) {
+            if (s.version === 7 && isExtend && x0 !== 0 && x0 !== -step) continue;
+
+            if (s.version === 7 && !isExtend && s.outputsXMode === 0 && ![-2, -1, 0].includes(x0)) continue;
+
+            if (!isExtend) {
+                if (s.outputsXMode === 1 && x0 !== 0) continue;
+                if (s.outputsXMode === 0 && x0 > 2) continue;
+            }
+
+            const xs = Array.from({ length: 5 }, (_, i) => x0 + i * step), ys = xs.map(x => m * x + b);
+
+            if (xs.some(x => Math.abs(x) > 10) || ys.some(y => Math.abs(y) > 10)) continue;
+            // Output-table displays a supplied output at row 1; pattern tables hide both x and y in rows 3–5.
+
+            pool.push({ type, rate: m, b, xs, ys, missing: isExtend ? [2, 3, 4] : [1, 2, 3, 4], version: 4, layout: 0 });
+
+        }
+    }
+    return pool;
+}
+
+/* V13: Generate table questions from selectable types rather than min/max ranges.
+ * Fractional slopes are included only when the generated y-values remain integers.
+ * Undefined slopes use repeated x values and therefore have no y-intercept.
+ */
+function typeMatches(value, mask) {
+    return value>0 ? !!(mask&1) : value<0 ? !!(mask&2) : !!(mask&4);
+}
+function makeTablePoolV13(s,type) {
+    const isExtend=type==='extend', slopeMask=isExtend?s.extendSlopeMask:s.outputsSlopeMask;
+    const bMask=isExtend?s.extendBMask:s.outputsBMask;
+    const slopeChoices=allowedSlopes(slopeMask & 15);
+    if (isExtend && (slopeMask&16)) slopeChoices.push({undefinedSlope:true});
+    const pool=[];
+    for (const q of slopeChoices) for (let b=-8;b<=8;b++) {
+        if (!q.undefinedSlope && !typeMatches(b,bMask)) continue;
+        for (let step=1;step<=3;step++) for(let x0=-9;x0<=9;x0++) {
+            let xs=Array.from({length:5},(_,i)=>x0+i*step);
+            if(xs.some(x=>x>10 || x< -10)) continue;
+            if(q.undefinedSlope){
+                // The five rows describe the same x-coordinate: a vertical relationship.
+                // The supplied rows have varied y-values and slope is undefined.
+                const ys=Array.from({length:5},(_,i)=>-4+i*2);
+                pool.push({type,undefinedSlope:true,rate:0,b:0,xs:xs.map(()=>x0),ys,missing:[2,3,4],version:8,layout:0});
+                continue;
+            }
+            const ys=xs.map(x=>q.n*x/q.d+b);
+            if(ys.some(y=>!Number.isInteger(y) || Math.abs(y)>10))continue;
+            if (isExtend && ![xs[0],xs[1]].includes(0)) continue;
+            if(!isExtend){
+                if(!xs.includes(0))continue;
+                const start=xs[0]===0, end=xs[4]===0, spans=xs[0]<0&&xs[4]>0;
+                const permitted=(start&&(s.outputsXMask&1))||(end&&(s.outputsXMask&2))||
+                  (spans&&(s.outputsXMask&4))||(s.outputsXMask&8);
+                if(!permitted)continue;
+                const full=(s.formMask&1) && q.n!==q.d && b!==0;
+                const noM=(s.formMask&2) && q.n===q.d && b!==0;
+                const noB=(s.formMask&4) && b===0;
+                if(!(full||noM||noB))continue;
+            }
+            pool.push({type,rate:q.n/q.d,n:q.n,d:q.d,b,xs,ys,
+                missing:isExtend?[2,3,4]:[1,2,3,4],version:8,layout:0});
+        }
+    }
+    return pool;
+}
+
+/*
+ * FILE: skills/slope.js
+ * DOES: Generate slope options and slope problem candidates.
+ * CHANGE HERE: Edit positive/negative/zero/undefined slope creation and valid table/point line choices.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+function slopeOptions(s) {
+    return allowedSlopes(s.slopeMask || 7).filter(q => Math.abs(q.n) <= 4)
+}
+function slopePool(s, type) {
+    const pool = [], g = s.grid;
+    if (s.slopeUndefined) {
+        // Vertical lines have undefined slope. Four different y-values share one x in tables.
+        for (let x = -g + 1; x <= g - 1; x++)for (let y0 = -g; y0 + 3 <= g; y0 += 2) {
+            if (type === 'slopeTable') pool.push({ type, undefinedSlope: true, xs: [x, x, x, x], ys: [y0, y0 + 1, y0 + 2, y0 + 3], layout: 0 });
+            else if (type === 'slopePoints') pool.push({ type, undefinedSlope: true, pts: [[x, y0], [x, y0 + 3]] });
+            else if (type === 'slopeGraph') pool.push({ type, undefinedSlope: true, x, pts: [[x, y0], [x, y0 + 3]] });
+
+        }
+    }
+
+    for (const q of slopeOptions(s)) for (let b = -4; b <= 4; b++) {
+        const line = { n: q.n, d: q.d, b };
+        const all = validPoints(line, g);
+
+        if (all.length < 2) continue;
+
+        if (type === 'slopeTable') {
+            // Four visible x/y rows with equal x-steps and integer outputs.
+            const step = q.d;
+
+            for (let x0 = -g; x0 + 3 * step <= g; x0++) {
+                const xs = Array.from({ length: 4 }, (_, i) => x0 + i * step), ys = xs.map(x => (q.n * x / q.d) + b);
+
+                if (ys.some(y => !Number.isInteger(y) || Math.abs(y) > g)) continue;
+
+                if (s.version === 7 && !xs.includes(0)) continue;
+
+                pool.push({ type, n: q.n, d: q.d, b, xs, ys, layout: 0 });
+
+            }
+
+        } else {
+            // Pick a stable pair, with a visible horizontal and vertical change.
+            for (let i = 0; i < all.length - 1; i++)for (let j = i + 1; j < all.length; j++) {
+                if (j - i > 4) continue;
+
+                const pts = [all[i], all[j]];
+
+                pool.push({ type, n: q.n, d: q.d, b, pts });
+
+            }
+
+        }
+    }
+    return pool;
+}
+function matchesGraphDirection(p, g, mode) {
+    if (!mode) return true;
+    // The graph begins at (0,b). Standard is moving right by denominator and up/down by numerator.
+    const forward = Math.abs(p.d) <= g && Math.abs(p.b + p.n) <= g;
+    const backward = Math.abs(p.d) <= g && Math.abs(p.b - p.n) <= g;
+    return mode === 1 ? forward : !forward && backward;
+}
+
+/*
+ * FILE: skills/connections-generator.js
+ * DOES: Generate table–graph–equation problems.
+ * CHANGE HERE: Edit construction of the three representation types and x=0 constraints.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+function connectionProblems(s, r) {
+    const out = [];
+    const counts = [['connectTable', s.connectTableCount], ['connectGraph', s.connectGraphCount], ['connectEquation', s.connectEquationCount]];
+    const grid = s.grid, source = graphCandidates(s).filter(p =>
+        p.n !== 0 && p.d > 0 && Math.abs(p.b) <= grid &&
+        (s.version !== 8 || typeMatches(p.b,s.graphBMask))
+    );
+    // Tables are built using three integer-coordinate points, always including x=0.
+    const pool = [];
+    for (const p of source) {
+        const pts = validPoints(p, grid);
+        if (pts.length < 3) continue;
+
+        const intercept = pts.find(q => q[0] === 0);
+        if (!intercept) continue;
+
+        const others = pts.filter(q => q[0] !== 0);
+        // Keep this library bounded: take up to two alternative triplets per line.
+
+        let selections = [[others[0],others[others.length-1]],[others[Math.floor((others.length-1)/2)],others[others.length-1]]];
+        if (s.version===8 && s.connectZeroCenter) {
+            const left=others.filter(pt=>pt[0]<0),right=others.filter(pt=>pt[0]>0);
+            if (!left.length || !right.length)continue;
+            selections=[[left[0],right[right.length-1]],[left[left.length-1],right[0]]];
+        }
+
+        for (const pair of selections) {
+            if (!pair[0] || !pair[1] || pair[0] === pair[1]) continue;
+
+            const pairs = [intercept, ...pair].sort((a, b) => a[0] - b[0]);
+
+            pool.push({ ...p, xs: pairs.map(q => q[0]), ys: pairs.map(q => q[1]) });
+
+        }
+    }
+    if (counts.some(([_, count]) => count > 0) && !pool.length) throw Error('No suitable table/graph/equation connections fit these graph settings.');
+    for (const [type, count] of counts) {
+        if (!count) continue;
+
+        const items = shuffle(r, pool.slice());
+        const seen = new Set();
+
+        for (const p of items) {
+            const key = p.n + '/' + p.d + '/' + p.b + '/' + p.xs.join(',');
+            if (seen.has(key)) continue;
+            seen.add(key);
+
+            const lay = s.connectLayout === 2 ? randint(r, 0, 1) : s.connectLayout;
+
+            out.push({ ...p, type, layout: lay });
+            if (seen.size === count) break;
+
+        }
+
+        if (seen.size !== count) throw Error('Not enough distinct three-way connection questions for this combination of settings.');
+    }
+    return out;
+}
+
+/*
+ * FILE: skills/slope-generator.js
+ * DOES: Select slope problems from candidate pools.
+ * CHANGE HERE: Edit balancing, uniqueness or count behavior for slope questions.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+function slopeProblems(s, r) {
+    const out = [];
+    for (const [type, count] of [['slopeTable', s.slopeTableCount], ['slopePoints', s.slopePointsCount], ['slopeGraph', s.slopeGraphCount]]) {
+        if (!count) continue;
+
+        const pool = slopePool(s, type);
+        const answerSetting = s.version===8 ? s['slope'+(type==='slopeTable'?'Table':type==='slopePoints'?'Points':'Graph')+'Ask'] : s.askMask;
+
+        if (pool.length < count) throw Error('Not enough slope problems for the chosen grid and slope types.');
+
+        shuffle(r, pool);
+        const seen = new Set();
+        // For slope tables, rotate through different rates before repeating a rate.
+        // This avoids a worksheet dominated by m=1 or any single slope.
+
+        let ordered = pool;
+
+        if (type === 'slopeTable') {
+            const byRate = new Map();
+            for (const p of pool) {
+                const key = p.undefinedSlope ? 'undefined' : p.n + '/' + p.d;
+                if (!byRate.has(key)) byRate.set(key, []);
+                byRate.get(key).push(p)
+            }
+
+            const rateKeys = [...byRate.keys()];
+            shuffle(r, rateKeys);
+            ordered = [];
+
+            let keepGoing = true;
+            while (keepGoing) {
+                keepGoing = false;
+                for (const key of rateKeys) {
+                    const item = byRate.get(key).shift();
+                    if (item) {
+                        ordered.push(item);
+                        keepGoing = true
+                    }
+                }
+            }
+
+        }
+
+        for (const p of ordered) {
+            const key = type === 'slopeTable' ? `${p.undefinedSlope ? 'u' : p.n + '/' + p.d}|${p.b ?? ''}|${p.xs.join(',')}|${p.ys.join(',')}` : `${p.undefinedSlope ? 'u' : p.n + '/' + p.d}|${p.b ?? ''}|${p.pts.map(v => v.join(',')).join(';')}`;
+
+            if (seen.has(key)) continue;
+            seen.add(key);
+
+            if (type === 'slopeTable') p.layout = s.slopeTableLayout === 2 ? randint(r, 0, 1) : s.slopeTableLayout;
+
+            p.askMask=answerSetting;
+            out.push(p);
+            if (seen.size === count) break;
+
+        }
+
+        if (seen.size !== count) throw Error('Not enough distinct slope problems for these settings.');
+    }
+    return out;
+}
+
+/*
+ * FILE: skills/plotting-generator.js
+ * DOES: Generate ordered-pair plotting questions.
+ * CHANGE HERE: Edit coordinate selection and how many points are supplied.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+function plotProblems(s, r) {
+    const pool = [], g = s.grid;
+    // Distinct ordered pairs within the grid. All four pairs must be visible and clickable.
+    for (let slope = -4; slope <= 4; slope++)for (let b = -4; b <= 4; b++)for (let x0 = -4; x0 <= 1; x0++) {
+        if (s.version === 7 && !(x0 <= 0 && x0 + 3 >= 0)) continue;
+
+        const xs = [x0, x0 + 1, x0 + 2, x0 + 3], ys = xs.map(x => slope * x + b);
+
+        if (ys.some(y => Math.abs(y) > g) || xs.some(x => Math.abs(x) > g)) continue;
+
+        pool.push({ type: 'plotPairs', xs, ys, layout: 0 });
+    }
+    shuffle(r, pool);
+    const out = [], seen = new Set();
+    for (const p of pool) {
+        const k = p.xs.join(',') + '|' + p.ys.join(',');
+        if (seen.has(k)) continue;
+        seen.add(k);
+        // V13 uses two independent checkboxes; legacy codes keep the old layout select.
+        if (s.version === 8) {
+            const layouts = [0,1].filter(x => s.plotLayoutMask & (x===0 ? 1 : 2));
+            p.layout = layouts[randint(r, 0, layouts.length-1)];
+        } else p.layout = s.plotLayout === 2 ? randint(r, 0, 1) : s.plotLayout;
+        out.push(p);
+        if (out.length === s.plotCount) break
+    }
+    if (out.length !== s.plotCount) throw Error('Not enough graphing-points table problems.');
+    return out;
+}
+
+/*
+ * FILE: skills/worksheet-generator.js
+ * DOES: Assemble one complete worksheet.
+ * CHANGE HERE: Edit skill order, shuffle, or which generators combine into a worksheet.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+// Combine question generators using the teacher-selected settings and code seed.
+function makeProblems(s) {
+    if (![4, 5, 6, 7, 8].includes(s.version)) return makeProblemsLegacy(s);
+    const r = rngFrom(s.seed), problems = [];
+    if (s.graphCount) {
+        let pool = graphCandidates(s);
+        if (s.version === 7) pool = pool.filter(p => matchesGraphDirection(p, s.grid, s.graphDirection));
+        if(s.version===8) pool=pool.filter(p=>typeMatches(p.b,s.graphBMask)&&
+            ((matchesGraphDirection(p,s.grid,1)&&(s.graphDirectionMask&1)) ||
+             (matchesGraphDirection(p,s.grid,2)&&(s.graphDirectionMask&2))));
+        if (s.graphCount > pool.length) throw Error('Not enough graphing equations.');
+        shuffle(r, pool);
+        problems.push(...pool.slice(0, s.graphCount))
+    }
+    for (const type of ['extend', 'outputs']) {
+        const n = type === 'extend' ? s.extendCount : s.outputsCount;
+        if (n === 0) continue;
+        let pool = makeTablePool(s, type);
+        if (pool.length < n) throw Error(type === 'extend' ? 'Extend-table settings have too few possible questions. Select more slope and intercept types.' : 'Output-table settings have too few possible questions. Select more slope, intercept, or equation types.');
+        shuffle(r, pool);
+        const used = new Set();
+        for (const p of pool) {
+            const key = [p.rate, p.b, p.xs.join(',')].join('|');
+            if (used.has(key)) continue;
+            used.add(key);
+            let orientation = type === 'extend' ? s.extendLayout : s.outputsLayout;
+            if (s.version===8 && type==='outputs') {
+                const x0=p.xs[0], x4=p.xs[4];
+                const choices=[];
+                if(x0===0&&(s.outputsXMask&1)) choices.push(1);
+                if(x4===0&&(s.outputsXMask&2)) choices.push(2);
+                if(x0<0&&x4>0&&(s.outputsXMask&4)) choices.push(4);
+                if(s.outputsXMask&8) choices.push(8);
+                p.xMode=choices[randint(r,0,choices.length-1)];
+            }
+            if(s.version===8 && p.undefinedSlope) p.rate=undefined;
+            p.layout = orientation === 2 ? randint(r, 0, 1) : orientation;
+            problems.push(p);
+            if (used.size === n) break
+        }
+        if (used.size !== n) throw Error('Not enough unique tables for these settings.')
+    }
+    if (s.version >= 5) problems.push(...slopeProblems(s, r));
+    if (s.version >= 6 && s.plotCount) problems.push(...plotProblems(s, r));
+    if (s.version >= 7) problems.push(...connectionProblems(s, r));
+    if (s.ordering === 1) shuffle(r, problems);
+    return problems;
+}
+
+/*
+ * FILE: core/codes.js
+ * DOES: Class-code encoding and validation.
+ * CHANGE HERE: Edit when a NEW setting must travel in the class code. Maintain old decoding paths to preserve assignments.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+function checksum(a) {
+    let c = 0x5B;
+    for (const v of a) c = ((c * 33) ^ v) & 255;
+    return c
+}
+function bytesToCode(a) {
+    let bits = 0, value = 0, out = '';
+    for (const byte of a) {
+        value = (value << 8) | byte;
+        bits += 8;
+        while (bits >= 5) {
+            bits -= 5;
+            out += ALPHABET[(value >>> bits) & 31]
+        }
+    }
+    if (bits > 0) out += ALPHABET[(value << (5 - bits)) & 31];
+    return out
+}
+function codeToBytes(raw) {
+    const code = raw.toUpperCase().replace(/[\s-]/g, '');
+    if (![16, 24, 40, 52, 55, 64, 90].includes(code.length)) throw Error('Enter a complete supported lesson code.');
+    let a = [], bits = 0, value = 0;
+    for (const c of code) {
+        const k = ALPHABET.indexOf(c);
+        if (k < 0) throw Error('Invalid character in class code.');
+        value = (value << 5) | k;
+        bits += 5;
+        if (bits >= 8) {
+            bits -= 8;
+            a.push((value >>> bits) & 255)
+        }
+    }
+    return { a, code }
+}
+function decodeBase(raw) {
+    const { a, code } = codeToBytes(raw);
+    let s;
+    if (code.length === 16) {
+        if (a.length !== 10 || checksum(a.slice(0, 9)) !== a[9] || a[0] !== 1) throw Error('Incorrect or unsupported code.');
+        s = { version: 3,
+            graphCount: a[1],
+            extendCount: 0,
+            outputsCount: 0,
+            mask: a[2],
+            intercepts: a[3],
+            grid: a[4],
+            tableMode: 0,
+            ordering: 0,
+            seed: ((a[5] << 24) | (a[6] << 16) | (a[7] << 8) | a[8]) >>> 0 }
+    }
+    else if (code.length === 24) {
+        if (a.length !== 15 || a[0] !== 2 || checksum(a.slice(0, 14)) !== a[14]) throw Error('Incorrect or unsupported code.');
+        s = { version: 3,
+            graphCount: a[1],
+            extendCount: a[2],
+            outputsCount: a[3],
+            mask: a[4],
+            intercepts: a[5],
+            grid: a[6],
+            tableMode: a[7],
+            ordering: a[8],
+            seed: ((a[9] << 24) | (a[10] << 16) | (a[11] << 8) | a[12]) >>> 0 }
+    }
+    else if (code.length === 40) {
+        if (a.length !== 25 || a[0] !== 4 || checksum(a.slice(0, 24)) !== a[24]) throw Error('Incorrect or unsupported code.');
+        s = { version: 4,
+            graphCount: a[1],
+            extendCount: a[2],
+            outputsCount: a[3],
+            mask: a[4],
+            intercepts: a[5],
+            grid: a[6],
+            ordering: a[7],
+            extendLayout: a[8],
+            outputsLayout: a[9],
+            extendRateMin: a[10] - 10,
+            extendRateMax: a[11] - 10,
+            extendBMin: a[12] - 10,
+            extendBMax: a[13] - 10,
+            outputsRateMin: a[14] - 10,
+            outputsRateMax: a[15] - 10,
+            outputsBMin: a[16] - 10,
+            outputsBMax: a[17] - 10,
+            outputsXMode: a[18],
+            formMask: a[19],
+            seed: ((a[20] << 24) | (a[21] << 16) | (a[22] << 8) | a[23]) >>> 0 }
+    }
+    if (code.length === 52 || code.length === 55 || code.length === 64 || code.length === 90) {
+        if ((code.length === 52 && (a.length !== 32 || a[0] !== 5 || checksum(a.slice(0, 31)) !== a[31])) || (code.length === 55 && (a.length !== 34 || a[0] !== 6 || checksum(a.slice(0, 33)) !== a[33])) || (code.length === 64 && (a.length !== 40 || a[0] !== 7 || checksum(a.slice(0, 39)) !== a[39])) || (code.length === 90 && (a.length !== 56 || a[0] !== 8 || checksum(a.slice(0,55)) !== a[55]))) throw Error('Incorrect or unsupported class code.');
+
+        s = { version: code.length === 90 ? 8 : code.length === 64 ? 7 : code.length === 55 ? 6 : 5,
+            graphCount: a[1],
+            extendCount: a[2],
+            outputsCount: a[3],
+            mask: a[4],
+            intercepts: a[5],
+            grid: a[6],
+            ordering: a[7],
+            extendLayout: a[8],
+            outputsLayout: a[9],
+            extendRateMin: a[10] - 10,
+            extendRateMax: a[11] - 10,
+            extendBMin: a[12] - 10,
+            extendBMax: a[13] - 10,
+            outputsRateMin: a[14] - 10,
+            outputsRateMax: a[15] - 10,
+            outputsBMin: a[16] - 10,
+            outputsBMax: a[17] - 10,
+            outputsXMode: a[18],
+            formMask: a[19],
+            seed: ((a[20] << 24) | (a[21] << 16) | (a[22] << 8) | a[23]) >>> 0,
+            slopeTableCount: a[24],
+            slopePointsCount: a[25],
+            slopeGraphCount: a[26],
+            slopeMask: a[27],
+            slopeTableLayout: a[28],
+            twoPointAid: a[29] === 1,
+            slopeUndefined: code.length >= 55 && a[30] === 1,
+            plotCount: code.length >= 55 ? a[31] : 0,
+            plotLayout: code.length >= 55 ? a[32] : 0,
+            connectTableCount: code.length >= 64 ? a[33] : 0,
+            connectGraphCount: code.length >= 64 ? a[34] : 0,
+            connectEquationCount: code.length >= 64 ? a[35] : 0,
+            connectLayout: code.length >= 64 ? a[36] : 0,
+            askMask: code.length >= 64 ? a[37] : 1,
+            graphDirection: code.length >= 64 ? a[38] : 0 };
+    }
+    if (code.length === 90) {
+        const names = ['extendSlopeMask','extendBMask','outputsSlopeMask','outputsBMask',
+          'outputsXMask','graphBMask','graphDirectionMask','plotLayoutMask',
+          'slopeTableMask','slopePointsMask','slopeGraphMask',
+          'slopeTableAsk','slopePointsAsk','slopeGraphAsk'];
+        names.forEach((name,i)=>s[name]=a[39+i]);
+        s.connectZeroCenter = a[53] === 1;
+        s.reservedV13 = a[54];
+    }
+    validate(s);
+    makeProblems(s);
+    return s;
+}
+// Reject incompatible settings or unsupported code values.
+function validate(s) {
+    const counts = [s.graphCount, s.extendCount, s.outputsCount, ...(s.version >= 5 ? [s.slopeTableCount, s.slopePointsCount, s.slopeGraphCount] : []), ...(s.version >= 6 ? [s.plotCount] : []), ...(s.version >= 7 ? [s.connectTableCount, s.connectGraphCount, s.connectEquationCount] : [])];
+    if (counts.some(x => !Number.isInteger(x) || x < 0 || x > 40) || counts.reduce((a, b) => a + b, 0) < 1 || counts.reduce((a, b) => a + b, 0) > 40) throw Error('Choose 1–40 questions total.');
+    if (s.mask < 0 || s.mask > 15 || s.graphCount > 0 && s.mask === 0 || s.intercepts < 0 || s.intercepts > 3 || ![5, 10].includes(s.grid) || ![0, 1].includes(s.ordering)) throw Error('Invalid worksheet settings.');
+    if (s.version >= 4) {
+        for (const id of ['extendRateMin', 'extendRateMax', 'extendBMin', 'extendBMax', 'outputsRateMin', 'outputsRateMax', 'outputsBMin', 'outputsBMax']) if (!Number.isInteger(s[id]) || s[id] < -10 || s[id] > 10) throw Error('Slope and intercept values must be whole numbers from −10 to 10.');
+        if (s.extendRateMin > s.extendRateMax || s.extendBMin > s.extendBMax || s.outputsRateMin > s.outputsRateMax || s.outputsBMin > s.outputsBMax) throw Error('Minimum must not exceed maximum.');
+        if (![0, 1, 2].includes(s.extendLayout) || ![0, 1, 2].includes(s.outputsLayout) || ![0, 1].includes(s.outputsXMode) || s.formMask < 0 || s.formMask > 7 || s.outputsCount > 0 && s.formMask === 0) throw Error('Choose at least one equation form and valid layout settings.');
+    }
+    if (s.version >= 5 && (!Number.isInteger(s.slopeMask) || s.slopeMask < 0 || s.slopeMask > 15 || ((s.slopeTableCount + s.slopePointsCount + s.slopeGraphCount) > 0 && s.slopeMask === 0 && !s.slopeUndefined) || ![0, 1, 2].includes(s.slopeTableLayout) || typeof s.twoPointAid !== 'boolean')) throw Error('Invalid slope practice settings.');
+    if (s.version >= 6 && (![0, 1, 2].includes(s.plotLayout) || typeof s.slopeUndefined !== 'boolean')) throw Error('Invalid graph-the-table settings.');
+    if (s.version >= 7 && (![0, 1, 2].includes(s.connectLayout) || ![0, 1, 2].includes(s.graphDirection) || s.askMask < 1 || s.askMask > 7)) throw Error('Choose valid connection settings and at least one slope response.');
+    if (s.version === 8) {
+        const req=['extendSlopeMask','extendBMask','outputsSlopeMask','outputsBMask','outputsXMask',
+          'graphBMask','graphDirectionMask','plotLayoutMask','slopeTableMask','slopePointsMask',
+          'slopeGraphMask','slopeTableAsk','slopePointsAsk','slopeGraphAsk'];
+        for (const name of req) if (!Number.isInteger(s[name]) || s[name] < 0 || s[name] > 31)
+            throw Error('Invalid V13 checkbox settings: '+name);
+        const required=[['extendCount','extendSlopeMask'],['extendCount','extendBMask'],
+            ['outputsCount','outputsSlopeMask'],['outputsCount','outputsBMask'],['outputsCount','outputsXMask'],
+            ['graphCount','graphBMask'],['graphCount','graphDirectionMask'],['plotCount','plotLayoutMask'],
+            ['slopeTableCount','slopeTableMask'],['slopePointsCount','slopePointsMask'],['slopeGraphCount','slopeGraphMask'],
+            ['slopeTableCount','slopeTableAsk'],['slopePointsCount','slopePointsAsk'],['slopeGraphCount','slopeGraphAsk']];
+        for (const [count,setting] of required) if(s[count]>0 && s[setting]===0)
+            throw Error('Select at least one option in '+setting.replace(/([A-Z])/g,' $1').toLowerCase()+'.');
+        if (typeof s.connectZeroCenter !== 'boolean') throw Error('Invalid center-zero setting.');
+    }
+    else if (s.version < 4 && ![0, 1].includes(s.tableMode)) throw Error('Invalid table difficulty.')
+}
+function encodeBase(s) {
+    const a = [s.version === 8 ? 8 : s.version === 7 ? 7 : s.version === 6 ? 6 : s.version === 5 ? 5 : 4, s.graphCount, s.extendCount, s.outputsCount, s.mask, s.intercepts, s.grid, s.ordering, s.extendLayout, s.outputsLayout, s.extendRateMin + 10, s.extendRateMax + 10, s.extendBMin + 10, s.extendBMax + 10, s.outputsRateMin + 10, s.outputsRateMax + 10, s.outputsBMin + 10, s.outputsBMax + 10, s.outputsXMode, s.formMask, (s.seed >>> 24) & 255, (s.seed >>> 16) & 255, (s.seed >>> 8) & 255, s.seed & 255];
+    if (s.version >= 5) a.push(s.slopeTableCount, s.slopePointsCount, s.slopeGraphCount, s.slopeMask, s.slopeTableLayout, s.twoPointAid ? 1 : 0, s.version >= 6 && s.slopeUndefined ? 1 : 0);
+    if (s.version >= 6) a.push(s.plotCount, s.plotLayout);
+    if (s.version >= 7) a.push(s.connectTableCount, s.connectGraphCount, s.connectEquationCount, s.connectLayout, s.askMask, s.graphDirection);
+    if (s.version === 8) {
+        for(const name of ['extendSlopeMask','extendBMask','outputsSlopeMask','outputsBMask',
+          'outputsXMask','graphBMask','graphDirectionMask','plotLayoutMask','slopeTableMask',
+          'slopePointsMask','slopeGraphMask','slopeTableAsk','slopePointsAsk','slopeGraphAsk']) a.push(s[name]);
+        a.push(s.connectZeroCenter ? 1 : 0, 0);
+    }
+    a.push(checksum(a));
+    return bytesToCode(a)
+}
+
+// V10 uses the full V9 mathematical code plus one character for the vocabulary bank.
+// Older V9 codes remain supported (they open directly into practice).
+// Create a portable lesson code containing the worksheet settings and vocabulary bank.
+function encode(s) {
+    return encodeBase(s) + (s.warmupBucket || 'C')
+}
+// Read a lesson code, validate its settings, and select the vocabulary bank.
+function decode(raw) {
+    const clean = String(raw).trim().toUpperCase().replace(/[\s-]/g, '');
+    if (clean.length === 65 || clean.length === 91) {
+        const bank = clean.slice(-1);
+        if (!['A', 'B', 'C', 'N'].includes(bank)) throw Error('Invalid warm-up type in lesson code.');
+        const s = decodeBase(clean.slice(0, -1));
+        s.warmupBucket = bank;
+        return s;
+    }
+    const s = decodeBase(clean);
+    s.warmupBucket = 'N';
+    return s
+}
+
+/*
+ * FILE: shared/skill-registry.js
+ * PURPOSE: Permanent identifiers for each Unit 4 question family.
+ *
+ * WHY IT EXISTS:
+ * - Allows a student to report a question as U4-S03 instead of "the graph one".
+ * - Helps the teacher find the appropriate files when requesting a change.
+ * - Later can be referenced by reports/database records.
+ *
+ * IMPORTANT:
+ * This is DISPLAY METADATA, not a math-generation setting.
+ * It does not change worksheet seeds, answers, or existing class codes.
+ * Never rename an ID after publishing it. Add a new ID if a skill changes identity.
+ */
+const SKILL_REGISTRY = Object.freeze({
+    extend: Object.freeze({id:'U4-S01', unit:4, name:'Extend a table from a pattern', generator:'02-math-engine/unit-4/tables.js', student:'03-student-experience/tables.js', checker:'03-student-experience/tables.js', print:'04-printing/printing.js'}),
+    outputs: Object.freeze({id:'U4-S02', unit:4, name:'Find outputs using an equation', generator:'02-math-engine/unit-4/tables.js', student:'03-student-experience/tables.js', checker:'03-student-experience/tables.js', print:'04-printing/printing.js'}),
+    graph: Object.freeze({id:'U4-S03', unit:4, name:'Graph a linear equation', generator:'02-math-engine/unit-4/slope.js', student:'03-student-experience/graphs.js', checker:'03-student-experience/student.js', print:'04-printing/printing.js'}),
+    plotPairs: Object.freeze({id:'U4-S04', unit:4, name:'Graph ordered pairs from a table', generator:'02-math-engine/unit-4/plotting-generator.js', student:'03-student-experience/plotting.js', checker:'03-student-experience/plotting.js', print:'04-printing/printing.js'}),
+    slopeTable: Object.freeze({id:'U4-S05', unit:4, name:'Find slope from a table', generator:'02-math-engine/unit-4/slope-generator.js', student:'03-student-experience/slope.js', checker:'03-student-experience/slope.js', print:'04-printing/printing.js'}),
+    slopePoints: Object.freeze({id:'U4-S06', unit:4, name:'Find slope from two points', generator:'02-math-engine/unit-4/slope-generator.js', student:'03-student-experience/slope.js', checker:'03-student-experience/slope.js', print:'04-printing/printing.js'}),
+    slopeGraph: Object.freeze({id:'U4-S07', unit:4, name:'Find slope from a graph', generator:'02-math-engine/unit-4/slope-generator.js', student:'03-student-experience/slope.js', checker:'03-student-experience/slope.js', print:'04-printing/printing.js'}),
+    connectTable: Object.freeze({id:'U4-S08', unit:4, name:'Table to equation and graph', generator:'02-math-engine/unit-4/connections-generator.js', student:'03-student-experience/connections.js', checker:'03-student-experience/connections.js', print:'04-printing/printing.js'}),
+    connectGraph: Object.freeze({id:'U4-S09', unit:4, name:'Graph to table and equation', generator:'02-math-engine/unit-4/connections-generator.js', student:'03-student-experience/connections.js', checker:'03-student-experience/connections.js', print:'04-printing/printing.js'}),
+    connectEquation: Object.freeze({id:'U4-S10', unit:4, name:'Equation to table and graph', generator:'02-math-engine/unit-4/connections-generator.js', student:'03-student-experience/connections.js', checker:'03-student-experience/connections.js', print:'04-printing/printing.js'})
+});
+
+// Read the ID/label by problem.type; leave the original problem object untouched.
+function skillInfo(problemOrType) {
+    const type = typeof problemOrType === 'string' ? problemOrType : problemOrType?.type;
+    return SKILL_REGISTRY[type] || {id:'UNKNOWN', unit:null, name:'Unknown skill'};
+}
+function skillLabel(problemOrType) {
+    const info = skillInfo(problemOrType);
+    return info.id + ' · ' + info.name;
+}
+
+/*
+ * FILE: ui/teacher.js
+ * DOES: Teacher settings, previews and published codes.
+ * CHANGE HERE: Edit how existing settings are read and displayed. Add IDs to index.html if new controls are introduced.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+// Read worksheet and warm-up options from the teacher controls.
+function readSettings() {
+    const v = id => Number($(id).value), s = { version: 8,
+        connectTableCount: v('connectTableCount'),
+        connectGraphCount: v('connectGraphCount'),
+        connectEquationCount: v('connectEquationCount'),
+        connectLayout: v('connectLayout'),
+        askMask: 1,
+        graphDirection: 0,
+        plotCount: v('plotCount'),
+        plotLayout: 0,
+        slopeUndefined: false,
+        slopeTableCount: v('slopeTableCount'),
+        slopePointsCount: v('slopePointsCount'),
+        slopeGraphCount: v('slopeGraphCount'),
+        slopeMask: 7,
+        slopeTableLayout: v('slopeTableLayout'),
+        twoPointAid: $('twoPointAid').checked,
+        graphCount: v('graphCount'),
+        extendCount: v('extendCount'),
+        outputsCount: v('outputsCount'),
+        mask: ($('pos').checked ? 1 : 0) | ($('neg').checked ? 2 : 0) | ($('frac').checked ? 4 : 0) | ($('zero').checked ? 8 : 0),
+        intercepts: 0,
+        grid: Number(document.querySelector('input[name="gridSizeChoice"]:checked')?.value || 10),
+        ordering: v('ordering'),
+        extendLayout: v('extendLayout'),
+        outputsLayout: v('outputsLayout'),
+        extendRateMin: -10,
+        extendRateMax: 10,
+        extendBMin: -10,
+        extendBMax: 10,
+        outputsRateMin: -10,
+        outputsRateMax: 10,
+        outputsBMin: -10,
+        outputsBMax: 10,
+        outputsXMode: 0,
+        formMask: ($('formFull').checked ? 1 : 0) | ($('formNoM').checked ? 2 : 0) | ($('formNoB').checked ? 4 : 0),
+        seed: crypto.getRandomValues(new Uint32Array(1))[0] };
+    // V13 checkbox groups are numeric bitmasks carried in the lesson code.
+    const mask = name => [...document.querySelectorAll('input[data-mask-group="' + name + '"]:checked')]
+        .reduce((bits, el) => bits | Number(el.value), 0);
+    for (const name of ['extendSlopeMask','extendBMask','outputsSlopeMask','outputsBMask',
+        'outputsXMask','graphBMask','graphDirectionMask','plotLayoutMask',
+        'slopeTableMask','slopePointsMask','slopeGraphMask',
+        'slopeTableAsk','slopePointsAsk','slopeGraphAsk']) s[name] = mask(name);
+    s.connectZeroCenter = $('connectZeroCenter').checked;
+    s.warmupBucket = $('warmupBucket').value;
+    validate(s);
+    return s
+}
+function setMode(mode) {
+    const teacher = mode === 'teacher';
+    if ($('teacherView')) $('teacherView').hidden = !teacher;
+    if ($('studentView')) $('studentView').hidden = teacher;
+    if ($('teacherNav')) $('teacherNav').hidden = !teacher
+}
+// Construct a student preview link with a class code in the URL.
+function studentURL(code) {
+    const url = new URL(location.href);
+    url.search = '';
+    url.hash = '';
+    url.searchParams.set('student', '1');
+    if (code) url.searchParams.set('code', code.replace(/-/g, ''));
+    return url.href
+}
+function tableMarkup(p, { print = false, key = false } = {}) {
+    const vertical = p.layout === 1;
+    let rows = '';
+    function cell(kind, i) {
+        const missing = p.type === 'extend' ? i >= 2 : kind === 'y' && i >= 1;
+        const answer = kind === 'x' ? p.xs[i] : p.ys[i];
+        if (!missing || key) return '<td class="given">' + answer + '</td>';
+        if (print) return '<td class="blank">&nbsp;</td>';
+        const phrase = kind === 'x' ? 'Input x' : 'Output y';
+        return '<td><input type="text" inputmode="numeric" aria-label="' + phrase + ' row ' + (i + 1) + '" data-field="' + kind + i + '" autocomplete="off" spellcheck="false"></td>'
+    }
+    if (vertical) {
+        rows = '<tr><th scope="col">x</th><th scope="col">y</th></tr>';
+        for (let i = 0; i < 5; i++)rows += '<tr>' + cell('x', i) + cell('y', i) + '</tr>';
+    } else {
+        rows = '<tr><th scope="row">x</th>' + p.xs.map((_, i) => cell('x', i)).join('') + '</tr><tr><th scope="row">y</th>' + p.ys.map((_, i) => cell('y', i)).join('') + '</tr>'
+    }
+    const table = '<table class="' + (print ? 'print-table' : 'data-table') + (vertical ? ' vertical' : '') + '"><tbody>' + rows + '</tbody></table>';
+    const slope = p.type === 'extend' ? (
+        print ? '<div class="print-slope">Slope (m) = ' + (key ? (p.undefinedSlope ? 'Undefined' : (p.d > 1 ? fractionMarkup(p.n,p.d) : p.rate)) : '____________') + '</div>' :
+        '<label class="slope-response">Slope (m) = <input type="text" inputmode="text" data-field="m" aria-label="Slope m" placeholder="e.g. 2/3 or undefined" autocomplete="off"></label>'
+    ) : '';
+    return table + slope;
+}
+function isSlope(p) {
+    return ['slopeTable', 'slopePoints', 'slopeGraph'].includes(p.type)
+}
+function fractionMarkup(n, d) {
+    if (d === 1) return String(n).replace('-', '−');
+    return (n < 0 ? '−' : '') + '<span class="fraction"><span class="numerator">' + Math.abs(n) + '</span><span class="denominator">' + d + '</span></span>'
+}
+function slopeTableMarkup(p, { print = false, key = false } = {}) {
+    const c = (v, tag = 'td') => '<' + tag + '>' + v + '</' + tag + '>';
+    let rows = '';
+    if (p.layout === 1) {
+        rows = '<tr><th>x</th><th>y</th></tr>' + p.xs.map((x, i) => '<tr>' + c(x) + c(p.ys[i]) + '</tr>').join('')
+    }
+    else rows = '<tr><th>x</th>' + p.xs.map(x => c(x)).join('') + '</tr><tr><th>y</th>' + p.ys.map(y => c(y)).join('') + '</tr>';
+    return '<table class="' + (print ? 'print-table' : 'data-table') + (p.layout === 1 ? ' vertical' : '') + '"><tbody>' + rows + '</tbody></table>';
+}
+function slopeVisual(p, print = false) {
+    const g = studentSettings?.grid || current?.settings.grid || 10;
+    const line = p.undefinedSlope ? { verticalX: p.x ?? p.pts[0][0] } : p.type === 'slopeGraph' ? { n: p.n, d: p.d, b: p.b } : null;
+    return makeGrid(g, { line, points: [], print });
+}
+function equationFields(p, { print = false, key = false } = {}) {
+    const display = (x) => fractionMarkup(x.n, x.d);
+    if (print) return '<div class="print-slope">Equation: y = ' + (key ? display(p) + 'x ' + (p.b < 0 ? '− ' + (-p.b) : '+ ' + p.b) : '________ x + ________') + '</div>';
+    return '<div class="eq-answer">Equation: y = <input data-field="eqM" type="text" aria-label="Slope coefficient" placeholder="m" inputmode="text"> x + <input data-field="eqB" type="text" aria-label="Y-intercept" placeholder="b" inputmode="numeric"></div><div class="fraction-preview eq-preview"></div>';
+}
+function slopeResponse(p, { print = false, key = false } = {}) {
+    const ans = p.undefinedSlope ? 'Undefined' : fractionMarkup(p.n, p.d);
+    const mask = (p.askMask ?? (current?.settings?.version >= 7 ? current.settings.askMask : studentSettings?.version >= 7 ? studentSettings.askMask : 1));
+    if (print) {
+        if (p.undefinedSlope) return '<div class="print-slope">Slope (m) = ' + (key ? 'Undefined' : '_________________') + '</div>';
+        return ((mask & 1) ? '<div class="print-slope">Slope (m) = ' + (key ? ans : '______________') + '</div>' : '') + ((mask & 2) ? '<div class="print-slope">Y-intercept (b) = ' + (key ? p.b : '________') + '</div>' : '') + ((mask & 4) ? equationFields(p, { print: true, key }) : '');
+    }
+    // Undefined is a student decision, not a reason to pre-hide the other answer fields.
+    // They disappear while the button is selected and reappear when deselected.
+    return '<div class="slope-answer"><label>Slope (m) = <input type="text" data-field="slope" inputmode="text" aria-label="Slope" placeholder="e.g. -2/3" autocomplete="off"></label><button type="button" class="slope-undefined" aria-pressed="false">Undefined</button></div><div class="fraction-preview"></div>' +
+    '<div class="slope-extra" data-extra="1">' +
+    ((mask & 2) ? '<label class="slope-answer">Y-intercept (b) = <input type="text" data-field="intercept" inputmode="numeric" aria-label="Y-intercept"></label>' : '') +
+    ((mask & 4) ? equationFields(p) : '') + '</div>';
+}
+function problemPrompt(p) {
+    if (p.type === 'plotPairs') return 'Graph the four ordered pairs from the table.';
+    if (p.type === 'slopeTable') return 'Use the table to find the requested linear relationship values.';
+    if (p.type === 'slopePoints') return 'Find the slope between ' + p.pts.map(q => '(' + q[0] + ', ' + q[1] + ')').join(' and ') + '.';
+    if (p.type === 'slopeGraph') return 'Use the graphed line to find the requested values.';
+    if (p.type === 'connectTable') return 'Given a table, write its equation and graph the line.';
+    if (p.type === 'connectGraph') return 'Given a graph, complete the table and write the equation.';
+    if (p.type === 'connectEquation') return 'Given an equation, complete the table and graph the line.';
+    if (p.type === 'graph') return formatEquation(p);
+    if (p.type === 'extend') return 'Complete the next three (x, y) pairs and find slope (m).';
+    return 'Find the missing outputs for ' + formatEquation({ n: p.n ?? p.rate, d: p.d ?? 1, b: p.b }) + '.'
+}
+function updateTeacher() {
+    const s = current.settings, ps = current.problems;
+    let html = '<div class="preview"><p class="muted" style="font-size:13px">This exact worksheet is recreated by its class code.</p><div class="equations">';
+    for (let i = 0; i < ps.length; i++)html += '<div class="equation"><span><span class="skill-id">' + skillLabel(ps[i]) + '</span><span class="num">' + (i + 1) + '.</span><span class="eqtext" style="font-size:15px">' + problemPrompt(ps[i]) + '</span></span></div>';
+    html += '</div></div>';
+    $('teacherContent').innerHTML = html;
+    $('summary').textContent = ps.length + ' questions';
+    $('classCode').textContent = current.code;
+    $('teacherUnlockWord').textContent = current.settings.warmupBucket === 'N' ? 'Not required' : lessonUnlockWord(current.settings.seed);
+    $('publishArea').style.display = 'block'
+}
+$('generate').onclick = () => {
+    try {
+        $('teacherError').textContent = '';
+        const settings = readSettings(), problems = makeProblems(settings);
+        current = { settings, problems, code: encode(settings) };
+        updateTeacher();
+        try {
+            localStorage.setItem('mrsam-library-settings', JSON.stringify({ ...settings, seed: 0 }))
+        } catch (e) { }
+    } catch (e) {
+        $('teacherError').textContent = e.message
+    }
+};
+// Restore teacher choices without relying on removed V12 controls.
+try {
+    const saved = JSON.parse(localStorage.getItem('mrsam-library-settings'));
+    if (saved) {
+        for (const id of ['graphCount','extendCount','outputsCount','plotCount','slopeTableCount','slopePointsCount','slopeGraphCount','connectTableCount','connectGraphCount','connectEquationCount','ordering','extendLayout','outputsLayout','slopeTableLayout','connectLayout']) {
+            if ($(id) && saved[id] !== undefined) $(id).value = saved[id];
+        }
+        if (saved.warmupBucket && $('warmupBucket')) $('warmupBucket').value = saved.warmupBucket;
+        if (saved.grid) {const el=document.querySelector('input[name="gridSizeChoice"][value="'+saved.grid+'"]');if(el)el.checked=true;}
+        for (const [id,bit] of [['pos',1],['neg',2],['frac',4],['zero',8]]) $(id).checked = !!(saved.mask & bit);
+        if (saved.twoPointAid !== undefined) $('twoPointAid').checked=saved.twoPointAid;
+        if (saved.formMask !== undefined) for(const [id,bit] of [['formFull',1],['formNoM',2],['formNoB',4]]) $(id).checked=!!(saved.formMask&bit);
+        for (const name of ['extendSlopeMask','extendBMask','outputsSlopeMask','outputsBMask','outputsXMask','graphBMask','graphDirectionMask','plotLayoutMask','slopeTableMask','slopePointsMask','slopeGraphMask','slopeTableAsk','slopePointsAsk','slopeGraphAsk']) {
+            if (saved[name] !== undefined) document.querySelectorAll('input[data-mask-group="'+name+'"]').forEach(el=>el.checked=!!(saved[name]&Number(el.value)));
+        }
+        if(saved.connectZeroCenter !== undefined) $('connectZeroCenter').checked=saved.connectZeroCenter;
+    }
+} catch(e) { /* no stored settings or storage restricted */ }
+function flash(b, s) {
+    const old = b.textContent;
+    b.textContent = s;
+    setTimeout(() => b.textContent = old, 1500)
+}
+function copyText(s, b) {
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(s).then(() => flash(b, 'Copied!')).catch(() => fallbackCopy(s, b))
+    } else fallbackCopy(s, b)
+}
+function fallbackCopy(s, b) {
+    const el = document.createElement('textarea');
+    el.value = s;
+    el.style.position = 'fixed';
+    el.style.opacity = '0';
+    document.body.append(el);
+    el.select();
+    try {
+        document.execCommand('copy');
+        flash(b, 'Copied!')
+    } catch (e) {
+        window.prompt('Copy this text:', s)
+    }
+    el.remove()
+}
+$('copyCode').onclick = () => current && copyText(current.code, $('copyCode'));
+$('copyLink').onclick = () => current && copyText(studentURL(current.code), $('copyLink'));
+$('previewStudent').onclick = () => current && window.open(studentURL(current.code), '_blank', 'noopener');
+
+/*
+ * Shared table-layout settings. The teacher sees two checkboxes; the existing
+ * generator continues to read its original select value: 0=horizontal,
+ * 1=vertical, 2=mixed. No class-code or math-engine changes are needed.
+ */
+function syncLayoutCheckboxesFromSelect() {
+    document.querySelectorAll('[data-layout-select]').forEach(group => {
+        const select = $(group.dataset.layoutSelect);
+        if (!select) return;
+        const value = Number(select.value);
+        const horizontal = group.querySelector('[data-layout-choice="0"]');
+        const vertical = group.querySelector('[data-layout-choice="1"]');
+        if (horizontal) horizontal.checked = value === 0 || value === 2;
+        if (vertical) vertical.checked = value === 1 || value === 2;
+    });
+}
+function installSharedLayoutCheckboxes() {
+    document.querySelectorAll('[data-layout-select]').forEach(group => {
+        const select = $(group.dataset.layoutSelect);
+        if (!select) return;
+        group.querySelectorAll('[data-layout-choice]').forEach(input => {
+            input.addEventListener('change', () => {
+                const h = group.querySelector('[data-layout-choice="0"]');
+                const v = group.querySelector('[data-layout-choice="1"]');
+                if (!h.checked && !v.checked) input.checked = true;
+                select.value = h.checked && v.checked ? '2' : h.checked ? '0' : '1';
+                select.dispatchEvent(new Event('change', {bubbles:true}));
+            });
+        });
+    });
+    syncLayoutCheckboxesFromSelect();
+}
+
+installSharedLayoutCheckboxes();
+
+/*
+ * FILE: ui/tables.js
+ * DOES: Table HTML and answer checking.
+ * CHANGE HERE: Edit student-visible table blanks and validation for table responses.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+function studentTable(i, p) {
+    const container = $('graph' + i);
+    container.innerHTML = tableMarkup(p);
+    const a = studentAnswers[i];
+    container.querySelectorAll('input[data-field]').forEach(el => {
+        const field = el.dataset.field;
+        el.value = a.values[field] ?? '';
+        el.oninput = () => {
+            a.values[field] = el.value;
+            a.feedback = '';
+            $('feedback' + i).textContent = '';
+            el.classList.remove('incorrect', 'correct')
+        }
+    })
+}
+// Check the values students enter in a table.
+function checkTable(i) {
+    const p = studentProblems[i], a = studentAnswers[i], inputs = [...$('graph' + i).querySelectorAll('input[data-field]')];
+    let good = true, complete = true;
+    for (const input of inputs) {
+        const field = input.dataset.field, raw = input.value.trim();
+        let answer = field === 'm' ? p.rate : field[0] === 'x' ? p.xs[Number(field.slice(1))] : p.ys[Number(field.slice(1))];
+        const ok = field === 'm' && p.undefinedSlope
+            ? raw.toLowerCase() === 'undefined'
+            : field === 'm'
+                ? raw!=='' && Number.isFinite(slopeAnswerValue(raw)) && Math.abs(slopeAnswerValue(raw)-answer)<1e-9
+                : raw!=='' && Number.isFinite(Number(raw)) && Number(raw) === answer;
+        if (raw === '') complete = false;
+        if (!ok) good = false;
+        input.classList.toggle('correct', ok);
+        input.classList.toggle('incorrect', raw !== '' && !ok)
+    }
+    a.feedback = good ? 'Correct! Great work.' : complete ? 'Not quite. Check the highlighted cells.' : 'Complete all missing values first.';
+    const f = $('feedback' + i);
+    f.textContent = a.feedback;
+    f.className = 'feedback ' + (good ? 'good' : 'bad')
+}
+
+/*
+ * FILE: ui/slope.js
+ * DOES: Slope response UI, scratch grids and checking.
+ * CHANGE HERE: Edit slope answer fields, undefined selection or stacked-fraction preview.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+function slopeAnswerValue(raw) {
+    const clean = raw.trim().replace(/\s+/g, '').replace('−', '-');
+    if (!clean) return NaN;
+    const mat = clean.match(/^([+-]?\d+)(?:\/([+-]?\d+))?$/);
+    if (!mat || mat[2] === '0') return NaN;
+    return Number(mat[1]) / (mat[2] ? Number(mat[2]) : 1)
+}
+function showFractionPreview(host, raw) {
+    const target = host.querySelector('.fraction-preview');
+    if (!target) return;
+    const clean = raw.trim().replace(/\s+/g, '').replaceAll('−', '-');
+    const match = clean.match(/^([+-]?\d+)\/([+-]?\d+)$/);
+    if (match) {
+        const numerator = Number(match[1]), denominator = Number(match[2]);
+
+        if (denominator !== 0) {
+            const negative = (numerator < 0) !== (denominator < 0);
+            target.innerHTML = '\u2192 ' + (negative ? '\u2212' : '') + '<span class="fraction"><span class="numerator">' + Math.abs(numerator) + '</span><span class="denominator">' + Math.abs(denominator) + '</span></span>';
+            return;
+        }
+    }
+    target.textContent = '';
+}
+function drawSlopeScratch(i, p, wrapper) {
+    const a = studentAnswers[i], g = studentSettings.grid;
+    wrapper.replaceChildren();
+    const line = p.undefinedSlope ? { verticalX: p.x ?? p.pts?.[0]?.[0] } : p.type === 'slopeGraph' ? { n: p.n, d: p.d, b: p.b } : null;
+    wrapper.append(makeGrid(g, {
+        line, points: a.points, interactive: true, onPoint: point => {
+            if (a.points.some(q => q[0] === point[0] && q[1] === point[1])) return;
+
+            if (a.points.length >= 2) a.points = [];
+
+            a.points.push(point);
+            // Scratch points do not affect whether the slope is correct.
+
+            drawSlopeScratch(i, p, wrapper);
+        }
+    }));
+    const hint = document.createElement('div');
+    hint.className = 'slope-help';
+    hint.textContent = p.type === 'slopeGraph' ? 'Optional: mark two grid points to help count rise and run.' : 'Optional: plot the two given points to help find the slope.';
+    wrapper.append(hint);
+    const controls = document.createElement('div');
+    controls.className = 'slope-scratch-actions';
+    const undo = document.createElement('button');
+    undo.type = 'button';
+    undo.className = 'subbtn';
+    undo.textContent = 'Undo point';
+    undo.onclick = () => {
+        a.points.pop();
+        drawSlopeScratch(i, p, wrapper)
+    };
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'subbtn';
+    reset.textContent = 'Clear graph';
+    reset.onclick = () => {
+        a.points = [];
+        drawSlopeScratch(i, p, wrapper)
+    };
+    controls.append(undo, reset);
+    wrapper.append(controls);
+}
+function renderSlopeStudent(i, p) {
+    const host = $('graph' + i), a = studentAnswers[i];
+    host.replaceChildren();
+    if (p.type === 'slopeTable') {
+        host.innerHTML = slopeTableMarkup(p)
+    }
+    else if (p.type === 'slopeGraph' || studentSettings.twoPointAid && p.type === 'slopePoints') {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'slope-visual';
+        host.append(wrapper);
+        drawSlopeScratch(i, p, wrapper);
+    }
+    host.insertAdjacentHTML('beforeend', slopeResponse(p));
+    host.querySelectorAll('input[data-field]').forEach(input => {
+        input.value = a.values[input.dataset.field] ?? '';
+
+        input.oninput = () => {
+            a.values[input.dataset.field] = input.value;
+            if (input.dataset.field === 'slope') a.values.undefined = false;
+            a.feedback = '';
+            $('feedback' + i).textContent = '';
+            const btn = host.querySelector('.slope-undefined');
+            if (btn) btn.classList.remove('chosen');
+            showFractionPreview(host, a.values.slope || '');
+            if (input.dataset.field === 'eqM') showEqPreview(host, a.values.eqM || '')
+        };
+    });
+    showFractionPreview(host, a.values.slope || '');
+    showEqPreview(host, a.values.eqM || '');
+    const button = host.querySelector('.slope-undefined');
+    if (button) {
+        button.classList.toggle('chosen', !!a.values.undefined);
+
+        button.setAttribute('aria-pressed', String(!!a.values.undefined));
+
+        const extra = host.querySelector('.slope-extra');
+        if (extra) extra.hidden = !!a.values.undefined;
+
+        button.onclick = () => {
+            a.values.undefined = !a.values.undefined;
+            if (a.values.undefined) a.values.slope = '';
+            a.feedback = '';
+            renderSlopeStudent(i, p);
+            $('feedback' + i).textContent = ''
+        };
+    }
+    ;
+}
+function showEqPreview(host, raw) {
+    const preview = host.querySelector('.eq-preview');
+    if (!preview) return;
+    const value = slopeAnswerValue(raw);
+    if (!Number.isFinite(value)) {
+        preview.innerHTML = '';
+        return;
+    }
+    const m = raw.trim().replaceAll('−', '-').match(/^(-?\d+)\/(-?\d+)$/);
+    if (m) {
+        let n = Number(m[1]), d = Number(m[2]);
+        if (d < 0) {
+            n = -n;
+            d = -d;
+        }
+        preview.innerHTML = 'Slope coefficient: ' + fractionMarkup(n, d);
+    } else preview.textContent = 'Slope coefficient: ' + raw;
+}
+// Compare student slope, intercept and equation responses to the line.
+function checkSlope(i) {
+    const p = studentProblems[i], a = studentAnswers[i], mask = p.askMask ?? (studentSettings.version >= 7 ? studentSettings.askMask : 1);
+    let correct = true, missing = false;
+    if (p.undefinedSlope) {
+        correct = !!a.values.undefined || String(a.values.slope || '').trim().toLowerCase() === 'undefined';
+        missing = !a.values.undefined && !String(a.values.slope || '').trim();
+    }
+    else {
+        if (a.values.undefined) {
+            correct = false;
+        }
+
+        if (mask & 1) {
+            const raw = String(a.values.slope || '');
+            if (!raw.trim()) missing = true;
+            if (Math.abs(slopeAnswerValue(raw) - p.n / p.d) > 1e-9) correct = false;
+        }
+
+        if (mask & 2) {
+            const raw = String(a.values.intercept || '');
+            if (!raw.trim()) missing = true;
+            if (Number(raw) !== p.b || !raw.trim()) correct = false;
+        }
+
+        if (mask & 4) {
+            const m = String(a.values.eqM || ''), b = String(a.values.eqB || '');
+            if (!m.trim() || !b.trim()) missing = true;
+            if (Math.abs(slopeAnswerValue(m) - p.n / p.d) > 1e-9 || !b.trim() || Number(b) !== p.b) correct = false;
+        }
+    }
+    a.feedback = correct ? 'Correct! Great work.' : missing ? 'Complete all required answers first.' : 'Not quite. Try again.';
+    const el = $('feedback' + i);
+    el.textContent = a.feedback;
+    el.className = 'feedback ' + (correct ? 'good' : 'bad');
+}
+
+/*
+ * FILE: ui/plotting.js
+ * DOES: Interactive ordered-pair plotting.
+ * CHANGE HERE: Edit number of clicked points and their feedback.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+function renderPlotStudent(i, p) {
+    const host = $('graph' + i), a = studentAnswers[i];
+    host.replaceChildren();
+    const wrap = document.createElement('div');
+    wrap.innerHTML = slopeTableMarkup(p);
+    host.append(wrap);
+    const graph = document.createElement('div');
+    graph.className = 'plot-graph';
+    host.append(graph);
+    graph.append(makeGrid(studentSettings.grid, {
+        points: a.points, interactive: true, connectPoints: false, onPoint: point => {
+            const at = a.points.findIndex(q => q[0] === point[0] && q[1] === point[1]);
+            if (at >= 0) a.points.splice(at, 1); else if (a.points.length < 4) a.points.push(point);
+
+            a.feedback = '';
+            $('feedback' + i).textContent = '';
+            renderPlotStudent(i, p);
+        }
+    }));
+    const hint = document.createElement('div');
+    hint.className = 'plot-table-note';
+    hint.textContent = 'Click four points on the graph. Click a point again to remove it.';
+    host.append(hint);
+}
+function checkPlot(i) {
+    const p = studentProblems[i], a = studentAnswers[i], targets = p.xs.map((x, j) => x + ',' + p.ys[j]);
+    const chosen = a.points.map(q => q.join(','));
+    const good = chosen.length === 4 && targets.every(v => chosen.includes(v));
+    a.feedback = good ? 'Correct! Great work.' : chosen.length !== 4 ? 'Plot all four points first.' : 'Not quite. Check the plotted coordinates.';
+    const el = $('feedback' + i);
+    el.textContent = a.feedback;
+    el.className = 'feedback ' + (good ? 'good' : 'bad')
+}
+
+/*
+ * FILE: ui/connections.js
+ * DOES: Table ↔ graph ↔ equation interactions.
+ * CHANGE HERE: Edit editable x/y values and equivalence checks.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+function connectTableMarkup(p, { print = false, key = false, editable = false } = {}) {
+    // Each derived table has exactly three rows. The x=0 row is always supplied.
+    // The remaining two x values and all three y values are filled by students.
+    const cell = (val, field, hide, axis) => {
+        if (!hide || key) return '<td>' + val + '</td>';
+
+        if (axis === 'x' && val === 0) return '<td class="given-zero">0</td>';
+
+        if (print) return '<td class="blank">&nbsp;</td>';
+
+        return '<td><input data-field="' + field + '" type="text" inputmode="numeric" aria-label="' + (axis === 'x' ? 'Table x input' : 'Table output') + '"></td>';
+    };
+    let rows = '';
+    if (p.layout === 1) {
+        rows = '<tr><th>x</th><th>y</th></tr>' + p.xs.map((x, j) => '<tr>' + cell(x, 'x' + j, editable, 'x') + cell(p.ys[j], 'y' + j, editable, 'y') + '</tr>').join('');
+    }
+    else {
+        rows = '<tr><th>x</th>' + p.xs.map((x, j) => cell(x, 'x' + j, editable, 'x')).join('') + '</tr><tr><th>y</th>' + p.ys.map((y, j) => cell(y, 'y' + j, editable, 'y')).join('') + '</tr>';
+    }
+    return '<table class="' + (print ? 'print-table' : 'data-table') + (p.layout === 1 ? ' vertical' : '') + '"><tbody>' + rows + '</tbody></table>';
+}
+function connectEquationMarkup(p, print = false, key = false) {
+    return print ? '<div class="print-slope">Equation: y = ' + (key ? fractionMarkup(p.n, p.d) + 'x ' + (p.b < 0 ? '− ' + (-p.b) : '+ ' + p.b) : '________ x + ________') + '</div>' : '<div class="eq-answer">Equation: y = <input data-field="eqM" type="text" aria-label="Slope in equation" placeholder="m"> x + <input data-field="eqB" type="text" aria-label="Intercept in equation" placeholder="b"></div><div class="fraction-preview eq-preview"></div>'
+}
+function renderConnection(i, p) {
+    const a = studentAnswers[i], host = $('graph' + i);
+    host.replaceChildren();
+    const source = p.type;
+    if (source === 'connectTable') {
+        const wrap = document.createElement('div');
+        wrap.innerHTML = connectTableMarkup(p);
+        host.append(wrap)
+    }
+    if (source === 'connectEquation') {
+        const label = document.createElement('div');
+        label.className = 'connect-source';
+        label.innerHTML = formatEquation(p);
+        host.append(label)
+    }
+    if (source === 'connectGraph') {
+        const graph = document.createElement('div');
+        graph.className = 'connect-graph';
+        graph.append(makeGrid(studentSettings.grid, { line: p, print: false }));
+        host.append(graph)
+    }
+    if (source !== 'connectGraph') {
+        const label = document.createElement('div');
+        label.className = 'connect-label';
+        label.textContent = 'Graph the line using any two points:';
+        host.append(label);
+        const scratch = document.createElement('div');
+        scratch.className = 'connect-graph';
+        host.append(scratch);
+        scratch.append(makeGrid(studentSettings.grid, {
+            points: a.points, interactive: true, onPoint: pt => {
+                if (a.points.some(q => q[0] === pt[0] && q[1] === pt[1])) return;
+                if (a.points.length >= 2) a.points = [];
+                a.points.push(pt);
+                renderConnection(i, p)
+            }
+        }));
+        const undo = document.createElement('button');
+        undo.className = 'subbtn';
+        undo.type = 'button';
+        undo.textContent = 'Undo point';
+        undo.onclick = () => {
+            a.points.pop();
+            renderConnection(i, p)
+        };
+        host.append(undo);
+        const clear = document.createElement('button');
+        clear.className = 'subbtn';
+        clear.textContent = 'Clear graph';
+        clear.onclick = () => {
+            a.points = [];
+            renderConnection(i, p)
+        };
+        host.append(clear)
+    }
+    if (source !== 'connectTable') {
+        const label = document.createElement('div');
+        label.className = 'connect-label';
+        label.textContent = 'Complete the table: choose two integer x-values and all three y-values (x = 0 is given):';
+        host.append(label);
+        const wrap = document.createElement('div');
+        wrap.innerHTML = connectTableMarkup(p, { editable: true });
+        host.append(wrap)
+    }
+    if (source !== 'connectEquation') {
+        const label = document.createElement('div');
+        label.className = 'connect-label';
+        label.textContent = 'Write the equation:';
+        host.append(label);
+        const wrap = document.createElement('div');
+        wrap.innerHTML = connectEquationMarkup(p);
+        host.append(wrap)
+    }
+    host.querySelectorAll('input[data-field]').forEach(el => {
+        el.value = a.values[el.dataset.field] ?? '';
+        el.oninput = () => {
+            a.values[el.dataset.field] = el.value;
+            a.feedback = '';
+            $('feedback' + i).textContent = '';
+            showEqPreview(host, a.values.eqM || '')
+        }
+    });
+    showEqPreview(host, a.values.eqM || '');
+}
+// Check both representations students produce from their given representation.
+function checkConnection(i) {
+    const p = studentProblems[i], a = studentAnswers[i], source = p.type;
+    let ok = true, missing = false;
+    if (source !== 'connectGraph') {
+        if (a.points.length !== 2) {
+            missing = true;
+            ok = false
+        } else if (a.points.some(pt => Math.abs(pt[1] * p.d - p.n * pt[0] - p.d * p.b) > 1e-9)) ok = false;
+    }
+    if (source !== 'connectEquation') {
+        const m = String(a.values.eqM || ''), b = String(a.values.eqB || '');
+        if (!m.trim() || !b.trim()) missing = true;
+        if (Math.abs(slopeAnswerValue(m) - p.n / p.d) > 1e-9 || !b.trim() || Number(b) !== p.b) ok = false;
+    }
+    if (source !== 'connectTable') {
+        const xs = p.xs.map((original, j) => original === 0 ? 0 : Number(String(a.values['x' + j] ?? '').trim()));
+
+        const ys = p.ys.map((_, j) => Number(String(a.values['y' + j] ?? '').trim()));
+
+        for (let j = 0; j < 3; j++) {
+            const xtext = p.xs[j] === 0 ? '0' : String(a.values['x' + j] ?? '').trim();
+
+            const ytext = String(a.values['y' + j] ?? '').trim();
+
+            if (!xtext || !ytext) missing = true;
+
+            if (!/^-?\d+$/.test(xtext) || !/^-?\d+$/.test(ytext)) ok = false;
+
+            if (Math.abs(xs[j]) > studentSettings.grid || Math.abs(ys[j]) > studentSettings.grid || !Number.isInteger(xs[j]) || !Number.isInteger(ys[j])) ok = false;
+
+            if (ys[j] * p.d !== p.n * xs[j] + p.d * p.b) ok = false;
+
+        }
+
+        if (new Set(xs).size !== 3) ok = false;
+    }
+    a.feedback = ok ? 'Correct! Great work.' : missing ? 'Complete the table, graph, and equation sections first.' : 'Not quite. Check your work.';
+    const f = $('feedback' + i);
+    f.textContent = a.feedback;
+    f.className = 'feedback ' + (ok ? 'good' : 'bad');
+}
+
+/*
+ * FILE: ui/student.js
+ * DOES: Question navigation and response routing.
+ * CHANGE HERE: Edit Previous/Next, Clear, showQuestion and the basic problem card.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+// Show one practice question, navigation and answer controls.
+function showQuestion(i) {
+    currentQuestion = Math.max(0, Math.min(studentProblems.length - 1, i));
+    const p = studentProblems[currentQuestion], a = studentAnswers[currentQuestion], g = studentSettings.grid, graph = p.type === 'graph', plot = p.type === 'plotPairs', slope = isSlope(p), connect = p.type.startsWith('connect'), id = currentQuestion;
+    const card = document.createElement('article');
+    card.className = 'problem';
+    card.dataset.skillId = skillInfo(p).id; // Stable ID, also useful when inspecting the page.
+    card.innerHTML = graph ? '<div class="problem-head"><h3><span class="num">' + (id + 1) + '.</span>' + problemPrompt(p) + '</h3><span class="status" id="pointState' + id + '">Select point 1</span></div>' : '<div class="table-question-title"><span class="num">' + (id + 1) + '.</span> ' + problemPrompt(p) + '</div>';
+    card.insertAdjacentHTML('afterbegin', '<div class="skill-id">' + skillLabel(p) + ' · Question ' + (id + 1) + '</div>');
+    card.innerHTML += '<div id="graph' + id + '"></div><div class="actionline"><button class="btn" id="check' + id + '">Check answer</button>' + ((graph || plot) ? '<button class="subbtn" id="undo' + id + '">Undo point</button>' : '') + '<button class="subbtn" id="clear' + id + '">Clear</button></div><div class="feedback" id="feedback' + id + '" aria-live="polite"></div>';
+    $('studentProblems').replaceChildren(card);
+    $('studentInstructions').textContent = plot ? 'Use the table to plot four points. Click a point again to remove it.' : graph ? 'Click two points on the graph, then check your answer.' : slope ? 'Find the slope. You may mark points on the graph for help; only the slope answer is graded. Type / for a stacked fraction.' : connect ? 'Convert between the table, equation, and graph. All required parts must be correct.' : 'Fill in the missing table cells, then check your answers.';
+    $('check' + id).onclick = () => graph ? checkGraph(id) : plot ? checkPlot(id) : slope ? checkSlope(id) : connect ? checkConnection(id) : checkTable(id);
+    if (graph) {
+        $('undo' + id).onclick = () => {
+            a.points.pop();
+            a.feedback = '';
+            drawStudentGraph(id, g)
+        };
+        $('clear' + id).onclick = () => {
+            a.points = [];
+            a.feedback = '';
+            drawStudentGraph(id, g)
+        };
+        drawStudentGraph(id, g)
+    }
+    else if (plot) {
+        $('undo' + id).onclick = () => {
+            a.points.pop();
+            a.feedback = '';
+            renderPlotStudent(id, p);
+            $('feedback' + id).textContent = ''
+        };
+        $('clear' + id).onclick = () => {
+            a.points = [];
+            a.feedback = '';
+            renderPlotStudent(id, p);
+            $('feedback' + id).textContent = ''
+        };
+        renderPlotStudent(id, p)
+    }
+    else if (connect) {
+        $('clear' + id).onclick = () => {
+            a.values = {};
+            a.points = [];
+            a.feedback = '';
+            renderConnection(id, p);
+            $('feedback' + id).textContent = ''
+        };
+        renderConnection(id, p)
+    }
+    else if (slope) {
+        $('clear' + id).onclick = () => {
+            a.values = {};
+            a.points = [];
+            a.feedback = '';
+            renderSlopeStudent(id, p);
+            $('feedback' + id).textContent = ''
+        };
+        renderSlopeStudent(id, p)
+    }
+    else {
+        $('clear' + id).onclick = () => {
+            a.values = {};
+            a.feedback = '';
+            studentTable(id, p);
+            $('feedback' + id).textContent = ''
+        };
+        studentTable(id, p)
+    }
+    if (!graph) {
+        const f = $('feedback' + id);
+        f.textContent = a.feedback;
+        f.className = 'feedback ' + (a.feedback.startsWith('Correct') ? 'good' : a.feedback ? 'bad' : '')
+    }
+    $('questionProgress').textContent = 'Question ' + (id + 1) + ' of ' + studentProblems.length;
+    $('prevQuestion').disabled = id === 0;
+    $('nextQuestion').disabled = id === studentProblems.length - 1;
+    $('nextQuestion').textContent = id === studentProblems.length - 1 ? 'Last question' : 'Next question →';
+    window.scrollTo(0, 0)
+}
+$('prevQuestion').onclick = () => showQuestion(currentQuestion - 1);
+$('nextQuestion').onclick = () => showQuestion(currentQuestion + 1);
+function goStudent(s) {
+    studentSettings = s;
+    studentProblems = makeProblems(s);
+    studentAnswers = studentProblems.map(() => ({ points: [], values: {}, feedback: '' }));
+    $('joinScreen').hidden = true;
+    $('studentWorksheet').hidden = false;
+    $('studentSummary').textContent = studentProblems.length + ' questions';
+    setMode('student');
+    showQuestion(0)
+}
+// Check whether two chosen points lie on the required line.
+function checkGraph(i) {
+    const a = studentAnswers[i], p = studentProblems[i], g = studentSettings.grid;
+    if (a.points.length !== 2) {
+        a.feedback = 'Select two different points first.';
+        drawStudentGraph(i, g);
+        return
+    }
+    const [u, v] = a.points;
+    a.feedback = u[1] * p.d === p.n * u[0] + p.d * p.b && v[1] * p.d === p.n * v[0] + p.d * p.b ? 'Correct! Great work.' : 'Not quite. Adjust your points and try again.';
+    drawStudentGraph(i, g)
+}
+$('joinCode').addEventListener('input', () => {
+    $('joinError').textContent = ''
+});
+$('joinCode').addEventListener('keydown', e => {
+    if (e.key === 'Enter') $('join').click()
+});
+$('join').onclick = () => {
+    try {
+        $('joinError').textContent = '';
+        goStudent(decode($('joinCode').value))
+    } catch (e) {
+        $('joinError').textContent = e.message
+    }
+};
+$('backToJoin').onclick = () => {
+    $('studentWorksheet').hidden = true;
+    $('joinScreen').hidden = false;
+    $('joinCode').value = ''
+};
+
+/*
+ * FILE: ui/graphs.js
+ * DOES: SVG coordinate grid drawing.
+ * CHANGE HERE: Edit graph clicks, axis numbers, grid lines and drawn line behavior.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+function node(tag, attrs = {}, text) {
+    let e = document.createElementNS(NS, tag);
+    for (let k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    return e
+}
+// Draw a coordinate grid and optionally enable point clicks.
+function makeGrid(g, { points = [], line = null, answer = false, interactive = false, onPoint = null, print = false, connectPoints = true } = {}) {
+    const svg = node('svg', { viewBox: '0 0 500 500', class: 'graph' + (print ? ' printgraph' : ' enlarged-student-grid'), role: 'img', 'aria-label': 'Coordinate grid from negative ' + g + ' to positive ' + g });
+    const left = 43, top = 43, sz = 414, step = sz / (2 * g), X = x => left + (x + g) * step, Y = y => top + (g - y) * step;
+    svg.append(node('rect', { x: left, y: top, width: sz, height: sz, fill: 'white' }));
+    for (let a = -g; a <= g; a++) {
+        svg.append(node('line', { x1: X(a), y1: top, x2: X(a), y2: top + sz, class: a === 0 ? 'ax' : 'gridline' }));
+        svg.append(node('line', { x1: left, y1: Y(a), x2: left + sz, y2: Y(a), class: a === 0 ? 'ax' : 'gridline' }))
+    }
+    for (let a = -g; a <= g; a++) {
+        if (a === 0 || a % (g === 10 ? 2 : 1) !== 0) continue;
+        svg.append(node('text', { x: X(a), y: Y(0) + 17, 'text-anchor': 'middle' }, String(a)));
+        svg.append(node('text', { x: X(0) - 9, y: Y(a) + 4, 'text-anchor': 'end' }, String(a)))
+    }
+    svg.append(node('text', { x: X(0) - 9, y: Y(0) + 16, 'text-anchor': 'end' }, '0'));
+    svg.append(node('text', { x: 471, y: Y(0) + 5 }, 'x'));
+    svg.append(node('text', { x: X(0) + 8, y: 25 }, 'y'));
+    svg.append(node('path', { d: `M ${X(g) - 5} ${Y(0) - 5} L ${X(g) + 4} ${Y(0)} L ${X(g) - 5} ${Y(0) + 5} Z`, class: 'arrow' }));
+    svg.append(node('path', { d: `M ${X(0) - 5} ${Y(g) + 5} L ${X(0)} ${Y(g) - 4} L ${X(0) + 5} ${Y(g) + 5} Z`, class: 'arrow' }));
+    if (line && line.verticalX !== undefined) {
+        svg.append(node('line', { x1: X(line.verticalX), y1: Y(-g), x2: X(line.verticalX), y2: Y(g), class: answer ? 'correctline' : 'studentline' }))
+    }
+    if (line && line.verticalX === undefined) {
+        let cuts = [];
+        const m = line.n / line.d, b = line.b;
+        for (const x of [-g, g]) {
+            let y = m * x + b;
+            if (y >= -g - 1e-7 && y <= g + 1e-7) cuts.push([x, y])
+        }
+        if (m !== 0) for (const y of [-g, g]) {
+            let x = (y - b) / m;
+            if (x >= -g - 1e-7 && x <= g + 1e-7) cuts.push([x, y])
+        }
+        let uniq = cuts.filter((p, i) => cuts.findIndex(q => Math.abs(q[0] - p[0]) < 1e-7 && Math.abs(q[1] - p[1]) < 1e-7) === i);
+        if (uniq.length >= 2) {
+            let a = uniq[0], c = uniq[1];
+            svg.append(node('line', { x1: X(a[0]), y1: Y(a[1]), x2: X(c[0]), y2: Y(c[1]), class: answer ? 'correctline' : 'studentline' }))
+        }
+    }
+    if (connectPoints && points.length === 2 && !line) {
+        let a = points[0], b = points[1], dx = b[0] - a[0], dy = b[1] - a[1];
+        if (dx === 0) svg.append(node('line', { x1: X(a[0]), y1: Y(-g), x2: X(a[0]), y2: Y(g), class: 'studentline' })); else {
+            let m = dy / dx, c = a[1] - m * a[0];
+            let cuts = [];
+            for (const x of [-g, g]) {
+                let y = m * x + c;
+                if (y >= -g && y <= g) cuts.push([x, y])
+            }
+            if (m !== 0) for (const y of [-g, g]) {
+                let x = (y - c) / m;
+                if (x >= -g && x <= g) cuts.push([x, y])
+            }
+            if (cuts.length >= 2) svg.append(node('line', { x1: X(cuts[0][0]), y1: Y(cuts[0][1]), x2: X(cuts[1][0]), y2: Y(cuts[1][1]), class: 'studentline' }))
+        }
+    }
+    for (const [x, y] of points) svg.append(node('circle', { cx: X(x), cy: Y(y), r: 5.5, class: 'dot' }));
+    if (interactive && onPoint) {
+        svg.onclick = e => {
+            const rect = svg.getBoundingClientRect();
+            const px = (e.clientX - rect.left) * 500 / rect.width, py = (e.clientY - rect.top) * 500 / rect.height;
+            let x = Math.round((px - left) / step - g), y = Math.round(g - (py - top) / step);
+            if (Math.abs(x) <= g && Math.abs(y) <= g) onPoint([x, y])
+        }
+    }
+    return svg
+}
+function drawStudentGraph(i, g) {
+    let a = studentAnswers[i];
+    $('graph' + i).replaceChildren(makeGrid(g, {
+        points: a.points, interactive: true, onPoint: p => {
+            if (a.points.some(q => q[0] === p[0] && q[1] === p[1])) return;
+            if (a.points.length >= 2) a.points = [];
+            a.points.push(p);
+            a.feedback = '';
+            drawStudentGraph(i, g)
+        }
+    }));
+    $('pointState' + i).textContent = a.points.length === 0 ? 'Select point 1' : a.points.length === 1 ? 'Select point 2' : '2 points selected';
+    let el = $('feedback' + i);
+    el.textContent = a.feedback;
+    el.className = 'feedback ' + (a.feedback.startsWith('Correct') ? 'good' : a.feedback ? 'bad' : '')
+}
+
+/*
+ * FILE: ui/printing.js
+ * DOES: Printed worksheet and answer-key pages.
+ * CHANGE HERE: Edit number of problems per page, card layouts, and answer-key contents.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+// Assemble worksheet/answer-key pages for the browser print dialog.
+function renderPrint(key) {
+    const root = $('printRoot');
+    root.replaceChildren();
+    const ps = current.problems;
+    const hasConnect = ps.some(p => p.type.startsWith('connect'));
+    const graphHeavy = ps.some(p => p.type === 'plotPairs' || p.type === 'graph' || p.type === 'slopeGraph' || (p.type === 'slopePoints' && current.settings.twoPointAid));
+    const tableOnly = ps.every(p => p.type === 'extend' || p.type === 'outputs' || p.type === 'slopeTable');
+    const verticalHeavy = tableOnly && ps.some(p => p.layout === 1);
+    // Student sheets are four graph-heavy problems or six shorter table problems per page.
+    const pp = hasConnect ? 2 : tableOnly ? 6 : 4;
+    for (let offset = 0; offset < ps.length; offset += pp) {
+        const sheet = document.createElement('div');
+        sheet.className = 'print-sheet' + (hasConnect ? ' connect-sheet' : '') + (tableOnly ? ' table-only' : '') + (key ? ' answer-key' : '') + (verticalHeavy ? ' vertical-heavy' : '');
+
+        const head = document.createElement('div');
+        head.className = 'print-head';
+        head.innerHTML = '<div><div class="print-title">' + (ps.every(p => p.type === 'graph') ? 'Graphing Linear Equations' : 'Unit 4 Practice') + (key ? ' — Answer Key' : '') + '</div><div style="font-size:10pt">Complete each problem.</div></div><div style="font-size:10pt;line-height:1.8">Name: ____________________<br>Date: ______________</div>';
+        sheet.append(head);
+
+        const questions = document.createElement('div');
+        questions.className = 'print-questions';
+
+        for (let i = offset; i < Math.min(offset + pp, ps.length); i++) {
+            const p = ps[i], slope = isSlope(p), card = document.createElement('div');
+            card.className = 'print-problem' + (p.type === 'graph' ? '' : ' print-table-problem') + (slope ? ' slope-print' : '') + (p.type === 'plotPairs' ? ' plot-print' + (p.layout === 1 ? ' plot-vertical' : '') : '') + (p.type.startsWith('connect') ? ' connect-print' : '');
+            card.dataset.skillId = skillInfo(p).id;
+
+            const label = document.createElement('div');
+            label.className = 'print-equation';
+
+            label.innerHTML = '<span class="print-skill-id">' + skillInfo(p).id + '</span> ' + (i + 1) + '. &nbsp; ' + (p.type === 'outputs' ? 'Find outputs: ' + formatEquation({ n: p.n ?? p.rate, d: p.d ?? 1, b: p.b }) : p.type === 'extend' ? 'Complete the pattern.' : problemPrompt(p));
+            card.append(label);
+
+            if (p.type.startsWith('connect')) {
+                if (p.type === 'connectTable') {
+                    const wrap = document.createElement('div');
+                    wrap.innerHTML = connectTableMarkup(p, { print: true, key });
+                    card.append(wrap)
+                } else if (p.type === 'connectEquation') {
+                    const wrap = document.createElement('div');
+                    wrap.innerHTML = '<div class="print-slope">' + formatEquation(p) + '</div>';
+                    card.append(wrap)
+                } else {
+                    card.append(makeGrid(current.settings.grid, { line: p, print: true }));
+                }
+                if (p.type !== 'connectGraph') card.append(makeGrid(current.settings.grid, { line: key ? p : null, answer: key, print: true }));
+                if (p.type !== 'connectTable') {
+                    const wrap = document.createElement('div');
+                    wrap.innerHTML = connectTableMarkup(p, { print: true, key, editable: true });
+                    card.append(wrap)
+                }
+                if (p.type !== 'connectEquation') {
+                    const wrap = document.createElement('div');
+                    wrap.innerHTML = connectEquationMarkup(p, true, key);
+                    card.append(wrap)
+                }
+            }
+            else if (p.type === 'graph') card.append(makeGrid(current.settings.grid, { line: key ? p : null, answer: key, print: true }));
+            else if (p.type === 'plotPairs') {
+                const wrap = document.createElement('div');
+                wrap.innerHTML = slopeTableMarkup(p, { print: true, key });
+                card.append(wrap);
+                card.append(makeGrid(current.settings.grid, { points: key ? p.xs.map((x, k) => [x, p.ys[k]]) : [], print: true, connectPoints: false }));
+            }
+            else if (slope) {
+                if (p.type === 'slopeTable') {
+                    const wrap = document.createElement('div');
+                    wrap.innerHTML = slopeTableMarkup(p, { print: true, key });
+                    card.append(wrap)
+                }
+                else if (p.type === 'slopeGraph' || p.type === 'slopePoints' && current.settings.twoPointAid) {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'print-visual';
+                    wrap.append(makeGrid(current.settings.grid, { line: p.undefinedSlope ? { verticalX: p.x ?? p.pts[0][0] } : p.type === 'slopeGraph' ? { n: p.n, d: p.d, b: p.b } : null, points: key ? p.pts : [], print: true }));
+                    card.append(wrap)
+
+                }
+
+                const resp = document.createElement('div');
+                resp.innerHTML = slopeResponse(p, { print: true, key });
+                card.append(resp);
+                const space = document.createElement('div');
+                space.className = 'print-workspace';
+                card.append(space);
+
+            } else {
+                const wrap = document.createElement('div');
+                wrap.innerHTML = tableMarkup(p, { print: true, key });
+                card.append(wrap);
+                const space = document.createElement('div');
+                space.className = 'print-workspace';
+                card.append(space)
+            }
+
+            questions.append(card);
+
+        }
+        sheet.append(questions);
+        root.append(sheet);
+    }
+}
+// Render the requested paper version and open printing.
+function printDoc(key) {
+    if (!current) return;
+    renderPrint(key);
+    window.print()
+}
+$('printBlank').onclick = () => printDoc(false);
+$('printKey').onclick = () => printDoc(true);
+
+/*
+ * FILE: activities/vocabulary-data.js
+ * DOES: Vocabulary banks and unlock word list.
+ * CHANGE HERE: Edit vocabulary/definitions and the pool of short pause words.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+// ---------------- V10 student flow and local progress ----------------
+const VOCAB_BANKS = {
+    A: [['Slope', 'How steep a line is'], ['Y-intercept', 'Where a graph crosses the vertical axis'], ['Input', 'The x-value'], ['Output', 'The y-value'], ['Ordered pair', 'Two numbers written as (x, y)'], ['Rise', 'Vertical change'], ['Run', 'Horizontal change'], ['Origin', 'The point (0, 0)'], ['Linear', 'Makes a straight line on a graph'], ['Rate of change', 'How much output changes for each unit of input']],
+    B: [['Total', 'The amount altogether'], ['Each', 'For one item or person'], ['Per', 'For every one unit'], ['Increase', 'To become larger'], ['Decrease', 'To become smaller'], ['Starting amount', 'The quantity at the beginning'], ['Remaining', 'What is left after taking some away'], ['Constant rate', 'The same change each time'], ['Cost', 'The amount of money needed'], ['Difference', 'The result of subtraction'], ['Increasing', 'Add the amount of increase'], ['Take away', 'Subtract an amount from the starting quantity'], ['Give away', 'Subtract the quantity given away'], ['Twice as many', 'Multiply the number by 2'], ['Split equally', 'Divide into equal groups']]
+};
+VOCAB_BANKS.C = [...VOCAB_BANKS.A, ...VOCAB_BANKS.B];
+const UNLOCK_WORDS = ['CAT', 'FUN', 'SUN', 'DOG', 'STAR', 'FISH', 'MOON', 'TREE', 'BLUE', 'BIRD'];
+function lessonUnlockWord(seed) {
+    return UNLOCK_WORDS[(seed >>> 0) % UNLOCK_WORDS.length]
+}
+
+/*
+ * FILE: core/storage.js
+ * DOES: Local save / restore state.
+ * CHANGE HERE: Edit when changing what students keep after refresh. Future database adapter belongs near this interface.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+let activeLessonCode = '', lessonStage = 'worksheet', warmupMatches = {}, warmupSelection = null, toastTimer = null, lessonBooting = false;
+function progressKey() {
+    return 'mrsam-v10-progress-' + activeLessonCode
+}
+// Write student progress to browser storage; failures are nonfatal.
+function safeSave() {
+    if (!activeLessonCode || lessonBooting) return;
+    try {
+        localStorage.setItem('mrsam-v10-last-code', activeLessonCode);
+        localStorage.setItem(progressKey(), JSON.stringify({ stage: lessonStage, answers: studentAnswers.map(a => ({ points: a.points, values: a.values, feedback: a.feedback, checks: a.checks || 0, correct: !!a.correct })), warmupMatches, currentQuestion, version: 10 }))
+    } catch (e) {/* local storage may be blocked within a school embed */ }
+}
+// Load previously saved answers, attempts and current lesson stage.
+function restoreLesson() {
+    try {
+        const d = JSON.parse(localStorage.getItem(progressKey()));
+        if (!d || d.version !== 10) return false;
+        lessonStage = d.stage || 'warmup';
+        warmupMatches = d.warmupMatches && typeof d.warmupMatches === 'object' ? d.warmupMatches : {};
+        currentQuestion = Math.min(studentProblems.length - 1, Math.max(0, Number(d.currentQuestion) || 0));
+        if (Array.isArray(d.answers) && d.answers.length === studentAnswers.length) studentAnswers = d.answers.map(x => ({ points: Array.isArray(x.points) ? x.points : [], values: x.values && typeof x.values === 'object' ? x.values : {}, feedback: String(x.feedback || ''), checks: Math.max(0, Number(x.checks) || 0), correct: !!x.correct }));
+        return true
+    } catch (e) {
+        return false
+    }
+}
+
+/*
+ * FILE: activities/warmup.js
+ * DOES: Drag-and-drop vocabulary interactions.
+ * CHANGE HERE: Edit term selection, matching interactions or warm-up layout behavior.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+function vocabularySet() {
+    const bank = VOCAB_BANKS[studentSettings.warmupBucket] || VOCAB_BANKS.C;
+    const r = rngFrom(studentSettings.seed ^ 0x69a1f530);
+    const order = bank.map((_, i) => i);
+    shuffle(r, order);
+    return order.slice(0, 5).map(i => ({ id: String(i), term: bank[i][0], def: bank[i][1] }))
+}
+function shuffleLesson(a, salt) {
+    const r = rngFrom((studentSettings.seed ^ salt) >>> 0);
+    shuffle(r, a);
+    return a
+}
+
+// Pointer-based drag on touch Chromebooks; native drag on mice, tap-to-match on both.
+function attachTouchTermDrag(card, termId) {
+    let start = null, ghost = null, hover = null;
+    const cleanup = () => {
+        if (ghost) {
+            ghost.remove();
+            ghost = null
+        }
+        if (hover) {
+            hover.classList.remove('drop-hover');
+            hover = null
+        }
+        start = null
+    };
+    card.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' || card.disabled) return;
+        start = { id: e.pointerId, x: e.clientX, y: e.clientY, dragging: false };
+        card.setPointerCapture?.(e.pointerId)
+    });
+    card.addEventListener('pointermove', e => {
+        if (!start || e.pointerId !== start.id) return;
+
+        if (!start.dragging && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 9) return;
+
+        if (!start.dragging) {
+            start.dragging = true;
+            ghost = document.createElement('div');
+            ghost.className = 'vocab-drag-ghost';
+            ghost.textContent = card.textContent;
+            document.body.append(ghost)
+        }
+
+        e.preventDefault();
+        ghost.style.left = e.clientX + 'px';
+        ghost.style.top = e.clientY + 'px';
+
+        const target = document.elementFromPoint(e.clientX, e.clientY)?.closest('.vocab-def');
+
+        if (hover && hover !== target) hover.classList.remove('drop-hover');
+        hover = target && !target.disabled ? target : null;
+        if (hover) hover.classList.add('drop-hover');
+    }, { passive: false });
+    card.addEventListener('pointerup', e => {
+        if (!start || e.pointerId !== start.id) return;
+        const wasDragging = start.dragging;
+        const target = wasDragging ? document.elementFromPoint(e.clientX, e.clientY)?.closest('.vocab-def') : null;
+        cleanup();
+        if (wasDragging) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (target && !target.disabled) target.matchVocab?.(termId)
+        }
+    }, true);
+    card.addEventListener('pointercancel', cleanup);
+    card.addEventListener('lostpointercapture', () => {
+        if (start?.dragging) cleanup()
+    });
+}
+// Draw vocabulary term cards and drop targets for the current five words.
+function renderWarmup() {
+    const list = vocabularySet(), byId = Object.fromEntries(list.map(x => [x.id, x]));
+    $('vocabTerms').replaceChildren();
+    $('vocabDefs').replaceChildren();
+    const used = new Set(Object.values(warmupMatches));
+    for (const item of shuffleLesson([...list], 0x12345)) {
+        const b = document.createElement('button');
+        b.className = 'vocab-term' + (warmupSelection === item.id ? ' selected' : '') + (used.has(item.id) ? ' used' : '');
+        b.textContent = item.term;
+        b.draggable = !used.has(item.id);
+        b.disabled = used.has(item.id);
+        b.dataset.termId = item.id;
+        b.onclick = () => {
+            warmupSelection = item.id;
+            renderWarmup()
+        };
+        b.ondragstart = e => {
+            warmupSelection = item.id;
+            e.dataTransfer.setData('text/plain', item.id);
+            e.dataTransfer.effectAllowed = 'move'
+        };
+        attachTouchTermDrag(b, item.id);
+        $('vocabTerms').append(b)
+    }
+    for (const item of shuffleLesson([...list], 0x99887)) {
+        const b = document.createElement('button');
+        b.className = 'vocab-def' + (warmupMatches[item.id] ? ' matched' : '');
+        b.dataset.defId = item.id;
+        b.disabled = !!warmupMatches[item.id];
+        b.innerHTML = '';
+        const t = document.createElement('span');
+        t.textContent = item.def;
+        b.append(t);
+        if (warmupMatches[item.id]) {
+            const tag = document.createElement('strong');
+            tag.textContent = '✓ ' + byId[item.id].term;
+            b.append(tag)
+        }
+        const match = termId => {
+            if (!termId || warmupMatches[item.id]) return;
+            if (termId === item.id) {
+                warmupMatches[item.id] = termId;
+                warmupSelection = null;
+                $('vocabMessage').textContent = 'Nice match!';
+                renderWarmup();
+                safeSave();
+                if (Object.keys(warmupMatches).length === list.length) {
+                    lessonStage = 'pause';
+                    safeSave();
+                    showLessonStage();
+                }
+            } else {
+                $('vocabMessage').textContent = 'Try another definition.';
+                warmupSelection = null;
+                renderWarmup()
+            }
+        };
+        b.onclick = () => match(warmupSelection);
+        b.ondragenter = e => {
+            e.preventDefault();
+            b.classList.add('drop-hover')
+        };
+        b.ondragleave = () => b.classList.remove('drop-hover');
+        b.ondragover = e => {
+            e.preventDefault()
+        };
+        b.ondrop = e => {
+            e.preventDefault();
+            b.classList.remove('drop-hover');
+            match(e.dataTransfer.getData('text/plain'))
+        };
+        b.matchVocab = match;
+        $('vocabDefs').append(b)
+    }
+    $('warmupStatus').textContent = Object.keys(warmupMatches).length + ' of ' + list.length + ' matched';
+}
+
+/*
+ * FILE: ui/lesson.js
+ * DOES: Lesson stages, progress and completion.
+ * CHANGE HERE: Edit warm-up→pause→worksheet transitions, attempt counting, and completion messages.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+// Show the appropriate warm-up, pause, practice or finish screen.
+function showLessonStage() {
+    for (const id of ['studentWarmup', 'studentPause', 'studentWorksheet', 'studentFinish']) $(id).hidden = true;
+    if (lessonStage === 'warmup') {
+        $('studentWarmup').hidden = false;
+        renderWarmup()
+    }
+    else if (lessonStage === 'pause') {
+        $('studentPause').hidden = false;
+        $('unlockInput').value = '';
+        $('unlockError').textContent = ''
+    }
+    else if (lessonStage === 'finish') {
+        $('studentFinish').hidden = false;
+        renderFinish()
+    }
+    else {
+        lessonStage = 'worksheet';
+        $('studentWorksheet').hidden = false;
+        showQuestion(currentQuestion)
+    }
+}
+// Count correct answers and questions that meet the attempt threshold.
+function lessonCounts() {
+    const good = studentAnswers.filter(x => x.correct).length;
+    const tried = studentAnswers.filter(x => x.correct || (x.checks || 0) >= 2).length;
+    return { good, tried, total: studentAnswers.length }
+}
+// Update the segmented correct and attempted progress indicators.
+function refreshProgress() {
+    if (!studentSettings) return;
+    const { good, tried, total } = lessonCounts();
+    $('correctCount').textContent = good + ' / ' + total;
+    $('attemptCount').textContent = tried + ' / ' + total;
+    const render = (id, pred) => {
+        const root = $(id);
+        root.replaceChildren();
+        for (const a of studentAnswers) {
+            const seg = document.createElement('span');
+            if (pred(a)) seg.className = id === 'correctSegments' ? 'done' : 'attempt';
+            root.append(seg)
+        }
+    };
+    render('correctSegments', a => a.correct);
+    render('attemptSegments', a => a.correct || (a.checks || 0) >= 2);
+    $('submitWorksheet').disabled = tried !== total;
+    $('submitHint').textContent = tried === total ? 'All questions attempted. You can submit your worksheet.' : 'Attempt each question twice, or solve it correctly, before submitting.';
+}
+function showToast(correct) {
+    let old = document.getElementById('lessonToast');
+    if (old) old.remove();
+    clearTimeout(toastTimer);
+    const box = document.createElement('div');
+    box.className = 'lesson-toast' + (correct ? '' : ' no');
+    box.id = 'lessonToast';
+    box.setAttribute('role', 'status');
+    box.innerHTML = correct ? '<strong>✓ Correct!</strong><span>Nice work. Keep going!</span>' : '<strong>↻ Try Again</strong><span>Adjust your work and check again.</span>';
+    document.body.append(box);
+    toastTimer = setTimeout(() => box.remove(), 1150)
+}
+// Display complete or almost-there after a worksheet submission.
+function renderFinish() {
+    const { good, tried, total } = lessonCounts();
+    const done = good === total;
+    $('finishIcon').textContent = done ? '★' : '⚑';
+    $('finishTitle').textContent = done ? 'Worksheet Complete!' : 'Almost There!';
+    $('finishText').textContent = done ? 'You answered every problem correctly! Show your teacher.' : 'You attempted every question. Some answers still need work. Show your teacher or return to review.';
+    $('finishStats').textContent = good + ' correct · ' + tried + ' attempted · ' + total + ' questions';
+    $('finishAgain').hidden = true
+}
+// Keep original question rendering and checks; add progress and saved state around them.
+const v9ShowQuestion = showQuestion;
+showQuestion = function (i) {
+    v9ShowQuestion(i);
+    refreshProgress();
+    $('topQuestionProgress').textContent = 'Question ' + (currentQuestion + 1) + ' of ' + studentProblems.length;
+    $('topPrevious').disabled = currentQuestion === 0;
+    $('topNext').disabled = currentQuestion === studentProblems.length - 1;
+    safeSave()
+};
+$('topPrevious').onclick = () => showQuestion(currentQuestion - 1);
+$('topNext').onclick = () => showQuestion(currentQuestion + 1);
+const v9GoStudent = goStudent;
+goStudent = function (s) {
+    activeLessonCode = encodeBase(s) + (s.warmupBucket === 'A' || s.warmupBucket === 'B' || s.warmupBucket === 'C' || s.warmupBucket === 'N' ? s.warmupBucket : '');
+    warmupMatches = {};
+    currentQuestion = 0;
+    lessonBooting = true;
+    v9GoStudent(s);
+    studentAnswers.forEach(a => {
+        a.checks = 0;
+        a.correct = false
+    });
+    lessonStage = s.warmupBucket && s.warmupBucket !== 'N' ? 'warmup' : 'worksheet';
+    restoreLesson();
+    lessonBooting = false;
+    showLessonStage();
+    refreshProgress();
+};
+// A submission is one press of Check answer, including incorrect submissions.
+// Correct stays correct even if the student revisits and edits their scratch work.
+const v9ShowForCheck = showQuestion;
+showQuestion = function (i) {
+    v9ShowForCheck(i);
+    const check = $('check' + currentQuestion), index = currentQuestion;
+    if (check) {
+        const v9Check = check.onclick;
+        check.onclick = () => {
+            v9Check();
+            const a = studentAnswers[index];
+            a.checks = (a.checks || 0) + 1;
+            if (a.feedback.startsWith('Correct')) a.correct = true;
+            showToast(a.feedback.startsWith('Correct'));
+            refreshProgress();
+            safeSave()
+        };
+    }
+    // Record typing and graph clicks without changing the mathematical answer checks.
+    const host = $('studentProblems');
+    host.oninput = () => {
+        safeSave()
+    };
+    host.onclick = e => {
+        if (e.target.closest('#check' + index)) return;
+        setTimeout(safeSave, 0)
+    };
+};
+$('submitWorksheet').onclick = () => {
+    const { tried, total } = lessonCounts();
+    if (tried !== total) {
+        refreshProgress();
+        return
+    }
+    lessonStage = 'finish';
+    safeSave();
+    showLessonStage();
+    window.scrollTo(0, 0)
+};
+$('reviewWorksheet').onclick = () => {
+    lessonStage = 'worksheet';
+    safeSave();
+    showLessonStage()
+};
+$('unlockGo').onclick = () => {
+    const answer = $('unlockInput').value.trim().toUpperCase();
+    if (answer !== lessonUnlockWord(studentSettings.seed)) {
+        $('unlockError').textContent = 'That is not the unlock word. Ask your teacher.';
+        return
+    }
+    lessonStage = 'worksheet';
+    safeSave();
+    showLessonStage()
+};
+$('unlockInput').onkeydown = e => {
+    if (e.key === 'Enter') $('unlockGo').click()
+};
+// Rewrap the join route to ensure the last student stage is shown after a refresh.
+// Clear only the visible join field when switching codes; other assignments stay saved.
+const v9Join = $('join').onclick;
+$('join').onclick = () => {
+    v9Join();
+};
+
+(function init() {
+    const qs = new URLSearchParams(location.search), code = qs.get('code'), teacher = qs.has('teacher') || (location.protocol === 'file:' && !qs.has('student') && !code);
+    if (teacher) {
+        setMode('teacher');
+        return
+    }
+    setMode('student');
+    const resume = code || (() => {
+        try {
+            return localStorage.getItem('mrsam-v10-last-code')
+        } catch (e) {
+            return null
+        }
+    })();
+    if (resume) {
+        $('joinCode').value = resume;
+        try {
+            goStudent(decode(resume))
+        } catch (e) {
+            $('joinError').textContent = e.message
+        }
+    }
+})();
+
+</script>
+</body>
+</html>

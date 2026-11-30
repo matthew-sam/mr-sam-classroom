@@ -1,0 +1,1466 @@
+/*
+ * FILE: styles/01-base-and-print.css
+ * DOES: Base components and print page CSS.
+ * CHANGE HERE: Edit common buttons, panels, page margins and printed graph sizing. Contains shared CSS.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+:root {
+    font-family: Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif;
+    color: #172b38;
+    background: #f3f6f8;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+button,input,select {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.top {
+    background: #fff;
+    border-bottom: 1px solid #dae3e8;
+}
+
+.topin {
+    max-width: 1120px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 24px;
+    gap: 12px;
+}
+
+.brand {
+    font-weight: 850;
+    font-size: 20px;
+    letter-spacing: -.7px;
+}
+
+.brand span {
+    color: #177b78;
+}
+
+.top small {
+    font-weight: 500;
+    color: #73828e;
+    font-size: 12px;
+    letter-spacing: 0;
+}
+
+.tabs {
+    display: flex;
+    gap: 7px;
+}
+
+.tabs button {
+    border: 1px solid #dae3e8;
+    background: #fff;
+    border-radius: 9px;
+    padding: 9px 14px;
+    color: #425967;
+}
+
+.tabs button.active {
+    background: #e2f3f0;
+    border-color: #9ed1c9;
+    color: #006e66;
+    font-weight: 750;
+}
+
+.wrap {
+    max-width: 1120px;
+    margin: auto;
+    padding: 32px 24px 60px;
+}
+
+.hero h1 {
+    margin: 0 0 7px;
+    font-size: 29px;
+    letter-spacing: -1px;
+}
+
+.muted {
+    color: #687d89;
+}
+
+.hero p {
+    margin: 0 0 24px;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 320px minmax(0,1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.panel {
+    background: #fff;
+    border: 1px solid #dce5e9;
+    border-radius: 14px;
+    box-shadow: 0 2px 12px #1b45520a;
+    padding: 22px;
+}
+
+.panel h2 {
+    font-size: 16px;
+    margin: 0 0 16px;
+}
+
+.field {
+    margin: 0 0 17px;
+}
+
+.field label,.section-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 750;
+    color: #334c58;
+    margin-bottom: 8px;
+}
+
+.field input[type=number],.field select,.codeinput {
+    display: block;
+    width: 100%;
+    background: #fff;
+    border: 1px solid #cbd9df;
+    border-radius: 9px;
+    padding: 11px 12px;
+    outline-color: #16877c;
+}
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 0;
+    font-size: 14px;
+}
+
+.check input {
+    accent-color: #007c73;
+    width: 16px;
+    height: 16px;
+}
+
+.hint {
+    font-size: 12px;
+    color: #718490;
+    line-height: 1.5;
+    margin: 7px 0 0;
+}
+
+.btn {
+    border: 0;
+    border-radius: 9px;
+    padding: 11px 15px;
+    font-weight: 750;
+    background: #0d8178;
+    color: white;
+    transition: background .12s;
+}
+
+.btn:hover {
+    background: #086a63;
+}
+
+.btn.secondary {
+    background: #eef3f5;
+    color: #344c5b;
+}
+
+.btn.secondary:hover {
+    background: #dee9ec;
+}
+
+.btn.outline {
+    background: white;
+    border: 1px solid #cbdadf;
+    color: #334b5a;
+}
+
+.btn.full {
+    width: 100%;
+}
+
+.btnrow {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.btnrow>.btn {
+    flex: 1 1 130px;
+}
+
+.headrow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.headrow h2 {
+    margin: 0;
+}
+
+.pill {
+    border-radius: 99px;
+    padding: 5px 9px;
+    background: #e7f4f1;
+    color: #13766d;
+    font-weight: 750;
+    font-size: 12px;
+}
+
+.publish {
+    background: #eff9f7;
+    border: 1px solid #a9d8d0;
+    border-radius: 12px;
+    padding: 17px;
+    margin-top: 18px;
+}
+
+.publish strong {
+    font-size: 14px;
+}
+
+.code {
+    font-size: 27px;
+    letter-spacing: 2px;
+    font-weight: 850;
+    color: #086e65;
+    margin: 8px 0 12px;
+    word-break: break-word;
+    font-variant-numeric: tabular-nums;
+}
+
+.notice {
+    background: #f7f9fa;
+    border-radius: 9px;
+    padding: 12px 14px;
+    color: #58717d;
+    font-size: 13px;
+    line-height: 1.5;
+    margin: 14px 0;
+}
+
+.preview {
+    margin-top: 18px;
+}
+
+.equations {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 11px;
+}
+
+.equation {
+    border: 1px solid #dfe8eb;
+    border-radius: 10px;
+    padding: 14px;
+    background: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.eqtext {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.num {
+    font-size: 12px;
+    color: #8696a0;
+    margin-right: 8px;
+}
+
+.empty {
+    text-align: center;
+    padding: 55px 20px;
+    color: #677d89;
+    border: 2px dashed #d9e3e7;
+    border-radius: 14px;
+}
+
+.student-landing {
+    max-width: 480px;
+    margin: 34px auto;
+}
+
+.student-landing h2 {
+    font-size: 23px;
+    letter-spacing: -.5px;
+    margin: 0 0 8px;
+}
+
+.codeinput {
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    text-align: center;
+    font-size: 20px;
+    font-weight: 750;
+    margin: 18px 0 12px;
+}
+
+.error {
+    color: #b12f3b;
+    font-size: 13px;
+    font-weight: 650;
+    margin-top: 10px;
+}
+
+.worksheet-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+.worksheet-title h1 {
+    font-size: 27px;
+    margin: 0 0 5px;
+}
+
+.problems {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 18px;
+}
+
+.problem {
+    background: #fff;
+    border: 1px solid #dce5e9;
+    border-radius: 14px;
+    padding: 18px;
+    min-width: 0;
+}
+
+.problem-head {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 9px;
+}
+
+.problem h3 {
+    font-size: 21px;
+    margin: 0;
+}
+
+.graph {
+    width: 100%;
+    max-width: 390px;
+    margin: auto;
+    display: block;
+    touch-action: manipulation;
+    user-select: none;
+    cursor: crosshair;
+}
+
+.graph circle.hit {
+    fill: transparent;
+}
+
+.graph .dot {
+    fill: #0e87a0;
+    stroke: #fff;
+    stroke-width: 2;
+}
+
+.graph .studentline {
+    stroke: #087e99;
+    stroke-width: 3.5;
+}
+
+.graph .correctline {
+    stroke: #147a55;
+    stroke-width: 3;
+}
+
+.graph text {
+    fill: #667784;
+    font-size: 12px;
+    pointer-events: none;
+}
+
+.graph .ax {
+    stroke: #576875;
+    stroke-width: 1.8;
+}
+
+.graph .gridline {
+    stroke: #dbe3e8;
+    stroke-width: 1;
+}
+
+.graph .arrow {
+    fill: #576875;
+}
+
+.graph.printgraph {
+    max-width: none;
+    cursor: default;
+}
+
+.feedback {
+    font-size: 13px;
+    font-weight: 750;
+    min-height: 20px;
+    margin-top: 8px;
+}
+
+.feedback.good {
+    color: #11794c;
+}
+
+.feedback.bad {
+    color: #bb3b38;
+}
+
+.subbtn {
+    background: white;
+    color: #48606b;
+    border: 1px solid #d8e2e6;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.subbtn:hover {
+    background: #f3f7f8;
+}
+
+.actionline {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.actionline .btn {
+    padding: 8px 13px;
+    font-size: 13px;
+}
+
+.status {
+    font-size: 12px;
+    color: #70828a;
+}
+
+.footer {
+    margin-top: 28px;
+    text-align: center;
+    color: #81909a;
+    font-size: 12px;
+}
+
+.print-root {
+    display: none;
+}
+
+.tiny {
+    font-size: 12px;
+    color: #78909b;
+}
+
+.print-sheet {
+    background: #fff;
+    color: #000;
+    page-break-after: always;
+}
+
+.print-head {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #222;
+    padding-bottom: 8px;
+    margin-bottom: 9px;
+}
+
+.print-title {
+    font-size: 17pt;
+    font-weight: bold;
+}
+
+.print-questions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 4mm 8mm;
+    height: 235mm;
+}
+
+.print-problem {
+    min-height: 0;
+    break-inside: avoid;
+    display: flex;
+    flex-direction: column;
+}
+
+.print-equation {
+    font-size: 15pt;
+    font-weight: 650;
+    margin: 0 0 2mm;
+}
+
+.print-problem svg {
+    max-width: 100%;
+    height: 95mm;
+    align-self: center;
+    flex: 1;
+    min-height: 0;
+}
+
+.print-root .graph text {
+    font-size: 13px;
+    fill: #111;
+}
+
+.print-root .graph .gridline {
+    stroke: #b8b8b8;
+}
+
+.print-root .graph .ax {
+    stroke: #111;
+}
+
+.print-root .graph .arrow {
+    fill: #111;
+}
+
+@media (max-width:760px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .problems {
+        grid-template-columns: 1fr;
+    }
+
+    .equations {
+        grid-template-columns: 1fr;
+    }
+
+    .wrap {
+        padding: 24px 14px;
+    }
+
+    .topin {
+        padding: 12px 14px;
+    }
+
+    .brand small {
+        display: none;
+    }
+
+    .panel {
+        padding: 17px;
+    }
+
+}
+
+@page {
+    size: letter portrait;
+    margin: 12mm;
+}
+
+@media print {
+    html,body {
+        background: white !important;
+        color: black !important;
+        margin: 0 !important;
+    }
+
+    .top,.wrap,.footer {
+        display: none !important;
+    }
+
+    .print-root {
+        display: block !important;
+    }
+
+    .print-sheet {
+        height: 252mm;
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .print-sheet:last-child {
+        page-break-after: auto;
+    }
+
+    .print-head {
+        margin-top: 0;
+    }
+
+    .print-questions {
+        height: 228mm;
+    }
+
+    .print-problem svg {
+        height: 92mm;
+    }
+
+}
+
+/*Stacked fractions are used in both the on-screen assignment and the print output.*/
+.fraction {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    line-height: 1.05;
+    font-size: .83em;
+    margin: 0 .12em;
+    min-width: 1.15em;
+    white-space: nowrap;
+}
+
+.fraction .numerator {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 0 .13em .08em;
+    border-bottom: 1.7px solid currentColor;
+}
+
+.fraction .denominator {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: .08em .13em 0;
+}
+
+.eqtext,.print-equation,.problem h3 {
+    display: inline-flex;
+    align-items: center;
+    gap: .04em;
+    flex-wrap: wrap;
+}
+
+.problem h3 {
+    font-size: 26px;
+}
+
+.problems {
+    display: block;
+    max-width: 670px;
+    margin: 0 auto;
+}
+
+.problem {
+    padding: 22px;
+}
+
+.problem .graph {
+    max-width: 440px;
+}
+
+.student-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: 670px;
+    margin: 18px auto 0;
+}
+
+.student-nav .status {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@media (max-width:520px) {
+    .student-nav {
+        flex-wrap: wrap;
+    }
+
+    .student-nav .btn {
+        flex: 1;
+    }
+
+    .student-nav .status {
+        order: -1;
+        width: 100%;
+        text-align: center;
+    }
+
+    .brand {
+        font-size: 17px;
+    }
+
+    .problem h3 {
+        font-size: 23px;
+    }
+
+}
+
+.skillrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid #eef2f4;
+    padding: 9px 0;
+}
+
+.skillrow label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #334c58;
+}
+
+.skillrow input {
+    width: 67px;
+    border: 1px solid #cbd9df;
+    border-radius: 8px;
+    padding: 8px;
+    text-align: center;
+}
+
+.skillhint {
+    margin: 2px 0 10px;
+}
+
+.advanced {
+    margin: 15px 0;
+    border: 1px solid #dce5e9;
+    padding: 11px;
+    border-radius: 10px;
+}
+
+.advanced summary {
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    color: #286c68;
+}
+
+.table-question-title {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0 0 13px;
+    line-height: 1.45;
+}
+
+.data-table {
+    border-collapse: collapse;
+    width: 100%;
+    max-width: 440px;
+    margin: 12px auto 16px;
+    table-layout: fixed;
+}
+
+.data-table th,.data-table td {
+    border: 1px solid #9caeba;
+    text-align: center;
+    height: 57px;
+    padding: 6px;
+    font-size: 19px;
+}
+
+.data-table th {
+    background: #edf3f5;
+    font-size: 16px;
+    width: 65px;
+}
+
+.data-table input {
+    width: 95%;
+    max-width: 105px;
+    border: 1px solid #9fbbc3;
+    border-radius: 7px;
+    text-align: center;
+    padding: 7px 4px;
+    font-size: 21px;
+    font-weight: 700;
+    background: white;
+    color: #162b3a;
+}
+
+.data-table input:focus {
+    outline: 2px solid #0d8178;
+}
+
+.data-table input.correct {
+    background: #e3f8ec;
+    border-color: #198354;
+}
+
+.data-table input.incorrect {
+    background: #fff0ec;
+    border-color: #bb3b38;
+}
+
+.data-table .given {
+    background: #f7fafb;
+}
+
+.mathrule {
+    font-size: 23px;
+    font-weight: 800;
+    text-align: center;
+    margin: 8px 0;
+}
+
+.print-table {
+    border-collapse: collapse;
+    table-layout: fixed;
+    width: 100%;
+    margin: 7mm auto 0;
+}
+
+.print-table th,.print-table td {
+    border: 1px solid #666;
+    text-align: center;
+    padding: 5px 3px;
+    height: 13mm;
+    font-size: 15pt;
+    color: #000;
+}
+
+.print-table th {
+    background: #f1f1f1;
+    width: 18%;
+}
+
+.print-table td.blank {
+    background: white;
+}
+
+.print-workspace {
+    flex: 1;
+    min-height: 24mm;
+}
+
+.print-table-problem .print-equation {
+    font-size: 13.5pt;
+    line-height: 1.4;
+}
+
+.print-sheet.table-only .print-questions {
+    grid-template-rows: repeat(4,1fr);
+}
+
+.print-sheet.table-only .print-problem {
+    padding-bottom: 3mm;
+}
+
+@media (max-width:520px) {
+    .data-table th,.data-table td {
+        height: 52px;
+        padding: 3px;
+        font-size: 16px;
+    }
+
+    .data-table input {
+        font-size: 18px;
+        padding: 5px 1px;
+    }
+
+}
+
+.skill-panel {
+    border: 1px solid #dce5e9;
+    border-radius: 11px;
+    margin: 11px 0;
+    overflow: hidden;
+}
+
+.skill-panel>summary {
+    cursor: pointer;
+    padding: 13px;
+    background: #f5faf9;
+    font-weight: 800;
+    font-size: 14px;
+    color: #205f5b;
+    list-style-position: inside;
+}
+
+.skill-inner {
+    padding: 10px 13px 15px;
+}
+
+.range-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+}
+
+.range-pair label {
+    font-size: 12px;
+    color: #415767;
+    display: block;
+}
+
+.range-pair input {
+    max-width: 100%;
+    margin-top: 4px;
+}
+
+.data-table.vertical {
+    width: auto;
+    max-width: 280px;
+    margin: 14px auto;
+}
+
+.data-table.vertical th,.data-table.vertical td {
+    min-width: 95px;
+    height: 48px;
+}
+
+.data-table.vertical th {
+    width: auto;
+}
+
+.print-table.vertical {
+    width: 55%;
+    margin: 4mm auto;
+}
+
+.print-sheet.vertical-heavy .print-questions {
+    grid-template-rows: repeat(2,1fr);
+}
+
+.print-table.vertical th,.print-table.vertical td {
+    height: 10mm;
+}
+
+.slope-response {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    margin: 13px auto;
+    font-weight: 700;
+}
+
+.slope-response input {
+    width: 110px;
+    border: 1px solid #9fbbc3;
+    border-radius: 7px;
+    padding: 9px;
+    text-align: center;
+    font-size: 20px;
+}
+
+.print-slope {
+    margin-top: 5mm;
+    font-size: 13pt;
+}
+
+@media (max-width:520px) {
+    .data-table.vertical th,.data-table.vertical td {
+        min-width: 75px;
+    }
+
+}
+
+.slope-answer {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    align-items: center;
+    margin: 16px auto;
+    flex-wrap: wrap;
+    font-size: 19px;
+    font-weight: 750;
+}
+
+.slope-answer input {
+    width: 125px;
+    text-align: center;
+    padding: 10px;
+    border: 1px solid #9fbbc3;
+    border-radius: 8px;
+    font-size: 20px;
+}
+
+.slope-visual {
+    max-width: 380px;
+    margin: 10px auto;
+}
+
+.slope-visual .graph {
+    max-width: 320px;
+}
+
+.slope-help {
+    font-size: 12px;
+    text-align: center;
+    color: #627882;
+    margin: 3px auto 9px;
+}
+
+.slope-scratch-actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin: 5px 0 10px;
+}
+
+.fraction-preview {
+    min-height: 33px;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #086e65;
+    font-weight: 750;
+    font-size: 20px;
+}
+
+.fraction-preview .fraction {
+    font-size: 1em;
+}
+
+.fraction-preview:empty {
+    display: none;
+}
+
+.slope-points {
+    font-size: 22px;
+    text-align: center;
+    font-weight: 750;
+    margin: 12px 0;
+}
+
+.print-slope-space {
+    height: 25mm;
+    border-bottom: 1px dotted #ccc;
+    margin: 8px 0;
+}
+
+.print-problem.slope-print .print-visual {
+    width: 100%;
+    max-height: 80mm;
+    margin: 0 auto;
+}
+
+.print-problem.slope-print .print-visual svg {
+    max-height: 78mm;
+}
+
+.print-problem.slope-print .print-workspace {
+    min-height: 12mm;
+}
+
+.print-problem.slope-print .print-table {
+    margin-top: 2mm;
+}
+
+.print-problem.slope-print .print-equation {
+    font-size: 13pt;
+}
+
+@media print {
+    .print-problem.slope-print svg {
+        height: 74mm !important;
+    }
+
+}
+
+.plot-table-note {
+    font-size: 13px;
+    color: #627882;
+    text-align: center;
+    margin: 5px;
+}
+
+.plot-graph {
+    max-width: 420px;
+    margin: auto;
+}
+
+.plot-graph .graph {
+    max-width: 410px;
+}
+
+.slope-undefined {
+    background: #edf3f5;
+    border: 1px solid #aabdc7;
+    border-radius: 9px;
+    padding: 10px 15px;
+    font-weight: 800;
+    color: #254455;
+    cursor: pointer;
+}
+
+.slope-undefined.chosen {
+    background: #d8f4ed;
+    border-color: #0d8178;
+    color: #075d55;
+}
+
+.print-problem.plot-print.plot-vertical {
+    display: grid;
+    grid-template-columns: 38% 62%;
+    grid-template-rows: auto 1fr;
+    align-items: center;
+    column-gap: 2mm;
+}
+
+.print-problem.plot-print.plot-vertical .print-equation {
+    grid-column: 1/-1;
+}
+
+.print-problem.plot-print.plot-vertical .print-table.vertical {
+    width: 95%;
+    margin: 0 auto;
+}
+
+.print-problem.plot-print.plot-vertical svg {
+    max-width: 100%;
+    max-height: 84mm;
+}
+
+@media print {
+    .plot-graph {
+        max-width: 100%;
+    }
+
+    .print-problem.plot-print .print-table {
+        margin: 1mm auto;
+    }
+
+    .print-problem.plot-print svg {
+        height: 67mm !important;
+    }
+
+}
+
+.connect-label {
+    margin: 14px 0 7px;
+    color: #425d6b;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.connect-source {
+    font-size: 27px;
+    font-weight: 800;
+    text-align: center;
+    margin: 16px;
+}
+
+.connect-graph .graph {
+    max-width: 385px;
+}
+
+.eq-answer {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    font-size: 21px;
+    font-weight: 750;
+    margin: 12px 0;
+}
+
+.eq-answer input {
+    width: 75px;
+    min-width: 0;
+    border: 1px solid #b7cbd3;
+    border-radius: 7px;
+    padding: 8px;
+    text-align: center;
+}
+
+.print-sheet.connect-sheet .print-questions {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr;
+    height: 225mm;
+}
+
+.print-problem.connect-print {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.print-problem.connect-print svg {
+    width: 92%;
+    height: 68mm !important;
+    flex: none;
+    margin: 1mm auto;
+}
+
+.print-problem.connect-print .print-table {
+    margin: 2mm auto;
+}
+
+.print-problem.connect-print .print-equation {
+    font-size: 11pt;
+}
+
+.print-problem.connect-print .print-slope {
+    font-size: 12pt;
+    margin-top: 3mm;
+}
+
+@media print {
+    .print-sheet.connect-sheet .print-questions {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr;
+    }
+
+    .print-sheet.connect-sheet .print-problem svg {
+        max-height: 73mm;
+    }
+
+}
+
+
+/* V13 teacher controls: responsive checkbox groups and unit navigation. */
+.checkbox-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+.setting-group {margin:12px 0 16px}
+.grid-toggle {display:flex;gap:8px;flex-wrap:wrap}
+.grid-toggle label {border:1px solid #c4d5da;border-radius:8px;padding:9px 12px;cursor:pointer}
+.grid-toggle input {accent-color:#0d8178}
+.unit-navigation {border:1px solid #dce5e9;border-radius:12px;padding:13px;margin:16px 0;background:#f8fbfc}
+.unit-navigation h2 {font-size:17px;margin:3px 0 8px}
+.unit-placeholder {padding:8px 3px;border-top:1px solid #e0e9ec;color:#2e5962}
+.unit-placeholder summary {font-weight:750;cursor:pointer}
+.unit-placeholder p {font-size:12px;margin:8px 0;line-height:1.5}
+@media (max-width:450px){.checkbox-grid{grid-template-columns:1fr}}
+/* Paper-only: compact keys remove unused writing space; graphs fill their assigned cells. */
+@media print {
+ .print-sheet.answer-key .print-workspace {display:none!important;min-height:0!important}
+ .print-sheet.answer-key .print-slope-space {height:5mm}
+ .print-problem .graph.printgraph {width:100%;max-width:100%;max-height:100%;}
+ .print-sheet.table-only .print-questions {grid-template-rows:repeat(3,1fr)}
+ .print-sheet.table-only .print-table {margin-top:2mm}
+ .print-sheet.table-only .print-table td,.print-sheet.table-only .print-table th {height:9mm}
+}
+
+/* V14: Permanent identifiers make every question traceable to a Unit 4 skill. */
+.skill-id {
+    display: block;
+    margin-bottom: 8px;
+    color: #506d7c;
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: .01em;
+}
+.equation .skill-id { margin-bottom: 5px; }
+.print-skill-id {
+    font-size: 9pt;
+    font-weight: 700;
+    color: #333;
+    white-space: nowrap;
+}
+/* All slope-type selectors use the existing two-column checkbox grid. */
+.slope-type-controls { margin: 6px 0 13px; }
+
+
+/* Shared V15 teacher-setting controls: all common options use the same two-column layout. */
+@media screen {
+    #teacherView .setting-group {
+        margin: 14px 0 18px;
+    }
+    #teacherView .setting-group .section-label {
+        margin-bottom: 9px;
+        font-size: 13px;
+        font-weight: 750;
+        color: #334c58;
+    }
+    #teacherView .checkbox-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+    #teacherView .checkbox-grid .check {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 43px;
+        margin: 0;
+        padding: 9px 10px;
+        background: #f7fafb;
+        border: 1px solid #dce5e9;
+        border-radius: 9px;
+        font-size: 13px;
+        line-height: 1.25;
+        cursor: pointer;
+    }
+    #teacherView .checkbox-grid .check:has(input:checked) {
+        background: #eaf7f3;
+        border-color: #a8d4c7;
+    }
+    #teacherView .checkbox-grid .check input {
+        flex: 0 0 auto;
+        margin: 0;
+    }
+    #teacherView .table-layout-group select[hidden] {
+        display: none !important;
+    }
+}
+@media screen and (max-width: 450px) {
+    #teacherView .checkbox-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Unit → Section → Settings navigation (teacher builder). */
+.unit-navigation { margin: 12px 0 16px; padding: 10px 12px; background: #fff; }
+.unit-navigation h2 { margin: 2px 0 8px; font-size: 15px; }
+.unit-placeholder { border-top: 1px solid #e1e9ec; padding: 0; }
+.unit-placeholder > summary { padding: 12px 5px; font-size: 14px; color: #2e5962; }
+.unit-active[open] { padding-bottom: 5px; }
+.unit-active > .skill-panel { margin: 6px 0; background: #fff; }
+.unit-active > .skill-panel > summary { padding: 11px 12px; }
+.unit-active > .skill-panel > .skill-inner { padding: 10px 12px 12px; }
+.unit-active > .field { margin: 12px 0; }
+.unit-active .setting-group { margin: 9px 0 12px; }
+.unit-active .section-label { margin-bottom: 5px; }
+
+/* Task 04 — Teacher layout: task columns, nested three-column Unit 4 skills, full-width preview. */
+#teacherView { max-width: 1450px; }
+#teacherView .lesson-config-grid { display: grid; grid-template-columns: minmax(200px, .75fr) minmax(0, 2.6fr) minmax(200px, .75fr); gap: 16px; align-items: start; margin-bottom: 22px; }
+#teacherView .config-column { min-width: 0; padding: 18px; }
+#teacherView .config-column > h2 { margin: 0 0 14px; font-size: 17px; }
+#teacherView .worksheet-config .unit-navigation { padding: 0; margin: 0; border: 0; box-shadow: none; }
+#teacherView .worksheet-config .unit-navigation > h2 { display: none; }
+#teacherView .worksheet-config .unit-skill-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; padding: 10px 0 15px; align-items: start; }
+#teacherView .unit-skill-grid > .skill-panel { min-width: 0; margin: 0; border-radius: 10px; }
+#teacherView .unit-skill-grid > .skill-panel > summary { padding: 12px 9px; min-height: 68px; font-size: 12px; line-height: 1.3; }
+#teacherView .unit-skill-grid > .skill-panel[open] { grid-column: span 1; }
+#teacherView .unit-skill-grid .skill-inner { padding: 10px; }
+#teacherView .unit-skill-grid .checkbox-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+#teacherView .unit-skill-grid .check { min-width: 0; font-size: 11px; gap: 4px; }
+#teacherView .unit-skill-grid .skillrow { flex-wrap: wrap; }
+#teacherView .unit-skill-grid .range-pair { grid-template-columns: 1fr; }
+#teacherView .worksheet-config-footer { margin-top: 18px; }
+#teacherView .worksheet-config-footer .btn { width: 100%; }
+#teacherView .worksheet-preview-panel { width: 100%; margin-top: 6px; }
+#teacherView .worksheet-preview-panel .equations { grid-template-columns: repeat(3,minmax(0,1fr)); }
+@media (max-width: 1250px) {
+  #teacherView .lesson-config-grid { grid-template-columns: minmax(180px, .8fr) minmax(0, 2fr); }
+  #teacherView .closer-config { grid-column: 1 / -1; }
+}
+@media (max-width: 850px) {
+  #teacherView .lesson-config-grid { grid-template-columns: 1fr; }
+  #teacherView .closer-config { grid-column: auto; }
+  #teacherView .unit-skill-grid { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+  #teacherView .worksheet-preview-panel .equations { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 520px) {
+  #teacherView .unit-skill-grid { grid-template-columns: 1fr !important; }
+  #teacherView .worksheet-preview-panel .equations { grid-template-columns: 1fr; }
+}
+
+/* Task 05: vertical, uniform checkbox cards inside each Unit 4 skill. */
+@media screen {
+  /* Narrow nested skill cards should have one easy-to-scan setting per row. */
+  #teacherView .unit-skill-grid .checkbox-grid,
+  #teacherView .unit-skill-grid .checkbox-grid.slope-type-controls {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  #teacherView .unit-skill-grid .checkbox-grid .check {
+    display: flex;
+    align-items: center;
+    min-height: 39px;
+    padding: 8px 10px;
+    gap: 9px;
+    width: 100%;
+    font-size: 11px;
+    line-height: 1.35;
+    background: #f7fafb;
+    border: 1px solid #dce5e9;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+  #teacherView .unit-skill-grid .checkbox-grid .check:has(input:checked) {
+    background: #eaf7f3;
+    border-color: #a8d4c7;
+  }
+  #teacherView .unit-skill-grid .checkbox-grid .check input {
+    margin: 0;
+    flex: 0 0 auto;
+  }
+  #teacherView .unit-skill-grid .unified-checkbox-options {
+    margin: 6px 0 12px;
+  }
+}
+
+/* TASK 06 — Consistent headings; task columns retain the original weighted widths. */
+#teacherView .config-column > h2 {
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.3;
+}
+#teacherView .unit-navigation > details > summary {
+    font-weight: 750;
+}
+#teacherView .unit-skill-grid > .skill-panel > summary {
+    font-weight: 750;
+}
+#teacherView .unit-skill-grid .section-label,
+#teacherView .unit-skill-grid .field > label,
+#teacherView .unit-skill-grid .skillrow > label {
+    font-weight: 750;
+}
+#teacherView .worksheet-preview-panel {
+    margin-top: 20px;
+}
+#teacherView #publishArea {
+    margin: 22px 0 0;
+}
+@media (min-width: 1101px) and (max-width: 1350px) {
+    #teacherView .unit-skill-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+@media (min-width: 851px) and (max-width: 1100px) {
+    #teacherView .lesson-config-grid {
+        grid-template-columns: 1fr;
+    }
+    #teacherView .closer-config {
+        grid-column: auto;
+    }
+}
+
+/* BASELINE FINAL: one-pixel reduction for section-setting text only. */
+#teacherView .unit-skill-grid .section-label,
+#teacherView .unit-skill-grid .field > label,
+#teacherView .unit-skill-grid .skillrow > label,
+#teacherView .unit-skill-grid .setting-group > label {
+    font-size: 12px;
+}
+#teacherView .unit-skill-grid .skill-inner .hint {
+    font-size: 11px;
+}

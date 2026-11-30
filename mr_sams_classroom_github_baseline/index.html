@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<!-- V15 teacher and student page. Controls are read in 01-teacher-builder/teacher.js; student stages live in 05-lesson-activities/lesson.js. -->
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>
+   Mr Sam’s Classroom | Worksheet Library
+  </title>
+<!-- STYLES: Each file controls a separate part of teacher, student and print presentation. -->
+<link href="shared/styles/base-and-print.css" rel="stylesheet"/>
+<link href="03-student-experience/styles/student-graphs.css" rel="stylesheet"/>
+<link href="05-lesson-activities/styles/lesson.css" rel="stylesheet"/>
+<link href="05-lesson-activities/styles/warmup.css" rel="stylesheet"/>
+</head>
+<body>
+<div class="top">
+<div class="topin">
+<div class="brand">
+     Mr Sam’s
+     <span>
+      Classroom
+     </span>
+<small>
+      / Worksheet Library
+     </small>
+</div>
+<div class="tiny" hidden="" id="teacherNav">
+     Teacher worksheet builder
+    </div>
+</div>
+</div>
+<!-- TEACHER BUILDER: Select warm-up and worksheet skills, then generate a class code. -->
+<main class="wrap" id="teacherView">
+<div class="hero">
+<h1>
+     Build a math worksheet
+    </h1>
+</div>
+<div class="lesson-config-grid">
+<section class="panel config-column warmup-config">
+<h2>
+      Warm-up
+     </h2>
+<div class="field">
+<label for="warmupBucket">
+       Digital warm-up
+      </label>
+<select id="warmupBucket">
+<option selected="" value="C">
+        Mixed vocabulary — 25-term bank
+       </option>
+<option value="A">
+        Unit 4 academic vocabulary
+       </option>
+<option value="B">
+        Word-problem vocabulary
+       </option>
+<option value="N">
+        None — worksheet only
+       </option>
+</select>
+</div>
+</section>
+<section class="panel config-column worksheet-config">
+<h2>
+      Worksheet
+     </h2>
+<section class="unit-navigation">
+<h2>
+       Worksheet units
+      </h2>
+<details class="unit-placeholder">
+<summary>
+        Unit 1 — Equations &amp; Formulas · Coming later
+       </summary>
+</details>
+<details class="unit-placeholder">
+<summary>
+        Unit 2 — Multi-Step Equations · Coming later
+       </summary>
+</details>
+<details class="unit-placeholder unit-active" open="">
+<summary>
+        Unit 4 — Linear Relationships
+       </summary>
+<div class="unit-skill-grid">
+<details class="skill-panel">
+<summary>
+          Extend a table from a pattern
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="extendCount">
+            Number of questions
+           </label>
+<input id="extendCount" max="40" min="0" type="number" value="4"/>
+</div>
+<div class="field setting-group table-layout-group" data-layout-select="extendLayout">
+<div class="section-label">
+            Table layout
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-layout-choice="0" type="checkbox"/>
+             Horizontal
+            </label>
+<label class="check">
+<input data-layout-choice="1" type="checkbox"/>
+             Vertical
+            </label>
+</div>
+<select aria-hidden="true" hidden="" id="extendLayout" tabindex="-1">
+<option value="0">
+             Horizontal
+            </option>
+<option value="1">
+             Vertical
+            </option>
+<option value="2">
+             Mix both
+            </option>
+</select>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Slope types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="extendSlopeMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="extendSlopeMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="extendSlopeMask" type="checkbox" value="4"/>
+             Fractions
+            </label>
+<label class="check">
+<input checked="" data-mask-group="extendSlopeMask" type="checkbox" value="8"/>
+             Zero
+            </label>
+<label class="check">
+<input data-mask-group="extendSlopeMask" type="checkbox" value="16"/>
+             Undefined
+            </label>
+</div>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Y-intercept types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="extendBMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="extendBMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="extendBMask" type="checkbox" value="4"/>
+             Zero
+            </label>
+</div>
+</div>
+</div>
+</details>
+<details class="skill-panel">
+<summary>
+          Find outputs using an equation
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="outputsCount">
+            Number of questions
+           </label>
+<input id="outputsCount" max="40" min="0" type="number" value="4"/>
+</div>
+<div class="field setting-group table-layout-group" data-layout-select="outputsLayout">
+<div class="section-label">
+            Table layout
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-layout-choice="0" type="checkbox"/>
+             Horizontal
+            </label>
+<label class="check">
+<input data-layout-choice="1" type="checkbox"/>
+             Vertical
+            </label>
+</div>
+<select aria-hidden="true" hidden="" id="outputsLayout" tabindex="-1">
+<option value="0">
+             Horizontal
+            </option>
+<option value="1">
+             Vertical
+            </option>
+<option value="2">
+             Mix both
+            </option>
+</select>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Input x-values
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="outputsXMask" type="checkbox" value="1"/>
+             Start at 0, then positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="outputsXMask" type="checkbox" value="2"/>
+             Negative inputs ending at 0
+            </label>
+<label class="check">
+<input checked="" data-mask-group="outputsXMask" type="checkbox" value="4"/>
+             Include negatives and positives
+            </label>
+<label class="check">
+<input checked="" data-mask-group="outputsXMask" type="checkbox" value="8"/>
+             Mixed input positions
+            </label>
+</div>
+</div>
+<div class="section-label">
+           Allowed equation forms
+          </div>
+<div class="checkbox-grid unified-checkbox-options">
+<label class="check">
+<input checked="" id="formFull" type="checkbox"/>
+            y = mx + b
+           </label>
+<label class="check">
+<input checked="" id="formNoM" type="checkbox"/>
+            y = x + b (no coefficient shown)
+           </label>
+<label class="check">
+<input checked="" id="formNoB" type="checkbox"/>
+            y = mx (no constant)
+           </label>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Slope types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="outputsSlopeMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="outputsSlopeMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="outputsSlopeMask" type="checkbox" value="4"/>
+             Fractions
+            </label>
+<label class="check">
+<input checked="" data-mask-group="outputsSlopeMask" type="checkbox" value="8"/>
+             Zero
+            </label>
+</div>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Y-intercept types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="outputsBMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="outputsBMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="outputsBMask" type="checkbox" value="4"/>
+             Zero
+            </label>
+</div>
+</div>
+</div>
+</details>
+<details class="skill-panel">
+<summary>
+          Graph y = mx + b
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="graphCount">
+            Number of questions
+           </label>
+<input id="graphCount" max="40" min="0" type="number" value="4"/>
+</div>
+<div class="section-label">
+           Slope types
+          </div>
+<div class="checkbox-grid slope-type-controls">
+<label class="check">
+<input checked="" id="pos" type="checkbox"/>
+            Positive
+           </label>
+<label class="check">
+<input checked="" id="neg" type="checkbox"/>
+            Negative
+           </label>
+<label class="check">
+<input checked="" id="frac" type="checkbox"/>
+            Fractions
+           </label>
+<label class="check">
+<input id="zero" type="checkbox"/>
+            Zero
+           </label>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Y-intercept types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="graphBMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="graphBMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="graphBMask" type="checkbox" value="4"/>
+             Zero
+            </label>
+</div>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Slope movement on grid
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="graphDirectionMask" type="checkbox" value="1"/>
+             Standard rise/run fits
+            </label>
+<label class="check">
+<input checked="" data-mask-group="graphDirectionMask" type="checkbox" value="2"/>
+             Reverse rise/run required
+            </label>
+</div>
+</div>
+<div class="field">
+<label for="gridSize">
+            Coordinate grid
+           </label>
+<div aria-label="Coordinate grid" class="grid-toggle" role="group">
+<label>
+<input name="gridSizeChoice" type="radio" value="5"/>
+             −5 to +5
+            </label>
+<label>
+<input checked="" name="gridSizeChoice" type="radio" value="10"/>
+             −10 to +10
+            </label>
+</div>
+</div>
+</div>
+</details>
+<details class="skill-panel">
+<summary>
+          Graph ordered pairs from a table
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="plotCount">
+            Number of questions
+           </label>
+<input id="plotCount" max="40" min="0" type="number" value="4"/>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Table layout
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="plotLayoutMask" type="checkbox" value="1"/>
+             Horizontal
+            </label>
+<label class="check">
+<input checked="" data-mask-group="plotLayoutMask" type="checkbox" value="2"/>
+             Vertical
+            </label>
+</div>
+</div>
+</div>
+</details>
+<details class="skill-panel">
+<summary>
+          Find slope from a table
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="slopeTableCount">
+            Number of questions
+           </label>
+<input id="slopeTableCount" max="40" min="0" type="number" value="4"/>
+</div>
+<div class="field setting-group table-layout-group" data-layout-select="slopeTableLayout">
+<div class="section-label">
+            Table layout
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-layout-choice="0" type="checkbox"/>
+             Horizontal
+            </label>
+<label class="check">
+<input data-layout-choice="1" type="checkbox"/>
+             Vertical
+            </label>
+</div>
+<select aria-hidden="true" hidden="" id="slopeTableLayout" tabindex="-1">
+<option value="0">
+             Horizontal
+            </option>
+<option value="1">
+             Vertical
+            </option>
+<option value="2">
+             Mix both
+            </option>
+</select>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Slope types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopeTableMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopeTableMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopeTableMask" type="checkbox" value="4"/>
+             Fractions
+            </label>
+<label class="check">
+<input data-mask-group="slopeTableMask" type="checkbox" value="8"/>
+             Zero
+            </label>
+<label class="check">
+<input data-mask-group="slopeTableMask" type="checkbox" value="16"/>
+             Undefined
+            </label>
+</div>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Student responses
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopeTableAsk" type="checkbox" value="1"/>
+             Slope (m)
+            </label>
+<label class="check">
+<input data-mask-group="slopeTableAsk" type="checkbox" value="2"/>
+             Y-intercept (b)
+            </label>
+<label class="check">
+<input data-mask-group="slopeTableAsk" type="checkbox" value="4"/>
+             Equation (y = mx + b)
+            </label>
+</div>
+</div>
+</div>
+</details>
+<details class="skill-panel">
+<summary>
+          Find slope from two points
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="slopePointsCount">
+            Number of questions
+           </label>
+<input id="slopePointsCount" max="40" min="0" type="number" value="4"/>
+</div>
+<div class="checkbox-grid unified-checkbox-options">
+<label class="check">
+<input checked="" id="twoPointAid" type="checkbox"/>
+            Show blank coordinate grid for students to plot the two points
+           </label>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Slope types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopePointsMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopePointsMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopePointsMask" type="checkbox" value="4"/>
+             Fractions
+            </label>
+<label class="check">
+<input data-mask-group="slopePointsMask" type="checkbox" value="8"/>
+             Zero
+            </label>
+<label class="check">
+<input data-mask-group="slopePointsMask" type="checkbox" value="16"/>
+             Undefined
+            </label>
+</div>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Student responses
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopePointsAsk" type="checkbox" value="1"/>
+             Slope (m)
+            </label>
+<label class="check">
+<input data-mask-group="slopePointsAsk" type="checkbox" value="2"/>
+             Y-intercept (b)
+            </label>
+<label class="check">
+<input data-mask-group="slopePointsAsk" type="checkbox" value="4"/>
+             Equation (y = mx + b)
+            </label>
+</div>
+</div>
+</div>
+</details>
+<details class="skill-panel">
+<summary>
+          Find slope from a graph
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="slopeGraphCount">
+            Number of questions
+           </label>
+<input id="slopeGraphCount" max="40" min="0" type="number" value="4"/>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Slope types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopeGraphMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopeGraphMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopeGraphMask" type="checkbox" value="4"/>
+             Fractions
+            </label>
+<label class="check">
+<input data-mask-group="slopeGraphMask" type="checkbox" value="8"/>
+             Zero
+            </label>
+<label class="check">
+<input data-mask-group="slopeGraphMask" type="checkbox" value="16"/>
+             Undefined
+            </label>
+</div>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Student responses
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopeGraphAsk" type="checkbox" value="1"/>
+             Slope (m)
+            </label>
+<label class="check">
+<input data-mask-group="slopeGraphAsk" type="checkbox" value="2"/>
+             Y-intercept (b)
+            </label>
+<label class="check">
+<input data-mask-group="slopeGraphAsk" type="checkbox" value="4"/>
+             Equation (y = mx + b)
+            </label>
+</div>
+</div>
+</div>
+</details>
+<details class="skill-panel">
+<summary>
+          Connect Table ↔ Graph ↔ Equation
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="connectTableCount">
+            Given table → write equation + graph
+           </label>
+<input id="connectTableCount" max="40" min="0" type="number" value="0"/>
+</div>
+<div class="skillrow">
+<label for="connectGraphCount">
+            Given graph → complete table + equation
+           </label>
+<input id="connectGraphCount" max="40" min="0" type="number" value="0"/>
+</div>
+<div class="skillrow">
+<label for="connectEquationCount">
+            Given equation → complete table + graph
+           </label>
+<input id="connectEquationCount" max="40" min="0" type="number" value="0"/>
+</div>
+<div class="field setting-group table-layout-group" data-layout-select="connectLayout">
+<div class="section-label">
+            Table layout
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-layout-choice="0" type="checkbox"/>
+             Horizontal
+            </label>
+<label class="check">
+<input data-layout-choice="1" type="checkbox"/>
+             Vertical
+            </label>
+</div>
+<select aria-hidden="true" hidden="" id="connectLayout" tabindex="-1">
+<option value="0">
+             Horizontal
+            </option>
+<option value="1">
+             Vertical
+            </option>
+<option value="2">
+             Mixed
+            </option>
+</select>
+</div>
+<div class="checkbox-grid unified-checkbox-options">
+<label class="check">
+<input checked="" id="connectZeroCenter" type="checkbox"/>
+            Place x = 0 in the middle table column/row
+           </label>
+</div>
+</div>
+</details>
+</div>
+<div class="field">
+<label for="ordering">
+         Question order
+        </label>
+<select id="ordering">
+<option value="0">
+          Grouped by skill
+         </option>
+<option value="1">
+          Mixed practice (shuffle)
+         </option>
+</select>
+</div>
+</details>
+<details class="unit-placeholder">
+<summary>
+        Unit 5 — Systems · Coming later
+       </summary>
+</details>
+<details class="unit-placeholder">
+<summary>
+        Unit 6 — Functions · Coming later
+       </summary>
+</details>
+<details class="unit-placeholder">
+<summary>
+        Unit 7 — Inequalities · Coming later
+       </summary>
+</details>
+</section>
+<div class="worksheet-config-footer">
+<button class="btn full" id="generate">
+       Generate worksheet
+      </button>
+<p class="error" id="teacherError" role="alert">
+</p>
+</div>
+</section>
+<section class="panel config-column closer-config">
+<h2>
+      Closer
+     </h2>
+<details class="skill-panel">
+<summary>
+       Closer activities — coming later
+      </summary>
+<div class="skill-inner">
+<p>
+        Supportive arithmetic, multiplication, factors, radicals, math puzzles, and minigames will appear here when ready. No closer runs yet.
+       </p>
+</div>
+</details>
+</section>
+</div>
+<div id="publishArea" style="display:none">
+<div class="publish">
+<strong>
+       Student lesson code
+      </strong>
+<p class="hint">
+       Students enter this code once to open the warm-up and worksheet.
+      </p>
+<div class="code" id="classCode">
+</div>
+<div class="btnrow">
+<button class="btn" id="copyCode">
+        Copy code
+       </button>
+<button class="btn secondary" id="copyLink">
+        Copy student link
+       </button>
+<button class="btn outline" id="previewStudent">
+        Preview student view ↗
+       </button>
+</div>
+<div id="teacherUnlockArea" style="margin-top:10px">
+<strong>
+        Worksheet unlock word:
+        <span id="teacherUnlockWord">
+         —
+        </span>
+</strong>
+<p class="hint">
+        Say this word after the warm-up and instruction. It is not a secure password.
+       </p>
+</div>
+<p class="hint">
+       All students with the same lesson code receive the same questions and warm-up.
+      </p>
+</div>
+<div class="btnrow" style="margin-top:14px">
+<button class="btn outline" id="printBlank">
+       Print worksheet
+      </button>
+<button class="btn outline" id="printKey">
+       Print answer key
+      </button>
+</div>
+<p class="hint">
+      V13 printing: graph-heavy pages use up to 4 problems; table practice uses up to 6. Answer keys use a compact layout.
+     </p>
+<div class="notice">
+      To use codes across Chromebooks, host this HTML file on a shared website. Opening a local file works for testing on one computer only.
+     </div>
+</div><section class="panel worksheet-preview-panel">
+<div class="headrow">
+<h2>
+      Worksheet preview
+     </h2>
+<span class="pill" id="summary">
+      No worksheet yet
+     </span>
+</div>
+<div id="teacherContent">
+<div class="empty">
+      Generate a worksheet to see your equations here.
+     </div>
+</div>
+
+</section>
+</main>
+<!-- STUDENT APP: Code entry, vocabulary, pause, practice, and local completion. The Google Sites build uses this same markup. -->
+<main class="wrap" hidden="" id="studentView">
+<!-- STUDENT JOIN: Student enters the teacher-provided class code. -->
+<section class="panel student-landing" id="joinScreen">
+<h2>
+     Open your worksheet
+    </h2>
+<p class="muted">
+     Enter the class code your teacher gives you.
+    </p>
+<label class="section-label" for="joinCode">
+     Class code
+    </label>
+<input autocomplete="off" class="codeinput" id="joinCode" placeholder="ENTER CLASS CODE" spellcheck="false"/>
+<button class="btn full" id="join">
+     Open worksheet
+    </button>
+<p class="error" id="joinError" role="alert">
+</p>
+<p class="hint">
+     No account needed. Everyone with the same code gets the same questions.
+    </p>
+</section>
+<!-- WARM-UP SCREEN: Drag a term to its definition; see activities/warmup.js. -->
+<section class="lesson-panel" hidden="" id="studentWarmup">
+<div class="pill">
+     Stage 1 · Warm-up
+    </div>
+<h2>
+     Match the vocabulary
+    </h2>
+<p class="vocab-tip">
+     Drag the whole word card to the matching definition on the right. You can also click a word card, then its definition.
+    </p>
+<div class="vocab-layout">
+<div class="vocab-column">
+<div class="vocab-column-title">
+       WORDS
+      </div>
+<div class="vocab-bank" id="vocabTerms">
+</div>
+</div>
+<div class="vocab-column">
+<div class="vocab-column-title">
+       MATCH THE MEANING
+      </div>
+<div class="vocab-definition-bank" id="vocabDefs">
+</div>
+</div>
+</div>
+<p aria-live="polite" class="feedback" id="vocabMessage">
+</p>
+<div class="pill" id="warmupStatus">
+</div>
+</section>
+<!-- TEACHER PAUSE: The unlock word is chosen deterministically from the lesson seed. -->
+<section class="lesson-panel" hidden="" id="studentPause">
+<div class="pill">
+     Stage 2 · Teacher time
+    </div>
+<h2>
+     Warm-up complete! ✓
+    </h2>
+<p>
+     Wait for your teacher's instructions. Enter the word your teacher announces when it's time to start independent practice.
+    </p>
+<label class="section-label" for="unlockInput">
+     Teacher unlock word
+    </label>
+<input autocomplete="off" class="codeinput" id="unlockInput" maxlength="10" placeholder="WORD" spellcheck="false"/>
+<button class="btn full" id="unlockGo">
+     Start worksheet
+    </button>
+<p class="error" id="unlockError" role="alert">
+</p>
+</section>
+<!-- FINISH SCREEN: A local completion message; no network submission. -->
+<section class="lesson-panel finish-view" hidden="" id="studentFinish">
+<div class="finish-icon" id="finishIcon">
+     ★
+    </div>
+<h2 id="finishTitle">
+     Worksheet complete!
+    </h2>
+<p id="finishText">
+</p>
+<p class="pill" id="finishStats">
+</p>
+<div class="btnrow" style="margin-top:20px">
+<button class="btn secondary" id="reviewWorksheet">
+      Review worksheet
+     </button>
+<button class="btn" id="finishAgain">
+      Show completion screen
+     </button>
+</div>
+<p class="vocab-tip">
+     Show this screen to your teacher. Completion is saved on this device, not sent to your teacher.
+    </p>
+</section>
+<!-- WORKSHEET SCREEN: Progress, navigation, one active question and answer checking. -->
+<section hidden="" id="studentWorksheet">
+<div class="worksheet-title">
+<div>
+<h1>
+       Math practice
+      </h1>
+<div class="muted" id="studentInstructions">
+       Work one problem at a time, then check your answers.
+      </div>
+</div>
+<div class="btnrow">
+<span class="pill" id="studentSummary">
+</span>
+<button class="btn secondary" id="backToJoin">
+       Different code
+      </button>
+</div>
+</div>
+<div class="lesson-progress" id="lessonProgress">
+<div class="progress-heading">
+<span>
+       Completed correctly
+      </span>
+<span id="correctCount">
+       0 / 0
+      </span>
+</div>
+<div class="segment-strip" id="correctSegments">
+</div>
+<div class="progress-heading">
+<span>
+       Attempted (2 checks or correct)
+      </span>
+<span id="attemptCount">
+       0 / 0
+      </span>
+</div>
+<div class="segment-strip" id="attemptSegments">
+</div>
+</div>
+<div class="student-nav topnav">
+<button class="btn secondary" id="topPrevious">
+      ← Previous
+     </button>
+<span class="status" id="topQuestionProgress">
+</span>
+<button class="btn" id="topNext">
+      Next →
+     </button>
+</div>
+<div class="problems" id="studentProblems">
+</div>
+<div class="btnrow" style="max-width:850px;margin:20px auto 0">
+<button class="btn full" id="submitWorksheet">
+      Submit worksheet
+     </button>
+</div>
+<p class="vocab-tip" id="submitHint" style="text-align:center">
+</p>
+<div class="student-nav" id="studentNav">
+<button class="btn secondary" id="prevQuestion">
+      ← Previous
+     </button>
+<span aria-live="polite" class="status" id="questionProgress">
+</span>
+<button class="btn" id="nextQuestion">
+      Next question →
+     </button>
+</div>
+</section>
+</main>
+<!-- PRINT CONTAINER: Populated by ui/printing.js and displayed only in @media print. -->
+<div class="print-root" id="printRoot">
+</div>
+<footer class="footer">
+   Mr Sam’s Classroom · Complete Unit 4 · No student data collected
+  </footer>
+<!-- SCRIPT ORDER MATTERS: Global functions are shared across these classic scripts; do not rearrange without testing. -->
+<script src="shared/math.js">
+</script>
+<script src="02-math-engine/unit-4/tables.js">
+</script>
+<script src="02-math-engine/unit-4/slope.js">
+</script>
+<script src="02-math-engine/unit-4/connections-generator.js">
+</script>
+<script src="02-math-engine/unit-4/slope-generator.js">
+</script>
+<script src="02-math-engine/unit-4/plotting-generator.js">
+</script>
+<script src="02-math-engine/unit-4/worksheet-generator.js">
+</script>
+<script src="02-math-engine/core/codes.js">
+</script>
+<!-- Registry: permanent Unit/Skill IDs and source-file locations; no effect on class codes. -->
+<script src="shared/skill-registry.js">
+</script>
+<script src="01-teacher-builder/teacher.js">
+</script>
+<script src="03-student-experience/tables.js">
+</script>
+<script src="03-student-experience/slope.js">
+</script>
+<script src="03-student-experience/plotting.js">
+</script>
+<script src="03-student-experience/connections.js">
+</script>
+<script src="03-student-experience/student.js">
+</script>
+<script src="03-student-experience/graphs.js">
+</script>
+<script src="04-printing/printing.js">
+</script>
+<script src="05-lesson-activities/vocabulary-data.js">
+</script>
+<script src="shared/storage.js">
+</script>
+<script src="05-lesson-activities/warmup.js">
+</script>
+<script src="05-lesson-activities/lesson.js">
+</script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+/*
+ * FILE: ui/connections.js
+ * DOES: Table ↔ graph ↔ equation interactions.
+ * CHANGE HERE: Edit editable x/y values and equivalence checks.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+function connectTableMarkup(p, { print = false, key = false, editable = false } = {}) {
+    // Each derived table has exactly three rows. The x=0 row is always supplied.
+    // The remaining two x values and all three y values are filled by students.
+    const cell = (val, field, hide, axis) => {
+        if (!hide || key) return '<td>' + val + '</td>';
+
+        if (axis === 'x' && val === 0) return '<td class="given-zero">0</td>';
+
+        if (print) return '<td class="blank">&nbsp;</td>';
+
+        return '<td><input data-field="' + field + '" type="text" inputmode="numeric" aria-label="' + (axis === 'x' ? 'Table x input' : 'Table output') + '"></td>';
+    };
+    let rows = '';
+    if (p.layout === 1) {
+        rows = '<tr><th>x</th><th>y</th></tr>' + p.xs.map((x, j) => '<tr>' + cell(x, 'x' + j, editable, 'x') + cell(p.ys[j], 'y' + j, editable, 'y') + '</tr>').join('');
+    }
+    else {
+        rows = '<tr><th>x</th>' + p.xs.map((x, j) => cell(x, 'x' + j, editable, 'x')).join('') + '</tr><tr><th>y</th>' + p.ys.map((y, j) => cell(y, 'y' + j, editable, 'y')).join('') + '</tr>';
+    }
+    return '<table class="' + (print ? 'print-table' : 'data-table') + (p.layout === 1 ? ' vertical' : '') + '"><tbody>' + rows + '</tbody></table>';
+}
+function connectEquationMarkup(p, print = false, key = false) {
+    return print ? '<div class="print-slope">Equation: y = ' + (key ? fractionMarkup(p.n, p.d) + 'x ' + (p.b < 0 ? '− ' + (-p.b) : '+ ' + p.b) : '________ x + ________') + '</div>' : '<div class="eq-answer">Equation: y = <input data-field="eqM" type="text" aria-label="Slope in equation" placeholder="m"> x + <input data-field="eqB" type="text" aria-label="Intercept in equation" placeholder="b"></div><div class="fraction-preview eq-preview"></div>'
+}
+function renderConnection(i, p) {
+    const a = studentAnswers[i], host = $('graph' + i);
+    host.replaceChildren();
+    const source = p.type;
+    if (source === 'connectTable') {
+        const wrap = document.createElement('div');
+        wrap.innerHTML = connectTableMarkup(p);
+        host.append(wrap)
+    }
+    if (source === 'connectEquation') {
+        const label = document.createElement('div');
+        label.className = 'connect-source';
+        label.innerHTML = formatEquation(p);
+        host.append(label)
+    }
+    if (source === 'connectGraph') {
+        const graph = document.createElement('div');
+        graph.className = 'connect-graph';
+        graph.append(makeGrid(studentSettings.grid, { line: p, print: false }));
+        host.append(graph)
+    }
+    if (source !== 'connectGraph') {
+        const label = document.createElement('div');
+        label.className = 'connect-label';
+        label.textContent = 'Graph the line using any two points:';
+        host.append(label);
+        const scratch = document.createElement('div');
+        scratch.className = 'connect-graph';
+        host.append(scratch);
+        scratch.append(makeGrid(studentSettings.grid, {
+            points: a.points, interactive: true, onPoint: pt => {
+                if (a.points.some(q => q[0] === pt[0] && q[1] === pt[1])) return;
+                if (a.points.length >= 2) a.points = [];
+                a.points.push(pt);
+                renderConnection(i, p)
+            }
+        }));
+        const undo = document.createElement('button');
+        undo.className = 'subbtn';
+        undo.type = 'button';
+        undo.textContent = 'Undo point';
+        undo.onclick = () => {
+            a.points.pop();
+            renderConnection(i, p)
+        };
+        host.append(undo);
+        const clear = document.createElement('button');
+        clear.className = 'subbtn';
+        clear.textContent = 'Clear graph';
+        clear.onclick = () => {
+            a.points = [];
+            renderConnection(i, p)
+        };
+        host.append(clear)
+    }
+    if (source !== 'connectTable') {
+        const label = document.createElement('div');
+        label.className = 'connect-label';
+        label.textContent = 'Complete the table: choose two integer x-values and all three y-values (x = 0 is given):';
+        host.append(label);
+        const wrap = document.createElement('div');
+        wrap.innerHTML = connectTableMarkup(p, { editable: true });
+        host.append(wrap)
+    }
+    if (source !== 'connectEquation') {
+        const label = document.createElement('div');
+        label.className = 'connect-label';
+        label.textContent = 'Write the equation:';
+        host.append(label);
+        const wrap = document.createElement('div');
+        wrap.innerHTML = connectEquationMarkup(p);
+        host.append(wrap)
+    }
+    host.querySelectorAll('input[data-field]').forEach(el => {
+        el.value = a.values[el.dataset.field] ?? '';
+        el.oninput = () => {
+            a.values[el.dataset.field] = el.value;
+            a.feedback = '';
+            $('feedback' + i).textContent = '';
+            showEqPreview(host, a.values.eqM || '')
+        }
+    });
+    showEqPreview(host, a.values.eqM || '');
+}
+// Check both representations students produce from their given representation.
+function checkConnection(i) {
+    const p = studentProblems[i], a = studentAnswers[i], source = p.type;
+    let ok = true, missing = false;
+    if (source !== 'connectGraph') {
+        if (a.points.length !== 2) {
+            missing = true;
+            ok = false
+        } else if (a.points.some(pt => Math.abs(pt[1] * p.d - p.n * pt[0] - p.d * p.b) > 1e-9)) ok = false;
+    }
+    if (source !== 'connectEquation') {
+        const m = String(a.values.eqM || ''), b = String(a.values.eqB || '');
+        if (!m.trim() || !b.trim()) missing = true;
+        if (Math.abs(slopeAnswerValue(m) - p.n / p.d) > 1e-9 || !b.trim() || Number(b) !== p.b) ok = false;
+    }
+    if (source !== 'connectTable') {
+        const xs = p.xs.map((original, j) => original === 0 ? 0 : Number(String(a.values['x' + j] ?? '').trim()));
+
+        const ys = p.ys.map((_, j) => Number(String(a.values['y' + j] ?? '').trim()));
+
+        for (let j = 0; j < 3; j++) {
+            const xtext = p.xs[j] === 0 ? '0' : String(a.values['x' + j] ?? '').trim();
+
+            const ytext = String(a.values['y' + j] ?? '').trim();
+
+            if (!xtext || !ytext) missing = true;
+
+            if (!/^-?\d+$/.test(xtext) || !/^-?\d+$/.test(ytext)) ok = false;
+
+            if (Math.abs(xs[j]) > studentSettings.grid || Math.abs(ys[j]) > studentSettings.grid || !Number.isInteger(xs[j]) || !Number.isInteger(ys[j])) ok = false;
+
+            if (ys[j] * p.d !== p.n * xs[j] + p.d * p.b) ok = false;
+
+        }
+
+        if (new Set(xs).size !== 3) ok = false;
+    }
+    a.feedback = ok ? 'Correct! Great work.' : missing ? 'Complete the table, graph, and equation sections first.' : 'Not quite. Check your work.';
+    const f = $('feedback' + i);
+    f.textContent = a.feedback;
+    f.className = 'feedback ' + (ok ? 'good' : 'bad');
+}

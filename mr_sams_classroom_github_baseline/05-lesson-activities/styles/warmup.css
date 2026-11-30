@@ -1,0 +1,134 @@
+/*
+ * FILE: styles/04-warmup.css
+ * DOES: Vocabulary matching cards and columns.
+ * CHANGE HERE: Edit card sizes, horizontal layout and drag visuals.
+ * IMPORTANT: Generated files in dist/ are outputs, not source files.
+ * UI elements live in index.html; shared settings/code handling may require changes in several files.
+ */
+
+/*V10.1 warm-up refresh: generous touch targets and horizontal matching layout*/
+@media screen {
+    #studentWarmup.lesson-panel {
+        max-width: 1060px;
+        padding: 24px 26px;
+    }
+
+    #studentWarmup .vocab-layout {
+        display: grid;
+        grid-template-columns: minmax(220px,.8fr) minmax(290px,1.35fr);
+        gap: 18px;
+        align-items: start;
+        margin: 18px 0 14px;
+    }
+
+    #studentWarmup .vocab-column-title {
+        font-size: 12px;
+        font-weight: 900;
+        letter-spacing: .08em;
+        color: #55707d;
+        margin: 0 0 9px;
+    }
+
+    #studentWarmup .vocab-bank,#studentWarmup .vocab-definition-bank {
+        display: grid;
+        grid-template-columns: minmax(0,1fr);
+        gap: 9px;
+        margin: 0;
+    }
+
+    #studentWarmup .vocab-term,#studentWarmup .vocab-def {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 78px;
+        padding: 14px 18px;
+        border-radius: 13px;
+        line-height: 1.25;
+        font-size: 17px;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: pan-y;
+        white-space: normal;
+    }
+
+    #studentWarmup .vocab-term {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        background: #f7fbfd;
+        border-color: #bfcfdb;
+        font-size: 19px;
+        font-weight: 850;
+        cursor: grab;
+    }
+
+    #studentWarmup .vocab-term:active {
+        cursor: grabbing;
+    }
+
+    #studentWarmup .vocab-def {
+        font-size: 15px;
+        font-weight: 650;
+        transition: border-color .12s,background .12s;
+    }
+
+    #studentWarmup .vocab-def.drop-hover {
+        border-color: #0f8b77;
+        background: #dcf6ed;
+        box-shadow: 0 0 0 2px #0f8b7736;
+    }
+
+    #studentWarmup .vocab-term.used {
+        opacity: .55;
+        cursor: default;
+    }
+
+    #studentWarmup .vocab-drag-ghost {
+        position: fixed;
+        z-index: 6000;
+        pointer-events: none;
+        width: 190px;
+        min-height: 64px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 8px 14px;
+        border: 2px solid #0b927d;
+        border-radius: 12px;
+        background: #ebfaf4;
+        box-shadow: 0 10px 25px #0002;
+        text-align: center;
+        font-size: 17px;
+        font-weight: 850;
+        transform: translate(-50%,-50%);
+    }
+
+    #studentWarmup .vocab-tip {
+        font-size: 14px;
+    }
+
+    @media (max-width:580px) {
+        #studentWarmup.lesson-panel {
+            padding: 16px 12px;
+        }
+
+        #studentWarmup .vocab-layout {
+            gap: 8px;
+            grid-template-columns: minmax(115px,.85fr) minmax(165px,1.25fr);
+        }
+
+        #studentWarmup .vocab-term,#studentWarmup .vocab-def {
+            padding: 10px;
+            min-height: 90px;
+            font-size: 14px;
+        }
+
+        #studentWarmup .vocab-term {
+            font-size: 15px;
+        }
+
+    }
+
+}
+

@@ -16,7 +16,11 @@ function makeProblems(s) {
         if(s.version===8) pool=pool.filter(p=>typeMatches(p.b,s.graphBMask)&&
             ((matchesGraphDirection(p,s.grid,1)&&(s.graphDirectionMask&1)) ||
              (matchesGraphDirection(p,s.grid,2)&&(s.graphDirectionMask&2))));
-        if (s.graphCount > pool.length) throw Error('Not enough graphing equations.');
+        // Vertical lines are graph-skill-only and have no y-intercept or finite rise/run.
+        if (s.version === 8 && (s.mask & 64) && (s.mask & 16)) {
+            for (let x = 1 - s.grid; x < s.grid; x++) pool.push({ type: 'graph', verticalX: x });
+        }
+        if (s.graphCount > pool.length) throw Error('Not enough unique graphing equations: requested ' + s.graphCount + ', available ' + pool.length + '.');
         shuffle(r, pool);
         problems.push(...pool.slice(0, s.graphCount))
     }

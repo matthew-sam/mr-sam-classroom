@@ -27,7 +27,7 @@ function readSettings() {
         graphCount: v('graphCount'),
         extendCount: v('extendCount'),
         outputsCount: v('outputsCount'),
-        mask: 64 | ($('whole').checked ? 32 : 0) | ($('pos').checked ? 1 : 0) | ($('neg').checked ? 2 : 0) | ($('frac').checked ? 4 : 0) | ($('zero').checked ? 8 : 0),
+        mask: 64 | ($('whole').checked ? 32 : 0) | ($('pos').checked ? 1 : 0) | ($('neg').checked ? 2 : 0) | ($('frac').checked ? 4 : 0) | ($('zero').checked ? 8 : 0) | ($('graphUndefined').checked ? 16 : 0),
         intercepts: 0,
         grid: Number(document.querySelector('input[name="gridSizeChoice"]:checked')?.value || 10),
         ordering: v('ordering'),
@@ -180,7 +180,7 @@ try {
         }
         if (saved.warmupBucket && $('warmupBucket')) $('warmupBucket').value = saved.warmupBucket;
         if (saved.grid) {const el=document.querySelector('input[name="gridSizeChoice"][value="'+saved.grid+'"]');if(el)el.checked=true;}
-        for (const [id,bit] of [['pos',1],['neg',2],['frac',4],['zero',8],['whole',32]]) $(id).checked = bit === 32 && !(saved.mask & 64) ? true : !!(saved.mask & bit);
+        for (const [id,bit] of [['pos',1],['neg',2],['frac',4],['zero',8],['graphUndefined',16],['whole',32]]) $(id).checked = bit === 32 && !(saved.mask & 64) ? true : !!(saved.mask & bit);
         if (saved.twoPointAid !== undefined) $('twoPointAid').checked=saved.twoPointAid;
         if (saved.formMask !== undefined) for(const [id,bit] of [['formFull',1],['formNoM',2],['formNoB',4]]) $(id).checked=!!(saved.formMask&bit);
         for (const name of ['extendSlopeMask','extendBMask','outputsSlopeMask','outputsBMask','outputsXMask','graphBMask','graphDirectionMask','plotLayoutMask','slopeTableMask','slopePointsMask','slopeGraphMask','slopeTableAsk','slopePointsAsk','slopeGraphAsk']) {

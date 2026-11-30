@@ -38,6 +38,7 @@ function shuffle(r, arr) {
     return arr
 }
 function formatEquation(p) {
+    if (p.verticalX !== undefined) return 'x = ' + String(p.verticalX).replace('-', '−');
     const { n, d, b } = p;
     let term = '';
     if (n !== 0) {
@@ -67,6 +68,11 @@ function bValues(mode, grid) {
         out.push(b)
     }
     return out
+}
+// Exact point membership for both ordinary and vertical graph equations.
+function graphPointMatches(p, point) {
+    const [x, y] = point;
+    return p.verticalX !== undefined ? x === p.verticalX : y * p.d === p.n * x + p.d * p.b;
 }
 function validPoints(p, g) {
     let arr = [];

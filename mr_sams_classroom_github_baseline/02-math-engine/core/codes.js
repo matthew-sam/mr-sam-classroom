@@ -151,7 +151,7 @@ function validate(s) {
     const counts = [s.graphCount, s.extendCount, s.outputsCount, ...(s.version >= 5 ? [s.slopeTableCount, s.slopePointsCount, s.slopeGraphCount] : []), ...(s.version >= 6 ? [s.plotCount] : []), ...(s.version >= 7 ? [s.connectTableCount, s.connectGraphCount, s.connectEquationCount] : [])];
     if (counts.some(x => !Number.isInteger(x) || x < 0 || x > 40) || counts.reduce((a, b) => a + b, 0) < 1 || counts.reduce((a, b) => a + b, 0) > 40) throw Error('Choose 1–40 questions total.');
     const explicitGraph = s.version === 8 && !!(s.mask & 64);
-    if (!Number.isInteger(s.mask) || s.mask < 0 || (explicitGraph ? (s.mask & ~111) !== 0 : s.mask > 15) || s.graphCount > 0 && s.mask === 0 || s.intercepts < 0 || s.intercepts > 3 || ![5, 10].includes(s.grid) || ![0, 1].includes(s.ordering)) throw Error('Invalid worksheet settings.');
+    if (!Number.isInteger(s.mask) || s.mask < 0 || (explicitGraph ? (s.mask & ~127) !== 0 : s.mask > 15) || s.graphCount > 0 && s.mask === 0 || s.intercepts < 0 || s.intercepts > 3 || ![5, 10].includes(s.grid) || ![0, 1].includes(s.ordering)) throw Error('Invalid worksheet settings.');
     if (s.version >= 4) {
         for (const id of ['extendRateMin', 'extendRateMax', 'extendBMin', 'extendBMax', 'outputsRateMin', 'outputsRateMax', 'outputsBMin', 'outputsBMax']) if (!Number.isInteger(s[id]) || s[id] < -10 || s[id] > 10) throw Error('Slope and intercept values must be whole numbers from −10 to 10.');
         if (s.extendRateMin > s.extendRateMax || s.extendBMin > s.extendBMax || s.outputsRateMin > s.outputsRateMax || s.outputsBMin > s.outputsBMax) throw Error('Minimum must not exceed maximum.');
@@ -177,14 +177,15 @@ function validate(s) {
         for (const [count, name] of slopeCounts) {
             const mask = s[name];
             if (s[count] > 0 && (mask & 64) && !allowedSlopes(mask).length && !(mask & 16))
-                throw Error('Choose a slope sign and whole numbers or fractions, or select zero, for ' + name + '.');
+                throw Error('Choose a slope sign and whole numbers or fractions, or select zero or undefined where supported, for ' + name + '.');
         }
         const required=[['extendCount','extendSlopeMask'],['extendCount','extendBMask'],
             ['outputsCount','outputsSlopeMask'],['outputsCount','outputsBMask'],['outputsCount','outputsXMask'],
             ['graphCount','graphBMask'],['graphCount','graphDirectionMask'],['plotCount','plotLayoutMask'],
             ['slopeTableCount','slopeTableMask'],['slopePointsCount','slopePointsMask'],['slopeGraphCount','slopeGraphMask'],
             ['slopeTableCount','slopeTableAsk'],['slopePointsCount','slopePointsAsk'],['slopeGraphCount','slopeGraphAsk']];
-        for (const [count,setting] of required) if(s[count]>0 && s[setting]===0)
+        for (const [count,setting] of required) if(s[count]>0 && s[setting]===0 &&
+            !(count === 'graphCount' && explicitGraph && (s.mask & 16)))
             throw Error('Select at least one option in '+setting.replace(/([A-Z])/g,' $1').toLowerCase()+'.');
         if (typeof s.connectZeroCenter !== 'boolean') throw Error('Invalid center-zero setting.');
     }

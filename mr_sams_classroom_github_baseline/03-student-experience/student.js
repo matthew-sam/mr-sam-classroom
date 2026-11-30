@@ -108,7 +108,7 @@ function checkGraph(i) {
         return
     }
     const [u, v] = a.points;
-    a.feedback = u[1] * p.d === p.n * u[0] + p.d * p.b && v[1] * p.d === p.n * v[0] + p.d * p.b ? 'Correct! Great work.' : 'Not quite. Adjust your points and try again.';
+    a.feedback = (u[0] !== v[0] || u[1] !== v[1]) && graphPointMatches(p, u) && graphPointMatches(p, v) ? 'Correct! Great work.' : 'Not quite. Adjust your points and try again.';
     drawStudentGraph(i, g)
 }
 $('joinCode').addEventListener('input', () => {

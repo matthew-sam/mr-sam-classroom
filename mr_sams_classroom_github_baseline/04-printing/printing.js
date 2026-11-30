@@ -11,15 +11,11 @@ function renderPrint(key) {
     const root = $('printRoot');
     root.replaceChildren();
     const ps = current.problems;
-    const hasConnect = ps.some(p => p.type.startsWith('connect'));
-    const graphHeavy = ps.some(p => p.type === 'plotPairs' || p.type === 'graph' || p.type === 'slopeGraph' || (p.type === 'slopePoints' && current.settings.twoPointAid));
-    const tableOnly = ps.every(p => p.type === 'extend' || p.type === 'outputs' || p.type === 'slopeTable');
-    const verticalHeavy = tableOnly && ps.some(p => p.layout === 1);
-    // Student sheets are four graph-heavy problems or six shorter table problems per page.
-    const pp = hasConnect ? 2 : tableOnly ? 6 : 4;
+    // Both worksheets and answer keys use two columns by two rows.
+    const pp = 4;
     for (let offset = 0; offset < ps.length; offset += pp) {
         const sheet = document.createElement('div');
-        sheet.className = 'print-sheet' + (hasConnect ? ' connect-sheet' : '') + (tableOnly ? ' table-only' : '') + (key ? ' answer-key' : '') + (verticalHeavy ? ' vertical-heavy' : '');
+        sheet.className = 'print-sheet four-up' + (key ? ' answer-key' : '');
 
         const head = document.createElement('div');
         head.className = 'print-head';
@@ -31,7 +27,7 @@ function renderPrint(key) {
 
         for (let i = offset; i < Math.min(offset + pp, ps.length); i++) {
             const p = ps[i], slope = isSlope(p), card = document.createElement('div');
-            card.className = 'print-problem' + (p.type === 'graph' ? '' : ' print-table-problem') + (slope ? ' slope-print' : '') + (p.type === 'plotPairs' ? ' plot-print' + (p.layout === 1 ? ' plot-vertical' : '') : '') + (p.type.startsWith('connect') ? ' connect-print' : '');
+            card.className = 'print-problem' + (p.type === 'graph' ? '' : ' print-table-problem') + (slope ? ' slope-print' : '') + (p.type === 'plotPairs' ? ' plot-print' + (p.layout === 1 ? ' plot-vertical' : '') : '') + (p.type.startsWith('connect') ? ' connect-print' + (p.layout === 1 ? ' connect-vertical' : '') : '');
             card.dataset.skillId = skillInfo(p).id;
 
             const label = document.createElement('div');
@@ -43,10 +39,12 @@ function renderPrint(key) {
             if (p.type.startsWith('connect')) {
                 if (p.type === 'connectTable') {
                     const wrap = document.createElement('div');
+                    wrap.className = 'print-connect-table';
                     wrap.innerHTML = connectTableMarkup(p, { print: true, key });
                     card.append(wrap)
                 } else if (p.type === 'connectEquation') {
                     const wrap = document.createElement('div');
+                    wrap.className = 'print-connect-equation';
                     wrap.innerHTML = '<div class="print-slope">' + formatEquation(p) + '</div>';
                     card.append(wrap)
                 } else {
@@ -55,11 +53,13 @@ function renderPrint(key) {
                 if (p.type !== 'connectGraph') card.append(makeGrid(current.settings.grid, { line: key ? p : null, answer: key, print: true }));
                 if (p.type !== 'connectTable') {
                     const wrap = document.createElement('div');
+                    wrap.className = 'print-connect-table';
                     wrap.innerHTML = connectTableMarkup(p, { print: true, key, editable: true });
                     card.append(wrap)
                 }
                 if (p.type !== 'connectEquation') {
                     const wrap = document.createElement('div');
+                    wrap.className = 'print-connect-equation';
                     wrap.innerHTML = connectEquationMarkup(p, true, key);
                     card.append(wrap)
                 }

@@ -1464,3 +1464,116 @@ button:disabled {
 #teacherView .unit-skill-grid .skill-inner .hint {
     font-size: 11px;
 }
+
+/* Task 04.1: four-up Letter portrait printing. Only the print DOM is affected. */
+@media print {
+    .print-sheet.four-up {
+        display: flex;
+        flex-direction: column;
+        height: 254mm;
+    }
+    .four-up .print-head {
+        flex: none;
+        padding-bottom: 2mm;
+        margin-bottom: 2mm;
+    }
+    .four-up .print-questions {
+        flex: 1 1 0;
+        min-height: 0;
+        height: auto;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+        gap: 3mm 5mm;
+    }
+    .four-up .print-problem {
+        min-width: 0;
+        min-height: 0;
+        padding: 0;
+    }
+    .four-up .print-equation {
+        flex: none;
+        font-size: 12pt;
+        line-height: 1.2;
+        margin-bottom: 1mm;
+    }
+    .four-up .print-problem > div:not(.print-visual):not(.print-workspace) {
+        flex: none;
+        min-width: 0;
+    }
+    .four-up .print-problem .graph.printgraph {
+        width: 100%;
+        height: 0 !important;
+        max-width: 100%;
+        max-height: none;
+        flex: 1 1 0;
+        min-height: 0;
+        margin: 0 auto;
+    }
+    .four-up .print-problem.slope-print .print-visual {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 0;
+        min-height: 0;
+        max-height: none;
+        margin: 0;
+    }
+    .four-up .print-table {
+        margin: 1mm auto;
+    }
+    .four-up .print-table th,
+    .four-up .print-table td {
+        height: 9mm;
+        font-size: 12pt;
+        padding: 1mm;
+    }
+    .four-up .print-slope {
+        font-size: 11pt;
+        margin: 1mm 0;
+        line-height: 1.25;
+    }
+    .four-up .print-workspace {
+        flex: 1 1 0;
+        min-height: 0;
+    }
+    /* A supplied graph needs space for response fields, not a second large blank area. */
+    .four-up .slope-print .print-visual ~ .print-workspace {
+        flex: 0 0 4mm;
+        min-height: 0;
+    }
+    /* A vertical table and graph share a row instead of competing for height. */
+    .four-up .print-problem.plot-print.plot-vertical,
+    .four-up .print-problem.connect-print.connect-vertical {
+        display: grid;
+        grid-template-columns: minmax(0, 30%) minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        column-gap: 2mm;
+        align-items: center;
+    }
+    .four-up .print-problem.connect-print.connect-vertical {
+        grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+    .four-up .plot-vertical .print-equation,
+    .four-up .connect-vertical .print-equation,
+    .four-up .connect-vertical .print-connect-equation {
+        grid-column: 1 / -1;
+    }
+    .four-up .connect-vertical .print-connect-equation {
+        grid-row: 3;
+    }
+    .four-up .connect-vertical .print-connect-table {
+        grid-column: 1;
+        grid-row: 2;
+    }
+    .four-up .plot-vertical .graph.printgraph,
+    .four-up .connect-vertical .graph.printgraph {
+        grid-column: 2;
+        grid-row: 2;
+        height: 100% !important;
+        max-height: 100%;
+    }
+    .four-up .plot-vertical .print-table.vertical,
+    .four-up .connect-vertical .print-table.vertical {
+        width: 100%;
+        margin: 0;
+    }
+}

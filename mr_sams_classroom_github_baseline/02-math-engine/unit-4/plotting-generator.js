@@ -6,7 +6,7 @@
  * UI elements live in index.html; shared settings/code handling may require changes in several files.
  */
 
-function plotProblems(s, r) {
+function plotCandidatePool(s) {
     const pool = [], g = s.grid;
     // Distinct ordered pairs within the grid. All four pairs must be visible and clickable.
     for (let slope = -4; slope <= 4; slope++)for (let b = -4; b <= 4; b++)for (let x0 = -4; x0 <= 1; x0++) {
@@ -18,6 +18,10 @@ function plotProblems(s, r) {
 
         pool.push({ type: 'plotPairs', xs, ys, layout: 0 });
     }
+    return pool;
+}
+function plotProblems(s, r) {
+    const pool = plotCandidatePool(s);
     shuffle(r, pool);
     const out = [], seen = new Set();
     for (const p of pool) {

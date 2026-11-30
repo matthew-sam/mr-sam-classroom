@@ -1577,3 +1577,21 @@ button:disabled {
         margin: 0;
     }
 }
+
+/* Teacher preview: individual question refresh controls. */
+@media screen {
+    #teacherContent .regenerate-question {
+        flex: 0 0 32px;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        display: inline-grid;
+        place-items: center;
+        font-size: 20px;
+        line-height: 1;
+    }
+    #teacherContent #questionRefreshStatus:not(:empty) {
+        margin: 0 0 8px;
+        font-size: 13px;
+    }
+}

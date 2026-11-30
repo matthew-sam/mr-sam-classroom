@@ -151,14 +151,30 @@ function problemPrompt(p) {
 }
 function updateTeacher() {
     const s = current.settings, ps = current.problems;
-    let html = '<div class="preview"><p class="muted" style="font-size:13px">This exact worksheet is recreated by its class code.</p><div class="equations">';
-    for (let i = 0; i < ps.length; i++)html += '<div class="equation"><span><span class="skill-id">' + skillLabel(ps[i]) + '</span><span class="num">' + (i + 1) + '.</span><span class="eqtext" style="font-size:15px">' + problemPrompt(ps[i]) + '</span></span></div>';
+    let html = '<div class="preview"><p class="muted" style="font-size:13px">This exact worksheet is recreated by its class code.</p><div id="questionRefreshStatus" class="muted" role="status"></div><div class="equations">';
+    for (let i = 0; i < ps.length; i++)html += '<div class="equation"><span><span class="skill-id">' + skillLabel(ps[i]) + '</span><span class="num">' + (i + 1) + '.</span><span class="eqtext" style="font-size:15px">' + problemPrompt(ps[i]) + '</span></span><button type="button" class="subbtn regenerate-question" data-question-index="' + i + '" title="Regenerate question ' + (i+1) + '" aria-label="Regenerate question ' + (i+1) + '"><span aria-hidden="true">&#x21bb;</span></button></div>';
     html += '</div></div>';
     $('teacherContent').innerHTML = html;
+    $('teacherContent').querySelectorAll('[data-question-index]').forEach(button=>{
+        button.onclick=()=>refreshTeacherQuestion(Number(button.dataset.questionIndex));
+    });
     $('summary').textContent = ps.length + ' questions';
     $('classCode').textContent = current.code;
     $('teacherUnlockWord').textContent = current.settings.warmupBucket === 'N' ? 'Not required' : lessonUnlockWord(current.settings.seed);
     $('publishArea').style.display = 'block'
+}
+function refreshTeacherQuestion(index) {
+    if(!current)return;
+    try {
+        const updated=regenerateQuestion(current.settings,current.problems,index);
+        const code=encode(updated.settings);
+        current={...current,...updated,code};
+        updateTeacher();
+        $('questionRefreshStatus').textContent='Question '+(index+1)+' regenerated. Class code updated.';
+        $('teacherContent').querySelector('[data-question-index="'+index+'"]')?.focus({preventScroll:true});
+    } catch(e) {
+        $('questionRefreshStatus').textContent=e.message;
+    }
 }
 $('generate').onclick = () => {
     try {

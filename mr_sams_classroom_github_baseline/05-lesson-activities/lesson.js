@@ -90,7 +90,7 @@ $('topPrevious').onclick = () => showQuestion(currentQuestion - 1);
 $('topNext').onclick = () => showQuestion(currentQuestion + 1);
 const v9GoStudent = goStudent;
 goStudent = function (s) {
-    activeLessonCode = encodeBase(s) + (s.warmupBucket === 'A' || s.warmupBucket === 'B' || s.warmupBucket === 'C' || s.warmupBucket === 'N' ? s.warmupBucket : '');
+    activeLessonCode = encode(s);
     warmupMatches = {};
     currentQuestion = 0;
     lessonBooting = true;

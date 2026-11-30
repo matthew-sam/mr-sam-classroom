@@ -6,9 +6,7 @@
  * UI elements live in index.html; shared settings/code handling may require changes in several files.
  */
 
-function connectionProblems(s, r) {
-    const out = [];
-    const counts = [['connectTable', s.connectTableCount], ['connectGraph', s.connectGraphCount], ['connectEquation', s.connectEquationCount]];
+function connectionCandidatePool(s) {
     const grid = s.grid, source = graphCandidates(s).filter(p =>
         (p.n !== 0 || (s.mask & 64)) && p.d > 0 && Math.abs(p.b) <= grid &&
         (s.version !== 8 || typeMatches(p.b,s.graphBMask))
@@ -41,6 +39,12 @@ function connectionProblems(s, r) {
 
         }
     }
+    return pool;
+}
+function connectionProblems(s, r) {
+    const out = [];
+    const counts = [['connectTable', s.connectTableCount], ['connectGraph', s.connectGraphCount], ['connectEquation', s.connectEquationCount]];
+    const pool = connectionCandidatePool(s);
     if (counts.some(([_, count]) => count > 0) && !pool.length) throw Error('No suitable table/graph/equation connections fit these graph settings.');
     for (const [type, count] of counts) {
         if (!count) continue;

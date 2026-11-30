@@ -24,9 +24,9 @@ function bytesToCode(a) {
     if (bits > 0) out += ALPHABET[(value << (5 - bits)) & 31];
     return out
 }
-function codeToBytes(raw) {
+function codeToBytes(raw, replacementSuffix = false) {
     const code = raw.toUpperCase().replace(/[\s-]/g, '');
-    if (![16, 24, 40, 52, 55, 64, 90].includes(code.length)) throw Error('Enter a complete supported lesson code.');
+    if (!replacementSuffix && ![16, 24, 40, 52, 55, 64, 90].includes(code.length)) throw Error('Enter a complete supported lesson code.');
     let a = [], bits = 0, value = 0;
     for (const c of code) {
         const k = ALPHABET.indexOf(c);
@@ -212,11 +212,39 @@ function encodeBase(s) {
 // Older V9 codes remain supported (they open directly into practice).
 // Create a portable lesson code containing the worksheet settings and vocabulary bank.
 function encode(s) {
-    return encodeBase(s) + (s.warmupBucket || 'C')
+    const base=encodeBase(s)+(s.warmupBucket || 'C');
+    const entries=Object.entries(s.questionOverrides || {}).sort((a,b)=>Number(a[0])-Number(b[0]));
+    if(!entries.length)return base;
+    if(s.version!==8||entries.length>40)throw Error('Invalid question replacements.');
+    const bytes=[];
+    for(const [slot,candidate] of entries){
+        const i=Number(slot);
+        if(!Number.isInteger(i)||i<0||i>=40||!Number.isInteger(candidate)||candidate<0||candidate>0xffffff)throw Error('Invalid question replacement.');
+        bytes.push(i,(candidate>>>16)&255,(candidate>>>8)&255,candidate&255);
+    }
+    bytes.push(checksum(bytes));
+    return base+'R'+bytesToCode(bytes);
 }
 // Read a lesson code, validate its settings, and select the vocabulary bank.
 function decode(raw) {
     const clean = String(raw).trim().toUpperCase().replace(/[\s-]/g, '');
+    // A replacement suffix follows the unchanged 91-character lesson code.
+    if(clean.length>91 && clean[91]==='R'){
+        const suffix=clean.slice(92);
+        if(suffix.length<8||suffix.length>258)throw Error('Invalid question replacement code.');
+        const {a}=codeToBytes(suffix,true);
+        if(a.length<5||a.length>161||(a.length-1)%4||checksum(a.slice(0,-1))!==a[a.length-1]||bytesToCode(a)!==suffix)
+            throw Error('Invalid question replacement code.');
+        const s=decode(clean.slice(0,91)), overrides={};
+        for(let i=0;i<a.length-1;i+=4){
+            const slot=a[i], candidate=(a[i+1]<<16)|(a[i+2]<<8)|a[i+3];
+            if(slot>=40||Object.hasOwn(overrides,slot))throw Error('Invalid question replacement code.');
+            overrides[slot]=candidate;
+        }
+        s.questionOverrides=overrides;
+        makeProblems(s);
+        return s;
+    }
     if (clean.length === 65 || clean.length === 91) {
         const bank = clean.slice(-1);
         if (!['A', 'B', 'C', 'N'].includes(bank)) throw Error('Invalid warm-up type in lesson code.');

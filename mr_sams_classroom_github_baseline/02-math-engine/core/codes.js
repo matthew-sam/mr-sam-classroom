@@ -150,7 +150,8 @@ function decodeBase(raw) {
 function validate(s) {
     const counts = [s.graphCount, s.extendCount, s.outputsCount, ...(s.version >= 5 ? [s.slopeTableCount, s.slopePointsCount, s.slopeGraphCount] : []), ...(s.version >= 6 ? [s.plotCount] : []), ...(s.version >= 7 ? [s.connectTableCount, s.connectGraphCount, s.connectEquationCount] : [])];
     if (counts.some(x => !Number.isInteger(x) || x < 0 || x > 40) || counts.reduce((a, b) => a + b, 0) < 1 || counts.reduce((a, b) => a + b, 0) > 40) throw Error('Choose 1–40 questions total.');
-    if (s.mask < 0 || s.mask > 15 || s.graphCount > 0 && s.mask === 0 || s.intercepts < 0 || s.intercepts > 3 || ![5, 10].includes(s.grid) || ![0, 1].includes(s.ordering)) throw Error('Invalid worksheet settings.');
+    const explicitGraph = s.version === 8 && !!(s.mask & 64);
+    if (!Number.isInteger(s.mask) || s.mask < 0 || (explicitGraph ? (s.mask & ~111) !== 0 : s.mask > 15) || s.graphCount > 0 && s.mask === 0 || s.intercepts < 0 || s.intercepts > 3 || ![5, 10].includes(s.grid) || ![0, 1].includes(s.ordering)) throw Error('Invalid worksheet settings.');
     if (s.version >= 4) {
         for (const id of ['extendRateMin', 'extendRateMax', 'extendBMin', 'extendBMax', 'outputsRateMin', 'outputsRateMax', 'outputsBMin', 'outputsBMax']) if (!Number.isInteger(s[id]) || s[id] < -10 || s[id] > 10) throw Error('Slope and intercept values must be whole numbers from −10 to 10.');
         if (s.extendRateMin > s.extendRateMax || s.extendBMin > s.extendBMax || s.outputsRateMin > s.outputsRateMax || s.outputsBMin > s.outputsBMax) throw Error('Minimum must not exceed maximum.');
@@ -163,8 +164,21 @@ function validate(s) {
         const req=['extendSlopeMask','extendBMask','outputsSlopeMask','outputsBMask','outputsXMask',
           'graphBMask','graphDirectionMask','plotLayoutMask','slopeTableMask','slopePointsMask',
           'slopeGraphMask','slopeTableAsk','slopePointsAsk','slopeGraphAsk'];
-        for (const name of req) if (!Number.isInteger(s[name]) || s[name] < 0 || s[name] > 31)
-            throw Error('Invalid V13 checkbox settings: '+name);
+        const slopeNames = ['extendSlopeMask','outputsSlopeMask','slopeTableMask','slopePointsMask','slopeGraphMask'];
+        for (const name of req) {
+            const value = s[name];
+            const explicit = slopeNames.includes(name) && !!(value & 64);
+            const permitted = name === 'outputsSlopeMask' ? 111 : 127;
+            if (!Number.isInteger(value) || value < 0 || (explicit ? (value & ~permitted) !== 0 : value > 31))
+                throw Error('Invalid checkbox settings: '+name);
+        }
+        const slopeCounts = [['graphCount','mask'],['extendCount','extendSlopeMask'],['outputsCount','outputsSlopeMask'],
+            ['slopeTableCount','slopeTableMask'],['slopePointsCount','slopePointsMask'],['slopeGraphCount','slopeGraphMask']];
+        for (const [count, name] of slopeCounts) {
+            const mask = s[name];
+            if (s[count] > 0 && (mask & 64) && !allowedSlopes(mask).length && !(mask & 16))
+                throw Error('Choose a slope sign and whole numbers or fractions, or select zero, for ' + name + '.');
+        }
         const required=[['extendCount','extendSlopeMask'],['extendCount','extendBMask'],
             ['outputsCount','outputsSlopeMask'],['outputsCount','outputsBMask'],['outputsCount','outputsXMask'],
             ['graphCount','graphBMask'],['graphCount','graphDirectionMask'],['plotCount','plotLayoutMask'],

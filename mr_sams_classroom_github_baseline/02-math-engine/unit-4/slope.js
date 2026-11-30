@@ -6,12 +6,18 @@
  * UI elements live in index.html; shared settings/code handling may require changes in several files.
  */
 
-function slopeOptions(s) {
-    return allowedSlopes(s.slopeMask || 7).filter(q => Math.abs(q.n) <= 4)
+function slopeSetting(s, type) {
+    const mask = s[type + 'Mask'];
+    return s.version === 8 && (mask & 64) ? mask : null;
+}
+function slopeOptions(s, type) {
+    const mask = slopeSetting(s, type);
+    return allowedSlopes(mask === null ? (s.slopeMask || 7) : mask).filter(q => Math.abs(q.n) <= 4)
 }
 function slopePool(s, type) {
     const pool = [], g = s.grid;
-    if (s.slopeUndefined) {
+    const mask = slopeSetting(s, type);
+    if (mask === null ? s.slopeUndefined : (mask & 16)) {
         // Vertical lines have undefined slope. Four different y-values share one x in tables.
         for (let x = -g + 1; x <= g - 1; x++)for (let y0 = -g; y0 + 3 <= g; y0 += 2) {
             if (type === 'slopeTable') pool.push({ type, undefinedSlope: true, xs: [x, x, x, x], ys: [y0, y0 + 1, y0 + 2, y0 + 3], layout: 0 });
@@ -21,7 +27,7 @@ function slopePool(s, type) {
         }
     }
 
-    for (const q of slopeOptions(s)) for (let b = -4; b <= 4; b++) {
+    for (const q of slopeOptions(s, type)) for (let b = -4; b <= 4; b++) {
         const line = { n: q.n, d: q.d, b };
         const all = validPoints(line, g);
 

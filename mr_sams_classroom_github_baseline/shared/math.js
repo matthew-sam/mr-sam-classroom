@@ -46,13 +46,15 @@ function formatEquation(p) {
     return 'y = ' + (n === 0 ? String(b) : term + (b > 0 ? ' + ' + b : b < 0 ? ' − ' + Math.abs(b) : ''))
 }
 function allowedSlopes(mask) {
+    // Bit 64 marks independent sign/form settings; legacy masks retain their original meaning.
+    const explicit = !!(mask & 64);
     let slopes = [];
     for (let n = -4; n <= 4; n++) {
-        if ((n > 0 && (mask & 1)) || (n < 0 && (mask & 2)) || (n === 0 && (mask & 8))) slopes.push({ n, d: 1 })
+        if (((!explicit || (mask & 32)) && ((n > 0 && (mask & 1)) || (n < 0 && (mask & 2)))) || (n === 0 && (mask & 8))) slopes.push({ n, d: 1 })
     }
     if (mask & 4) {
         for (let d = 2; d <= 5; d++)for (let n = -4; n <= 4; n++) {
-            if (n !== 0 && gcd(Math.abs(n), d) === 1) slopes.push({ n, d })
+            if (n !== 0 && gcd(Math.abs(n), d) === 1 && (!explicit || (n > 0 ? mask & 1 : mask & 2))) slopes.push({ n, d })
         }
     }
     return slopes

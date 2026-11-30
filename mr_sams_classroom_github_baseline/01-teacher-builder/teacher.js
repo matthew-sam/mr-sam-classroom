@@ -27,7 +27,7 @@ function readSettings() {
         graphCount: v('graphCount'),
         extendCount: v('extendCount'),
         outputsCount: v('outputsCount'),
-        mask: ($('pos').checked ? 1 : 0) | ($('neg').checked ? 2 : 0) | ($('frac').checked ? 4 : 0) | ($('zero').checked ? 8 : 0),
+        mask: 64 | ($('whole').checked ? 32 : 0) | ($('pos').checked ? 1 : 0) | ($('neg').checked ? 2 : 0) | ($('frac').checked ? 4 : 0) | ($('zero').checked ? 8 : 0),
         intercepts: 0,
         grid: Number(document.querySelector('input[name="gridSizeChoice"]:checked')?.value || 10),
         ordering: v('ordering'),
@@ -50,7 +50,7 @@ function readSettings() {
     for (const name of ['extendSlopeMask','extendBMask','outputsSlopeMask','outputsBMask',
         'outputsXMask','graphBMask','graphDirectionMask','plotLayoutMask',
         'slopeTableMask','slopePointsMask','slopeGraphMask',
-        'slopeTableAsk','slopePointsAsk','slopeGraphAsk']) s[name] = mask(name);
+        'slopeTableAsk','slopePointsAsk','slopeGraphAsk']) s[name] = mask(name) | (['extendSlopeMask','outputsSlopeMask','slopeTableMask','slopePointsMask','slopeGraphMask'].includes(name) ? 64 : 0);
     s.connectZeroCenter = $('connectZeroCenter').checked;
     s.warmupBucket = $('warmupBucket').value;
     validate(s);
@@ -180,11 +180,11 @@ try {
         }
         if (saved.warmupBucket && $('warmupBucket')) $('warmupBucket').value = saved.warmupBucket;
         if (saved.grid) {const el=document.querySelector('input[name="gridSizeChoice"][value="'+saved.grid+'"]');if(el)el.checked=true;}
-        for (const [id,bit] of [['pos',1],['neg',2],['frac',4],['zero',8]]) $(id).checked = !!(saved.mask & bit);
+        for (const [id,bit] of [['pos',1],['neg',2],['frac',4],['zero',8],['whole',32]]) $(id).checked = bit === 32 && !(saved.mask & 64) ? true : !!(saved.mask & bit);
         if (saved.twoPointAid !== undefined) $('twoPointAid').checked=saved.twoPointAid;
         if (saved.formMask !== undefined) for(const [id,bit] of [['formFull',1],['formNoM',2],['formNoB',4]]) $(id).checked=!!(saved.formMask&bit);
         for (const name of ['extendSlopeMask','extendBMask','outputsSlopeMask','outputsBMask','outputsXMask','graphBMask','graphDirectionMask','plotLayoutMask','slopeTableMask','slopePointsMask','slopeGraphMask','slopeTableAsk','slopePointsAsk','slopeGraphAsk']) {
-            if (saved[name] !== undefined) document.querySelectorAll('input[data-mask-group="'+name+'"]').forEach(el=>el.checked=!!(saved[name]&Number(el.value)));
+            if (saved[name] !== undefined) document.querySelectorAll('input[data-mask-group="'+name+'"]').forEach(el=>el.checked=Number(el.value) === 32 && !(saved[name] & 64) ? true : !!(saved[name]&Number(el.value)));
         }
         if(saved.connectZeroCenter !== undefined) $('connectZeroCenter').checked=saved.connectZeroCenter;
     }

@@ -10,7 +10,7 @@ function connectionProblems(s, r) {
     const out = [];
     const counts = [['connectTable', s.connectTableCount], ['connectGraph', s.connectGraphCount], ['connectEquation', s.connectEquationCount]];
     const grid = s.grid, source = graphCandidates(s).filter(p =>
-        p.n !== 0 && p.d > 0 && Math.abs(p.b) <= grid &&
+        (p.n !== 0 || (s.mask & 64)) && p.d > 0 && Math.abs(p.b) <= grid &&
         (s.version !== 8 || typeMatches(p.b,s.graphBMask))
     );
     // Tables are built using three integer-coordinate points, always including x=0.

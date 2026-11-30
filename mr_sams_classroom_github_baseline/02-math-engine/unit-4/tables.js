@@ -97,7 +97,7 @@ function typeMatches(value, mask) {
 function makeTablePoolV13(s,type) {
     const isExtend=type==='extend', slopeMask=isExtend?s.extendSlopeMask:s.outputsSlopeMask;
     const bMask=isExtend?s.extendBMask:s.outputsBMask;
-    const slopeChoices=allowedSlopes(slopeMask & 15);
+    const slopeChoices=allowedSlopes(slopeMask & 111);
     if (isExtend && (slopeMask&16)) slopeChoices.push({undefinedSlope:true});
     const pool=[];
     for (const q of slopeChoices) for (let b=-8;b<=8;b++) {

@@ -36,6 +36,7 @@ function makeProblems(s) {
         let pool = makeTablePool(s, type);
         if (pool.length < n) throw Error(type === 'extend' ? 'Extend-table settings have too few possible questions. Select more slope and intercept types.' : 'Not enough output-table questions: requested ' + n + ', available ' + pool.length + '. Select more slope, intercept, or equation types.');
         shuffle(r, pool);
+        if(type==='outputs' && s.version===8 && (s.outputsSlopeMask&128))pool=balanceOutputSlopes(pool,r);
         const used = new Set();
         for (const p of pool) {
             const key = p.verticalX !== undefined ? 'vertical|' + p.verticalX : [p.rate, p.b, p.xs.join(',')].join('|');
@@ -133,4 +134,21 @@ function regenerateQuestion(s, problems, index, random=Math.random) {
     const updated=problems.slice();
     updated[index]=replacementQuestion(s,original,pool[candidateIndex]);
     return {settings,problems:updated};
+}
+
+
+// Rotate through distinct rates before repeating a rate in new output-table lessons.
+function balanceOutputSlopes(pool,r) {
+    const groups=new Map();
+    for(const p of pool){
+        const key=p.verticalX!==undefined?'undefined':p.n+'/'+p.d;
+        if(!groups.has(key))groups.set(key,[]);
+        groups.get(key).push(p);
+    }
+    const keys=shuffle(r,[...groups.keys()]), ordered=[];
+    for(let i=0;ordered.length<pool.length;i++)for(const key of keys){
+        const p=groups.get(key)[i];
+        if(p)ordered.push(p);
+    }
+    return ordered;
 }

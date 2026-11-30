@@ -51,6 +51,8 @@ function readSettings() {
         'outputsXMask','graphBMask','graphDirectionMask','plotLayoutMask',
         'slopeTableMask','slopePointsMask','slopeGraphMask',
         'slopeTableAsk','slopePointsAsk','slopeGraphAsk']) s[name] = mask(name) | (['extendSlopeMask','outputsSlopeMask','slopeTableMask','slopePointsMask','slopeGraphMask'].includes(name) ? 64 : 0);
+    // Bit 128 opts new output-table lessons into the expanded candidate pool.
+    if (s.outputsCount > 0) s.outputsSlopeMask |= 128;
     s.connectZeroCenter = $('connectZeroCenter').checked;
     s.warmupBucket = $('warmupBucket').value;
     validate(s);

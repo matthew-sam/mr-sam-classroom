@@ -169,7 +169,7 @@ function validate(s) {
         for (const name of req) {
             const value = s[name];
             const explicit = slopeNames.includes(name) && !!(value & 64);
-            const permitted = 127;
+            const permitted = name === 'outputsSlopeMask' ? 255 : 127;
             if (!Number.isInteger(value) || value < 0 || (explicit ? (value & ~permitted) !== 0 : value > 31))
                 throw Error('Invalid checkbox settings: '+name);
         }

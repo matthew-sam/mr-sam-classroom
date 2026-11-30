@@ -108,6 +108,7 @@ function makeTablePoolV13(s,type) {
             pool.push({type, verticalX:x, xs:Array(5).fill(x), ys, missing:[1,2,3,4], version:8, layout:0});
         }
     }
+    if (!isExtend && (slopeMask & 128)) return pool.concat(expandedOutputPool(s));
     for (const q of slopeChoices) for (let b=-8;b<=8;b++) {
         if (!q.undefinedSlope && !typeMatches(b,bMask)) continue;
         for (let step=1;step<=3;step++) for(let x0=-9;x0<=9;x0++) {
@@ -136,6 +137,35 @@ function makeTablePoolV13(s,type) {
             }
             pool.push({type,rate:q.n/q.d,n:q.n,d:q.d,b,xs,ys,
                 missing:isExtend?[2,3,4]:[1,2,3,4],version:8,layout:0});
+        }
+    }
+    return pool;
+}
+
+
+// New output-only range. Keep legacy candidate order unchanged for existing codes and replacements.
+function expandedOutputPool(s) {
+    const mask=s.outputsSlopeMask, slopes=[], pool=[];
+    for(let n=-5;n<=5;n++) {
+        if(n===0 ? (mask&8) : (mask&32) && (n>0 ? mask&1 : mask&2))slopes.push({n,d:1});
+    }
+    if(mask&4)for(let d=2;d<=5;d++)for(let n=-5;n<=5;n++) {
+        if(n!==0 && gcd(Math.abs(n),d)===1 && (n>0 ? mask&1 : mask&2))slopes.push({n,d});
+    }
+    for(const q of slopes)for(let b=-8;b<=8;b++){
+        if(!typeMatches(b,s.outputsBMask))continue;
+        const full=(s.formMask&1)&&q.n!==q.d&&b!==0;
+        const noM=(s.formMask&2)&&q.n===q.d&&b!==0;
+        const noB=(s.formMask&4)&&b===0;
+        if(!(full||noM||noB))continue;
+        // Fractional coefficients use denominator-sized steps to keep all outputs integral.
+        for(const step of (q.d>1?[q.d]:[1,2,3]))for(let k=0;k<=4;k++){
+            const xs=Array.from({length:5},(_,i)=>(i-k)*step);
+            const start=k===0,end=k===4,spans=k>0&&k<4;
+            if(!((start&&(s.outputsXMask&1))||(end&&(s.outputsXMask&2))||(spans&&(s.outputsXMask&4))||(s.outputsXMask&8)))continue;
+            const ys=xs.map(x=>q.n*x/q.d+b);
+            if(xs.some(x=>Math.abs(x)>20)||ys.some(y=>!Number.isInteger(y)||Math.abs(y)>28))continue;
+            pool.push({type:'outputs',rate:q.n/q.d,n:q.n,d:q.d,b,xs,ys,missing:[1,2,3,4],version:8,layout:0});
         }
     }
     return pool;

@@ -93,7 +93,8 @@ function tableMarkup(p, { print = false, key = false } = {}) {
         print ? '<div class="print-slope">Slope (m) = ' + (key ? (p.undefinedSlope ? 'Undefined' : (p.d > 1 ? fractionMarkup(p.n,p.d) : p.rate)) : '____________') + '</div>' :
         '<label class="slope-response">Slope (m) = <input type="text" inputmode="text" data-field="m" aria-label="Slope m" placeholder="e.g. 2/3 or undefined" autocomplete="off"></label>'
     ) : '';
-    return table + slope;
+    const example = print && key && p.type === 'outputs' && p.verticalX !== undefined ? '<div class="print-slope">Example answers; any distinct integers work.</div>' : '';
+    return table + slope + example;
 }
 function isSlope(p) {
     return ['slopeTable', 'slopePoints', 'slopeGraph'].includes(p.type)
@@ -145,6 +146,7 @@ function problemPrompt(p) {
     if (p.type === 'connectEquation') return 'Given an equation, complete the table and graph the line.';
     if (p.type === 'graph') return formatEquation(p);
     if (p.type === 'extend') return 'Complete the next three (x, y) pairs and find slope (m).';
+    if (p.type === 'outputs' && p.verticalX !== undefined) return 'Find distinct integer outputs for ' + formatEquation(p) + '.';
     return 'Find the missing outputs for ' + formatEquation({ n: p.n ?? p.rate, d: p.d ?? 1, b: p.b }) + '.'
 }
 function updateTeacher() {

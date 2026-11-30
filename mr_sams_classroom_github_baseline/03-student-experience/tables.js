@@ -25,10 +25,21 @@ function studentTable(i, p) {
 function checkTable(i) {
     const p = studentProblems[i], a = studentAnswers[i], inputs = [...$('graph' + i).querySelectorAll('input[data-field]')];
     let good = true, complete = true;
+    const vertical = p.type === 'outputs' && p.verticalX !== undefined;
+    const integerValue = raw => /^[+-]?\d+$/.test(raw.replace('−','-')) && Number.isSafeInteger(Number(raw.replace('−','-'))) ? Number(raw.replace('−','-')) : null;
+    const counts = new Map();
+    if (vertical) {
+        counts.set(p.ys[0], 1);
+        for (const input of inputs) {
+            const val = integerValue(input.value.trim());
+            if (val !== null) counts.set(val, (counts.get(val) || 0) + 1);
+        }
+    }
     for (const input of inputs) {
         const field = input.dataset.field, raw = input.value.trim();
         let answer = field === 'm' ? p.rate : field[0] === 'x' ? p.xs[Number(field.slice(1))] : p.ys[Number(field.slice(1))];
-        const ok = field === 'm' && p.undefinedSlope
+        const val = vertical ? integerValue(raw) : null;
+        const ok = vertical ? val !== null && counts.get(val) === 1 : field === 'm' && p.undefinedSlope
             ? raw.toLowerCase() === 'undefined'
             : field === 'm'
                 ? raw!=='' && Number.isFinite(slopeAnswerValue(raw)) && Math.abs(slopeAnswerValue(raw)-answer)<1e-9

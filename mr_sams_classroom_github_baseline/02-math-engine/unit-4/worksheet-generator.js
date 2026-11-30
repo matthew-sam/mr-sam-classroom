@@ -28,15 +28,15 @@ function makeProblems(s) {
         const n = type === 'extend' ? s.extendCount : s.outputsCount;
         if (n === 0) continue;
         let pool = makeTablePool(s, type);
-        if (pool.length < n) throw Error(type === 'extend' ? 'Extend-table settings have too few possible questions. Select more slope and intercept types.' : 'Output-table settings have too few possible questions. Select more slope, intercept, or equation types.');
+        if (pool.length < n) throw Error(type === 'extend' ? 'Extend-table settings have too few possible questions. Select more slope and intercept types.' : 'Not enough output-table questions: requested ' + n + ', available ' + pool.length + '. Select more slope, intercept, or equation types.');
         shuffle(r, pool);
         const used = new Set();
         for (const p of pool) {
-            const key = [p.rate, p.b, p.xs.join(',')].join('|');
+            const key = p.verticalX !== undefined ? 'vertical|' + p.verticalX : [p.rate, p.b, p.xs.join(',')].join('|');
             if (used.has(key)) continue;
             used.add(key);
             let orientation = type === 'extend' ? s.extendLayout : s.outputsLayout;
-            if (s.version===8 && type==='outputs') {
+            if (s.version===8 && type==='outputs' && p.verticalX === undefined) {
                 const x0=p.xs[0], x4=p.xs[4];
                 const choices=[];
                 if(x0===0&&(s.outputsXMask&1)) choices.push(1);

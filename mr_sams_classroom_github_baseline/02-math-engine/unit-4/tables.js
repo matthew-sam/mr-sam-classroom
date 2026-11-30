@@ -100,6 +100,14 @@ function makeTablePoolV13(s,type) {
     const slopeChoices=allowedSlopes(slopeMask & 111);
     if (isExtend && (slopeMask&16)) slopeChoices.push({undefinedSlope:true});
     const pool=[];
+    // Output-table vertical relations are independent of intercept, equation form and x-pattern settings.
+    // The table uses its existing -10..10 number range, with one unique question per equation.
+    if (!isExtend && (slopeMask & 64) && (slopeMask & 16)) {
+        for (let x = -9; x <= 9; x++) {
+            const ys = Array.from({length:5}, (_,i) => ((x + 10 + i) % 21) - 10);
+            pool.push({type, verticalX:x, xs:Array(5).fill(x), ys, missing:[1,2,3,4], version:8, layout:0});
+        }
+    }
     for (const q of slopeChoices) for (let b=-8;b<=8;b++) {
         if (!q.undefinedSlope && !typeMatches(b,bMask)) continue;
         for (let step=1;step<=3;step++) for(let x0=-9;x0<=9;x0++) {

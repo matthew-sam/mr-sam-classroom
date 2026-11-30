@@ -150,12 +150,13 @@ function decodeBase(raw) {
 function validate(s) {
     const counts = [s.graphCount, s.extendCount, s.outputsCount, ...(s.version >= 5 ? [s.slopeTableCount, s.slopePointsCount, s.slopeGraphCount] : []), ...(s.version >= 6 ? [s.plotCount] : []), ...(s.version >= 7 ? [s.connectTableCount, s.connectGraphCount, s.connectEquationCount] : [])];
     if (counts.some(x => !Number.isInteger(x) || x < 0 || x > 40) || counts.reduce((a, b) => a + b, 0) < 1 || counts.reduce((a, b) => a + b, 0) > 40) throw Error('Choose 1–40 questions total.');
+    const verticalOutputs = s.version === 8 && (s.outputsSlopeMask & 64) && (s.outputsSlopeMask & 16);
     const explicitGraph = s.version === 8 && !!(s.mask & 64);
     if (!Number.isInteger(s.mask) || s.mask < 0 || (explicitGraph ? (s.mask & ~127) !== 0 : s.mask > 15) || s.graphCount > 0 && s.mask === 0 || s.intercepts < 0 || s.intercepts > 3 || ![5, 10].includes(s.grid) || ![0, 1].includes(s.ordering)) throw Error('Invalid worksheet settings.');
     if (s.version >= 4) {
         for (const id of ['extendRateMin', 'extendRateMax', 'extendBMin', 'extendBMax', 'outputsRateMin', 'outputsRateMax', 'outputsBMin', 'outputsBMax']) if (!Number.isInteger(s[id]) || s[id] < -10 || s[id] > 10) throw Error('Slope and intercept values must be whole numbers from −10 to 10.');
         if (s.extendRateMin > s.extendRateMax || s.extendBMin > s.extendBMax || s.outputsRateMin > s.outputsRateMax || s.outputsBMin > s.outputsBMax) throw Error('Minimum must not exceed maximum.');
-        if (![0, 1, 2].includes(s.extendLayout) || ![0, 1, 2].includes(s.outputsLayout) || ![0, 1].includes(s.outputsXMode) || s.formMask < 0 || s.formMask > 7 || s.outputsCount > 0 && s.formMask === 0) throw Error('Choose at least one equation form and valid layout settings.');
+        if (![0, 1, 2].includes(s.extendLayout) || ![0, 1, 2].includes(s.outputsLayout) || ![0, 1].includes(s.outputsXMode) || s.formMask < 0 || s.formMask > 7 || s.outputsCount > 0 && s.formMask === 0 && !verticalOutputs) throw Error('Choose at least one equation form and valid layout settings.');
     }
     if (s.version >= 5 && (!Number.isInteger(s.slopeMask) || s.slopeMask < 0 || s.slopeMask > 15 || ((s.slopeTableCount + s.slopePointsCount + s.slopeGraphCount) > 0 && s.slopeMask === 0 && !s.slopeUndefined) || ![0, 1, 2].includes(s.slopeTableLayout) || typeof s.twoPointAid !== 'boolean')) throw Error('Invalid slope practice settings.');
     if (s.version >= 6 && (![0, 1, 2].includes(s.plotLayout) || typeof s.slopeUndefined !== 'boolean')) throw Error('Invalid graph-the-table settings.');
@@ -168,7 +169,7 @@ function validate(s) {
         for (const name of req) {
             const value = s[name];
             const explicit = slopeNames.includes(name) && !!(value & 64);
-            const permitted = name === 'outputsSlopeMask' ? 111 : 127;
+            const permitted = 127;
             if (!Number.isInteger(value) || value < 0 || (explicit ? (value & ~permitted) !== 0 : value > 31))
                 throw Error('Invalid checkbox settings: '+name);
         }
@@ -185,7 +186,8 @@ function validate(s) {
             ['slopeTableCount','slopeTableMask'],['slopePointsCount','slopePointsMask'],['slopeGraphCount','slopeGraphMask'],
             ['slopeTableCount','slopeTableAsk'],['slopePointsCount','slopePointsAsk'],['slopeGraphCount','slopeGraphAsk']];
         for (const [count,setting] of required) if(s[count]>0 && s[setting]===0 &&
-            !(count === 'graphCount' && explicitGraph && (s.mask & 16)))
+            !(count === 'graphCount' && explicitGraph && (s.mask & 16)) &&
+            !(count === 'outputsCount' && verticalOutputs && ['outputsBMask','outputsXMask'].includes(setting)))
             throw Error('Select at least one option in '+setting.replace(/([A-Z])/g,' $1').toLowerCase()+'.');
         if (typeof s.connectZeroCenter !== 'boolean') throw Error('Invalid center-zero setting.');
     }

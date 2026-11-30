@@ -33,7 +33,7 @@ function renderPrint(key) {
             const label = document.createElement('div');
             label.className = 'print-equation';
 
-            label.innerHTML = '<span class="print-skill-id">' + skillInfo(p).id + '</span> ' + (i + 1) + '. &nbsp; ' + (p.type === 'outputs' ? 'Find outputs: ' + formatEquation({ n: p.n ?? p.rate, d: p.d ?? 1, b: p.b }) : p.type === 'extend' ? 'Complete the pattern.' : problemPrompt(p));
+            label.innerHTML = '<span class="print-skill-id">' + skillInfo(p).id + '</span> ' + (i + 1) + '. &nbsp; ' + (p.type === 'outputs' ? (p.verticalX !== undefined ? problemPrompt(p) : 'Find outputs: ' + formatEquation({ n: p.n ?? p.rate, d: p.d ?? 1, b: p.b })) : p.type === 'extend' ? 'Complete the pattern.' : problemPrompt(p));
             card.append(label);
 
             if (p.type.startsWith('connect')) {

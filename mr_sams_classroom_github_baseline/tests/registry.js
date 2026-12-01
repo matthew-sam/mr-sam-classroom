@@ -6,3 +6,21 @@ const map=vm.runInContext('Object.values(SKILL_REGISTRY).map(x=>x.id)',ctx);
 if(map.length!==10 || new Set(map).size!==10)throw Error('Registry must contain ten unique IDs');
 for(let i=1;i<=10;i++)if(!map.includes('U4-S'+String(i).padStart(2,'0')))throw Error('Missing skill '+i);
 console.log('REGISTRY PASS:',map.join(', '));
+
+const curriculum=vm.runInContext('CURRICULUM_REGISTRY.U4',ctx);
+const html=fs.readFileSync(root+'/index.html','utf8');
+const primary=curriculum.learningTargets.flatMap(t=>t.skills);
+if(curriculum.learningTargets.length!==5||primary.length!==10||new Set(primary).size!==10||map.some(id=>!primary.includes(id)))throw Error('Invalid primary curriculum placement');
+const targetBlocks=[...html.matchAll(/<details class="learning-target" data-learning-target-id="([^"]+)">/g)];
+for(const [i,target] of curriculum.learningTargets.entries()){
+ const start=targetBlocks[i];
+ if(!start||start[1]!==target.id)throw Error('Incorrect target order');
+ const segment=html.slice(start.index,targetBlocks[i+1]?.index??html.indexOf('<details class="connection-settings">'));
+ const actual=[...segment.matchAll(/data-skill-id="([^"]+)"/g)].map(x=>x[1]);
+ if(JSON.stringify(actual)!==JSON.stringify(target.skills))throw Error('Incorrect skill placement in '+target.id);
+ if(!html.includes('data-learning-target-id="'+target.id+'"'))throw Error('Missing learning target '+target.id);
+ for(const criterion of target.criteria)if(!html.includes('data-criterion-id="'+criterion.id+'"'))throw Error('Missing criterion '+criterion.id);
+ for(const id of target.relatedSkills)if(!map.includes(id))throw Error('Unknown related skill '+id);
+}
+for(const id of map)if(html.split('data-skill-id="'+id+'"').length!==2)throw Error('Skill must have exactly one teacher control: '+id);
+console.log('CURRICULUM PASS: five targets and ten unique skill placements');

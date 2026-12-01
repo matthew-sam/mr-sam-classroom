@@ -34,3 +34,169 @@ function skillLabel(problemOrType) {
     const info = skillInfo(problemOrType);
     return info.id + ' · ' + info.name;
 }
+
+// Curriculum is display/reporting metadata; skill IDs and generation settings remain immutable.
+const CURRICULUM_REGISTRY = Object.freeze({
+    U4: {
+        "id": "U4",
+        "title": "Linear Relationships",
+        "standards": [
+            {
+                "id": "F.IF.6",
+                "description": "Calculate or estimate the slope from a table or graph.",
+                "claims": [
+                    1,
+                    2,
+                    4
+                ]
+            },
+            {
+                "id": "F.IF.7",
+                "description": "Graph linear functions to show key features.",
+                "claims": [
+                    1,
+                    2,
+                    4
+                ]
+            },
+            {
+                "id": "F.BF.1",
+                "description": "Write a function that describes a relationship between two quantities.",
+                "claims": [
+                    1,
+                    2,
+                    4
+                ]
+            }
+        ],
+        "learningTargets": [
+            {
+                "title": "I can use slope triangles to find the slope of lines.",
+                "criteria": [
+                    {
+                        "id": "U4-LT01-A",
+                        "text": "Determine if a line has positive, negative, undefined, or zero slope."
+                    },
+                    {
+                        "id": "U4-LT01-B",
+                        "text": "Find the slope of a line."
+                    }
+                ],
+                "standards": [
+                    "F.IF.6"
+                ],
+                "skills": [
+                    "U4-S07"
+                ],
+                "relatedSkills": [],
+                "id": "U4-LT01"
+            },
+            {
+                "title": "I can find the slope of a line using the slope formula.",
+                "criteria": [
+                    {
+                        "id": "U4-LT02-A",
+                        "text": "Find the slope of a table with a linear relationship."
+                    },
+                    {
+                        "id": "U4-LT02-B",
+                        "text": "Find the slope between two points."
+                    }
+                ],
+                "standards": [
+                    "F.IF.6"
+                ],
+                "skills": [
+                    "U4-S05",
+                    "U4-S06"
+                ],
+                "relatedSkills": [],
+                "id": "U4-LT02"
+            },
+            {
+                "title": "I can graph linear equations in slope-intercept form.",
+                "criteria": [
+                    {
+                        "id": "U4-LT03-A",
+                        "text": "Determine the slope and y-intercept from an equation."
+                    },
+                    {
+                        "id": "U4-LT03-B",
+                        "text": "Graph the y-intercept."
+                    },
+                    {
+                        "id": "U4-LT03-C",
+                        "text": "Use slope to find multiple points on a line."
+                    }
+                ],
+                "standards": [
+                    "F.IF.7"
+                ],
+                "skills": [
+                    "U4-S02",
+                    "U4-S04",
+                    "U4-S03",
+                    "U4-S10"
+                ],
+                "relatedSkills": [
+                    "U4-S08"
+                ],
+                "id": "U4-LT03"
+            },
+            {
+                "title": "I can write a linear equation for a given graph.",
+                "criteria": [
+                    {
+                        "id": "U4-LT04-A",
+                        "text": "Determine the slope and y-intercept from a graph."
+                    },
+                    {
+                        "id": "U4-LT04-B",
+                        "text": "Use the slope and y-intercept to write an equation in slope-intercept form."
+                    }
+                ],
+                "standards": [
+                    "F.IF.6",
+                    "F.BF.1"
+                ],
+                "skills": [
+                    "U4-S09"
+                ],
+                "relatedSkills": [
+                    "U4-S07"
+                ],
+                "id": "U4-LT04"
+            },
+            {
+                "title": "I can write a linear equation in slope-intercept form when given information about the line.",
+                "criteria": [
+                    {
+                        "id": "U4-LT05-A",
+                        "text": "Find the slope when given two points."
+                    },
+                    {
+                        "id": "U4-LT05-B",
+                        "text": "Identify y-intercept from a table."
+                    },
+                    {
+                        "id": "U4-LT05-C",
+                        "text": "Write an equation in slope-intercept form once the slope and y-intercept have been located."
+                    }
+                ],
+                "standards": [
+                    "F.IF.6",
+                    "F.BF.1"
+                ],
+                "skills": [
+                    "U4-S01",
+                    "U4-S08"
+                ],
+                "relatedSkills": [
+                    "U4-S05",
+                    "U4-S06"
+                ],
+                "id": "U4-LT05"
+            }
+        ]
+    }
+});

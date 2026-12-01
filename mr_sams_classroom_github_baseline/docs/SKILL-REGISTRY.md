@@ -18,3 +18,17 @@ Open `shared/skill-registry.js` for the authoritative identifiers and source-fil
 These IDs are *labels*, not a replacement for question position or assignment code. Different worksheets can share an ID. For example, problem 6 of an assignment can be `U4-S03 · Question 6`.
 
 **Future database:** keep immutable IDs and record the assignment code/unique question instance separately.
+
+## Unit 4 curriculum mapping
+
+The teacher navigation is Unit → Learning Target → Skill. `CURRICULUM_REGISTRY.U4` in `shared/skill-registry.js` defines the guaranteed standards, stable target/success-criterion IDs, primary skill placement, and related-skill mappings. Each generator has exactly one primary placement; related skills are metadata, not duplicate controls.
+
+| Learning target | Primary skills | Related skills |
+|---|---|---|
+| U4-LT01 — I can use slope triangles to find the slope of lines. | U4-S07 | — |
+| U4-LT02 — I can find the slope of a line using the slope formula. | U4-S05, U4-S06 | — |
+| U4-LT03 — I can graph linear equations in slope-intercept form. | U4-S02, U4-S04, U4-S03, U4-S10 | U4-S08 |
+| U4-LT04 — I can write a linear equation for a given graph. | U4-S09 | U4-S07 |
+| U4-LT05 — I can write a linear equation in slope-intercept form when given information about the line. | U4-S01, U4-S08 | U4-S05, U4-S06 |
+
+The three connection skills retain one shared table-layout and center-zero control. Graph slope and intercept filters remain shared with connection generation. SMART-goal tracking is deferred until a database is introduced. Current curriculum gaps include explicit slope classification, slope-triangle construction, and real-world modeling.

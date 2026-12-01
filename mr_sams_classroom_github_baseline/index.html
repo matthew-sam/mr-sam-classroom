@@ -86,19 +86,114 @@
 <summary>
         Unit 4 — Linear Relationships
        </summary>
+<section class="curriculum-standards" aria-label="Guaranteed Common Core Standards">
+<h3>Guaranteed Common Core Standards</h3>
+<ul>
+<li><strong>F.IF.6:</strong> Calculate or estimate the slope from a table or graph. <span class="curriculum-claims">(Claim: 1, 2, 4)</span></li>
+<li><strong>F.IF.7:</strong> Graph linear functions to show key features. <span class="curriculum-claims">(Claim: 1, 2, 4)</span></li>
+<li><strong>F.BF.1:</strong> Write a function that describes a relationship between two quantities. <span class="curriculum-claims">(Claim: 1, 2, 4)</span></li>
+</ul>
+</section>
+<div class="learning-targets">
+<h3>Sequential Learning Targets</h3>
+<details class="learning-target" data-learning-target-id="U4-LT01">
+<summary><span class="target-number">Learning Target 4.1</span><span class="target-title">I can use slope triangles to find the slope of lines.</span><span class="target-standards">F.IF.6</span></summary>
+<div class="target-body">
+<h4>This means I can…</h4>
+<ol type="a" class="success-criteria">
+<li data-criterion-id="U4-LT01-A">Determine if a line has positive, negative, undefined, or zero slope.</li>
+<li data-criterion-id="U4-LT01-B">Find the slope of a line.</li>
+</ol>
+<h4>Worksheet skills</h4>
 <div class="unit-skill-grid">
-<details class="skill-panel">
+<details class="skill-panel" data-skill-id="U4-S07">
 <summary>
-          Extend a table from a pattern
+          Find slope from a graph
          </summary>
 <div class="skill-inner">
 <div class="skillrow">
-<label for="extendCount">
+<label for="slopeGraphCount">
             Number of questions
            </label>
-<input id="extendCount" max="40" min="0" type="number" value="4"/>
+<input id="slopeGraphCount" max="40" min="0" type="number" value="4"/>
 </div>
-<div class="field setting-group table-layout-group" data-layout-select="extendLayout">
+<div class="field setting-group">
+<div class="section-label">
+            Slope types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopeGraphMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopeGraphMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopeGraphMask" type="checkbox" value="32"/>
+             Whole numbers
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopeGraphMask" type="checkbox" value="4"/>
+             Fractions
+            </label>
+<label class="check">
+<input data-mask-group="slopeGraphMask" type="checkbox" value="8"/>
+             Zero
+            </label>
+<label class="check">
+<input data-mask-group="slopeGraphMask" type="checkbox" value="16"/>
+             Undefined
+            </label>
+</div>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Student responses
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopeGraphAsk" type="checkbox" value="1"/>
+             Slope (m)
+            </label>
+<label class="check">
+<input data-mask-group="slopeGraphAsk" type="checkbox" value="2"/>
+             Y-intercept (b)
+            </label>
+<label class="check">
+<input data-mask-group="slopeGraphAsk" type="checkbox" value="4"/>
+             Equation (y = mx + b)
+            </label>
+</div>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+<details class="learning-target" data-learning-target-id="U4-LT02">
+<summary><span class="target-number">Learning Target 4.2</span><span class="target-title">I can find the slope of a line using the slope formula.</span><span class="target-standards">F.IF.6</span></summary>
+<div class="target-body">
+<h4>This means I can…</h4>
+<ol type="a" class="success-criteria">
+<li data-criterion-id="U4-LT02-A">Find the slope of a table with a linear relationship.</li>
+<li data-criterion-id="U4-LT02-B">Find the slope between two points.</li>
+</ol>
+<h4>Worksheet skills</h4>
+<div class="unit-skill-grid">
+<details class="skill-panel" data-skill-id="U4-S05">
+<summary>
+          Find slope from a table
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="slopeTableCount">
+            Number of questions
+           </label>
+<input id="slopeTableCount" max="40" min="0" type="number" value="4"/>
+</div>
+<div class="field setting-group table-layout-group" data-layout-select="slopeTableLayout">
 <div class="section-label">
             Table layout
            </div>
@@ -112,7 +207,7 @@
              Vertical
             </label>
 </div>
-<select aria-hidden="true" hidden="" id="extendLayout" tabindex="-1">
+<select aria-hidden="true" hidden="" id="slopeTableLayout" tabindex="-1">
 <option value="0">
              Horizontal
             </option>
@@ -130,53 +225,136 @@
            </div>
 <div class="checkbox-grid">
 <label class="check">
-<input checked="" data-mask-group="extendSlopeMask" type="checkbox" value="1"/>
+<input checked="" data-mask-group="slopeTableMask" type="checkbox" value="1"/>
              Positive
             </label>
 <label class="check">
-<input checked="" data-mask-group="extendSlopeMask" type="checkbox" value="2"/>
+<input checked="" data-mask-group="slopeTableMask" type="checkbox" value="2"/>
              Negative
             </label>
 <label class="check">
-<input checked="" data-mask-group="extendSlopeMask" type="checkbox" value="32"/>
+<input checked="" data-mask-group="slopeTableMask" type="checkbox" value="32"/>
              Whole numbers
             </label>
 <label class="check">
-<input checked="" data-mask-group="extendSlopeMask" type="checkbox" value="4"/>
+<input checked="" data-mask-group="slopeTableMask" type="checkbox" value="4"/>
              Fractions
             </label>
 <label class="check">
-<input checked="" data-mask-group="extendSlopeMask" type="checkbox" value="8"/>
+<input data-mask-group="slopeTableMask" type="checkbox" value="8"/>
              Zero
             </label>
 <label class="check">
-<input data-mask-group="extendSlopeMask" type="checkbox" value="16"/>
+<input data-mask-group="slopeTableMask" type="checkbox" value="16"/>
              Undefined
             </label>
 </div>
 </div>
 <div class="field setting-group">
 <div class="section-label">
-            Y-intercept types
+            Student responses
            </div>
 <div class="checkbox-grid">
 <label class="check">
-<input checked="" data-mask-group="extendBMask" type="checkbox" value="1"/>
-             Positive
+<input checked="" data-mask-group="slopeTableAsk" type="checkbox" value="1"/>
+             Slope (m)
             </label>
 <label class="check">
-<input checked="" data-mask-group="extendBMask" type="checkbox" value="2"/>
-             Negative
+<input data-mask-group="slopeTableAsk" type="checkbox" value="2"/>
+             Y-intercept (b)
             </label>
 <label class="check">
-<input checked="" data-mask-group="extendBMask" type="checkbox" value="4"/>
-             Zero
+<input data-mask-group="slopeTableAsk" type="checkbox" value="4"/>
+             Equation (y = mx + b)
             </label>
 </div>
 </div>
 </div>
 </details>
-<details class="skill-panel">
+<details class="skill-panel" data-skill-id="U4-S06">
+<summary>
+          Find slope from two points
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="slopePointsCount">
+            Number of questions
+           </label>
+<input id="slopePointsCount" max="40" min="0" type="number" value="4"/>
+</div>
+<div class="checkbox-grid unified-checkbox-options">
+<label class="check">
+<input checked="" id="twoPointAid" type="checkbox"/>
+            Show blank coordinate grid for students to plot the two points
+           </label>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Slope types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopePointsMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopePointsMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopePointsMask" type="checkbox" value="32"/>
+             Whole numbers
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopePointsMask" type="checkbox" value="4"/>
+             Fractions
+            </label>
+<label class="check">
+<input data-mask-group="slopePointsMask" type="checkbox" value="8"/>
+             Zero
+            </label>
+<label class="check">
+<input data-mask-group="slopePointsMask" type="checkbox" value="16"/>
+             Undefined
+            </label>
+</div>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Student responses
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopePointsAsk" type="checkbox" value="1"/>
+             Slope (m)
+            </label>
+<label class="check">
+<input data-mask-group="slopePointsAsk" type="checkbox" value="2"/>
+             Y-intercept (b)
+            </label>
+<label class="check">
+<input data-mask-group="slopePointsAsk" type="checkbox" value="4"/>
+             Equation (y = mx + b)
+            </label>
+</div>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+<details class="learning-target" data-learning-target-id="U4-LT03">
+<summary><span class="target-number">Learning Target 4.3</span><span class="target-title">I can graph linear equations in slope-intercept form.</span><span class="target-standards">F.IF.7</span></summary>
+<div class="target-body">
+<h4>This means I can…</h4>
+<ol type="a" class="success-criteria">
+<li data-criterion-id="U4-LT03-A">Determine the slope and y-intercept from an equation.</li>
+<li data-criterion-id="U4-LT03-B">Graph the y-intercept.</li>
+<li data-criterion-id="U4-LT03-C">Use slope to find multiple points on a line.</li>
+</ol>
+<h4>Worksheet skills</h4>
+<div class="unit-skill-grid">
+<details class="skill-panel" data-skill-id="U4-S02">
 <summary>
           Find outputs using an equation
          </summary>
@@ -305,7 +483,35 @@
 </div>
 </div>
 </details>
-<details class="skill-panel">
+<details class="skill-panel" data-skill-id="U4-S04">
+<summary>
+          Graph ordered pairs from a table
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="plotCount">
+            Number of questions
+           </label>
+<input id="plotCount" max="40" min="0" type="number" value="4"/>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Table layout
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="plotLayoutMask" type="checkbox" value="1"/>
+             Horizontal
+            </label>
+<label class="check">
+<input checked="" data-mask-group="plotLayoutMask" type="checkbox" value="2"/>
+             Vertical
+            </label>
+</div>
+</div>
+</div>
+</details>
+<details class="skill-panel" data-skill-id="U4-S03">
 <summary>
           Graph y = mx + b
          </summary>
@@ -396,46 +602,69 @@
 </div>
 </div>
 </details>
-<details class="skill-panel">
-<summary>
-          Graph ordered pairs from a table
-         </summary>
+<details class="skill-panel" data-skill-id="U4-S10">
+<summary>Equation → table and graph</summary>
 <div class="skill-inner">
 <div class="skillrow">
-<label for="plotCount">
+<label for="connectEquationCount">
             Number of questions
            </label>
-<input id="plotCount" max="40" min="0" type="number" value="4"/>
+<input id="connectEquationCount" max="40" min="0" type="number" value="0"/>
 </div>
-<div class="field setting-group">
-<div class="section-label">
-            Table layout
-           </div>
-<div class="checkbox-grid">
-<label class="check">
-<input checked="" data-mask-group="plotLayoutMask" type="checkbox" value="1"/>
-             Horizontal
-            </label>
-<label class="check">
-<input checked="" data-mask-group="plotLayoutMask" type="checkbox" value="2"/>
-             Vertical
-            </label>
+<p class="hint">Uses the shared connection settings below and the slope and y-intercept settings for graphing equations.</p>
 </div>
+</details>
 </div>
 </div>
 </details>
-<details class="skill-panel">
+<details class="learning-target" data-learning-target-id="U4-LT04">
+<summary><span class="target-number">Learning Target 4.4</span><span class="target-title">I can write a linear equation for a given graph.</span><span class="target-standards">F.IF.6 · F.BF.1</span></summary>
+<div class="target-body">
+<h4>This means I can…</h4>
+<ol type="a" class="success-criteria">
+<li data-criterion-id="U4-LT04-A">Determine the slope and y-intercept from a graph.</li>
+<li data-criterion-id="U4-LT04-B">Use the slope and y-intercept to write an equation in slope-intercept form.</li>
+</ol>
+<h4>Worksheet skills</h4>
+<div class="unit-skill-grid">
+<details class="skill-panel" data-skill-id="U4-S09">
+<summary>Graph → table and equation</summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="connectGraphCount">
+            Number of questions
+           </label>
+<input id="connectGraphCount" max="40" min="0" type="number" value="0"/>
+</div>
+<p class="hint">Uses the shared connection settings below and the slope and y-intercept settings for graphing equations.</p>
+</div>
+</details>
+</div>
+</div>
+</details>
+<details class="learning-target" data-learning-target-id="U4-LT05">
+<summary><span class="target-number">Learning Target 4.5</span><span class="target-title">I can write a linear equation in slope-intercept form when given information about the line.</span><span class="target-standards">F.IF.6 · F.BF.1</span></summary>
+<div class="target-body">
+<h4>This means I can…</h4>
+<ol type="a" class="success-criteria">
+<li data-criterion-id="U4-LT05-A">Find the slope when given two points.</li>
+<li data-criterion-id="U4-LT05-B">Identify y-intercept from a table.</li>
+<li data-criterion-id="U4-LT05-C">Write an equation in slope-intercept form once the slope and y-intercept have been located.</li>
+</ol>
+<h4>Worksheet skills</h4>
+<div class="unit-skill-grid">
+<details class="skill-panel" data-skill-id="U4-S01">
 <summary>
-          Find slope from a table
+          Extend a table from a pattern
          </summary>
 <div class="skill-inner">
 <div class="skillrow">
-<label for="slopeTableCount">
+<label for="extendCount">
             Number of questions
            </label>
-<input id="slopeTableCount" max="40" min="0" type="number" value="4"/>
+<input id="extendCount" max="40" min="0" type="number" value="4"/>
 </div>
-<div class="field setting-group table-layout-group" data-layout-select="slopeTableLayout">
+<div class="field setting-group table-layout-group" data-layout-select="extendLayout">
 <div class="section-label">
             Table layout
            </div>
@@ -449,7 +678,7 @@
              Vertical
             </label>
 </div>
-<select aria-hidden="true" hidden="" id="slopeTableLayout" tabindex="-1">
+<select aria-hidden="true" hidden="" id="extendLayout" tabindex="-1">
 <option value="0">
              Horizontal
             </option>
@@ -467,207 +696,72 @@
            </div>
 <div class="checkbox-grid">
 <label class="check">
-<input checked="" data-mask-group="slopeTableMask" type="checkbox" value="1"/>
+<input checked="" data-mask-group="extendSlopeMask" type="checkbox" value="1"/>
              Positive
             </label>
 <label class="check">
-<input checked="" data-mask-group="slopeTableMask" type="checkbox" value="2"/>
+<input checked="" data-mask-group="extendSlopeMask" type="checkbox" value="2"/>
              Negative
             </label>
 <label class="check">
-<input checked="" data-mask-group="slopeTableMask" type="checkbox" value="32"/>
+<input checked="" data-mask-group="extendSlopeMask" type="checkbox" value="32"/>
              Whole numbers
             </label>
 <label class="check">
-<input checked="" data-mask-group="slopeTableMask" type="checkbox" value="4"/>
+<input checked="" data-mask-group="extendSlopeMask" type="checkbox" value="4"/>
              Fractions
             </label>
 <label class="check">
-<input data-mask-group="slopeTableMask" type="checkbox" value="8"/>
+<input checked="" data-mask-group="extendSlopeMask" type="checkbox" value="8"/>
              Zero
             </label>
 <label class="check">
-<input data-mask-group="slopeTableMask" type="checkbox" value="16"/>
+<input data-mask-group="extendSlopeMask" type="checkbox" value="16"/>
              Undefined
             </label>
 </div>
 </div>
 <div class="field setting-group">
 <div class="section-label">
-            Student responses
+            Y-intercept types
            </div>
 <div class="checkbox-grid">
 <label class="check">
-<input checked="" data-mask-group="slopeTableAsk" type="checkbox" value="1"/>
-             Slope (m)
-            </label>
-<label class="check">
-<input data-mask-group="slopeTableAsk" type="checkbox" value="2"/>
-             Y-intercept (b)
-            </label>
-<label class="check">
-<input data-mask-group="slopeTableAsk" type="checkbox" value="4"/>
-             Equation (y = mx + b)
-            </label>
-</div>
-</div>
-</div>
-</details>
-<details class="skill-panel">
-<summary>
-          Find slope from two points
-         </summary>
-<div class="skill-inner">
-<div class="skillrow">
-<label for="slopePointsCount">
-            Number of questions
-           </label>
-<input id="slopePointsCount" max="40" min="0" type="number" value="4"/>
-</div>
-<div class="checkbox-grid unified-checkbox-options">
-<label class="check">
-<input checked="" id="twoPointAid" type="checkbox"/>
-            Show blank coordinate grid for students to plot the two points
-           </label>
-</div>
-<div class="field setting-group">
-<div class="section-label">
-            Slope types
-           </div>
-<div class="checkbox-grid">
-<label class="check">
-<input checked="" data-mask-group="slopePointsMask" type="checkbox" value="1"/>
+<input checked="" data-mask-group="extendBMask" type="checkbox" value="1"/>
              Positive
             </label>
 <label class="check">
-<input checked="" data-mask-group="slopePointsMask" type="checkbox" value="2"/>
+<input checked="" data-mask-group="extendBMask" type="checkbox" value="2"/>
              Negative
             </label>
 <label class="check">
-<input checked="" data-mask-group="slopePointsMask" type="checkbox" value="32"/>
-             Whole numbers
-            </label>
-<label class="check">
-<input checked="" data-mask-group="slopePointsMask" type="checkbox" value="4"/>
-             Fractions
-            </label>
-<label class="check">
-<input data-mask-group="slopePointsMask" type="checkbox" value="8"/>
+<input checked="" data-mask-group="extendBMask" type="checkbox" value="4"/>
              Zero
-            </label>
-<label class="check">
-<input data-mask-group="slopePointsMask" type="checkbox" value="16"/>
-             Undefined
-            </label>
-</div>
-</div>
-<div class="field setting-group">
-<div class="section-label">
-            Student responses
-           </div>
-<div class="checkbox-grid">
-<label class="check">
-<input checked="" data-mask-group="slopePointsAsk" type="checkbox" value="1"/>
-             Slope (m)
-            </label>
-<label class="check">
-<input data-mask-group="slopePointsAsk" type="checkbox" value="2"/>
-             Y-intercept (b)
-            </label>
-<label class="check">
-<input data-mask-group="slopePointsAsk" type="checkbox" value="4"/>
-             Equation (y = mx + b)
             </label>
 </div>
 </div>
 </div>
 </details>
-<details class="skill-panel">
-<summary>
-          Find slope from a graph
-         </summary>
-<div class="skill-inner">
-<div class="skillrow">
-<label for="slopeGraphCount">
-            Number of questions
-           </label>
-<input id="slopeGraphCount" max="40" min="0" type="number" value="4"/>
-</div>
-<div class="field setting-group">
-<div class="section-label">
-            Slope types
-           </div>
-<div class="checkbox-grid">
-<label class="check">
-<input checked="" data-mask-group="slopeGraphMask" type="checkbox" value="1"/>
-             Positive
-            </label>
-<label class="check">
-<input checked="" data-mask-group="slopeGraphMask" type="checkbox" value="2"/>
-             Negative
-            </label>
-<label class="check">
-<input checked="" data-mask-group="slopeGraphMask" type="checkbox" value="32"/>
-             Whole numbers
-            </label>
-<label class="check">
-<input checked="" data-mask-group="slopeGraphMask" type="checkbox" value="4"/>
-             Fractions
-            </label>
-<label class="check">
-<input data-mask-group="slopeGraphMask" type="checkbox" value="8"/>
-             Zero
-            </label>
-<label class="check">
-<input data-mask-group="slopeGraphMask" type="checkbox" value="16"/>
-             Undefined
-            </label>
-</div>
-</div>
-<div class="field setting-group">
-<div class="section-label">
-            Student responses
-           </div>
-<div class="checkbox-grid">
-<label class="check">
-<input checked="" data-mask-group="slopeGraphAsk" type="checkbox" value="1"/>
-             Slope (m)
-            </label>
-<label class="check">
-<input data-mask-group="slopeGraphAsk" type="checkbox" value="2"/>
-             Y-intercept (b)
-            </label>
-<label class="check">
-<input data-mask-group="slopeGraphAsk" type="checkbox" value="4"/>
-             Equation (y = mx + b)
-            </label>
-</div>
-</div>
-</div>
-</details>
-<details class="skill-panel">
-<summary>
-          Connect Table ↔ Graph ↔ Equation
-         </summary>
+<details class="skill-panel" data-skill-id="U4-S08">
+<summary>Table → equation and graph</summary>
 <div class="skill-inner">
 <div class="skillrow">
 <label for="connectTableCount">
-            Given table → write equation + graph
+            Number of questions
            </label>
 <input id="connectTableCount" max="40" min="0" type="number" value="0"/>
 </div>
-<div class="skillrow">
-<label for="connectGraphCount">
-            Given graph → complete table + equation
-           </label>
-<input id="connectGraphCount" max="40" min="0" type="number" value="0"/>
+<p class="hint">Uses the shared connection settings below and the slope and y-intercept settings for graphing equations.</p>
 </div>
-<div class="skillrow">
-<label for="connectEquationCount">
-            Given equation → complete table + graph
-           </label>
-<input id="connectEquationCount" max="40" min="0" type="number" value="0"/>
+</details>
 </div>
+</div>
+</details>
+</div>
+<details class="connection-settings">
+<summary>Shared connection settings</summary>
+<div class="skill-inner">
+<p class="hint">Applies to the three table, graph and equation connection skills. Slope and y-intercept types are shared with Graph y = mx + b.</p>
 <div class="field setting-group table-layout-group" data-layout-select="connectLayout">
 <div class="section-label">
             Table layout
@@ -700,9 +794,9 @@
             Place x = 0 in the middle table column/row
            </label>
 </div>
+
 </div>
 </details>
-</div>
 <div class="field">
 <label for="ordering">
          Question order

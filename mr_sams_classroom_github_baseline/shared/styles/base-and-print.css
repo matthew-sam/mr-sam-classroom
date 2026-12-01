@@ -1595,3 +1595,58 @@ button:disabled {
         font-size: 13px;
     }
 }
+
+/* Unit → learning target → skill: teacher-only navigation. */
+@media screen {
+    #teacherView .curriculum-standards {
+        border: 1px solid #dce5e9;
+        border-radius: 10px;
+        padding: 12px;
+        margin: 4px 0 16px;
+        background: #f7fafb;
+    }
+    #teacherView .curriculum-standards h3,
+    #teacherView .learning-targets > h3 {
+        font-size: 14px;
+        font-weight: 800;
+        margin: 0 0 8px;
+    }
+    #teacherView .curriculum-standards ul {
+        margin: 0;
+        padding-left: 17px;
+        font-size: 12px;
+        line-height: 1.55;
+    }
+    #teacherView .curriculum-standards li + li { margin-top: 4px; }
+    #teacherView .curriculum-claims { color: #647985; }
+    #teacherView .learning-target,
+    #teacherView .connection-settings {
+        border: 1px solid #dce5e9;
+        border-radius: 10px;
+        margin: 8px 0;
+        background: #fff;
+    }
+    #teacherView .learning-target > summary,
+    #teacherView .connection-settings > summary {
+        cursor: pointer;
+        padding: 12px;
+        color: #214950;
+        background: #f1f8f6;
+        font-weight: 750;
+        font-size: 13px;
+        border-radius: 9px;
+    }
+    #teacherView .target-number { font-size: 11px; color: #59737a; text-transform: uppercase; letter-spacing: .035em; }
+    #teacherView .target-title { display: block; margin: 5px 0 4px; line-height: 1.45; }
+    #teacherView .target-standards { display: block; font-size: 11px; color: #52757a; font-weight: 600; }
+    #teacherView .target-body { padding: 12px; }
+    #teacherView .target-body h4 { margin: 0 0 7px; font-size: 12px; font-weight: 800; }
+    #teacherView .success-criteria { margin: 0 0 14px; padding-left: 22px; font-size: 12px; line-height: 1.5; }
+    #teacherView .success-criteria li + li { margin-top: 4px; }
+    #teacherView .learning-target .unit-skill-grid {
+        padding: 0;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)) !important;
+    }
+    #teacherView .learning-target .unit-skill-grid > .skill-panel > summary { min-height: 0; }
+    #teacherView .connection-settings .skill-inner { padding: 12px; }
+}

@@ -13,7 +13,8 @@
     }
 
     #studentView .graph {
-        max-width: 650px;
+        width: 80%;
+        max-width: 520px;
     }
 
     #studentView .slope-visual {
@@ -21,15 +22,24 @@
     }
 
     #studentView .slope-visual .graph {
+        max-width: 520px;
+    }
+
+    #studentView .plot-graph {
         max-width: 650px;
     }
 
-    #studentView .plot-graph, #studentView .plot-graph .graph {
-        max-width: 650px;
+    #studentView .plot-graph .graph {
+        max-width: 520px;
     }
 
-    #studentView .connect-graph, #studentView .connect-graph .graph {
+    #studentView .connect-graph {
         max-width: 650px;
+        margin: auto;
+    }
+
+    #studentView .connect-graph .graph {
+        max-width: 520px;
         margin: auto;
     }
 

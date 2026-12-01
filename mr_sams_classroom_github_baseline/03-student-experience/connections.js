@@ -28,7 +28,9 @@ function connectTableMarkup(p, { print = false, key = false, editable = false } 
     return '<table class="' + (print ? 'print-table' : 'data-table') + (p.layout === 1 ? ' vertical' : '') + '"><tbody>' + rows + '</tbody></table>';
 }
 function connectEquationMarkup(p, print = false, key = false) {
-    return print ? '<div class="print-slope">Equation: y = ' + (key ? fractionMarkup(p.n, p.d) + 'x ' + (p.b < 0 ? '− ' + (-p.b) : '+ ' + p.b) : '________ x + ________') + '</div>' : '<div class="eq-answer">Equation: y = <input data-field="eqM" type="text" aria-label="Slope in equation" placeholder="m"> x + <input data-field="eqB" type="text" aria-label="Intercept in equation" placeholder="b"></div><div class="fraction-preview eq-preview"></div>'
+    // Use the exact same equation input and preview markup as the slope/table skills.
+    if (print) return '<div class="print-slope">Equation: y = ' + (key ? fractionMarkup(p.n, p.d) + 'x ' + (p.b < 0 ? '− ' + (-p.b) : '+ ' + p.b) : '________ x + ________') + '</div>';
+    return equationFields(p, { print, key });
 }
 function renderConnection(i, p) {
     const a = studentAnswers[i], host = $('graph' + i);
@@ -103,16 +105,32 @@ function renderConnection(i, p) {
         wrap.innerHTML = connectEquationMarkup(p);
         host.append(wrap)
     }
-    host.querySelectorAll('input[data-field]').forEach(el => {
-        el.value = a.values[el.dataset.field] ?? '';
-        el.oninput = () => {
-            a.values[el.dataset.field] = el.value;
-            a.feedback = '';
-            $('feedback' + i).textContent = '';
-            showEqPreview(host, a.values.eqM || '', a.values.eqB || '')
-        }
+    bindConnectionInputs(host, a, () => {
+        a.feedback = '';
+        $('feedback' + i).textContent = '';
     });
-    showEqPreview(host, a.values.eqM || '', a.values.eqB || '');
+}
+
+// Rebind on every render (including when a student selects/undos a graph point).
+// Read both live equation fields, so either coefficient or intercept can update the preview.
+function bindConnectionInputs(host, a, clearFeedback) {
+    const inputs = [...host.querySelectorAll('input[data-field]')];
+    const m = inputs.find(el => el.dataset.field === 'eqM');
+    const b = inputs.find(el => el.dataset.field === 'eqB');
+    const refresh = () => {
+        if (m && b) showEqPreview(host, m.value, b.value);
+    };
+    for (const el of inputs) {
+        el.value = a.values[el.dataset.field] ?? '';
+        const update = () => {
+            a.values[el.dataset.field] = el.value;
+            clearFeedback();
+            refresh();
+        };
+        el.oninput = update;
+        el.onchange = update;
+    }
+    refresh();
 }
 // Check both representations students produce from their given representation.
 function checkConnection(i) {

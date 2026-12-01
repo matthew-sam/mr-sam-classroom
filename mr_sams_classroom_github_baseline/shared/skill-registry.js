@@ -32,7 +32,7 @@ function skillInfo(problemOrType) {
 }
 function skillLabel(problemOrType) {
     const info = skillInfo(problemOrType);
-    return info.id + ' · ' + info.name;
+    return (problemOrType?.learningTargetId ? problemOrType.learningTargetId + ' · ' : '') + info.id + ' · ' + info.name;
 }
 
 // Curriculum is display/reporting metadata; skill IDs and generation settings remain immutable.

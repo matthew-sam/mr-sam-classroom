@@ -33,7 +33,7 @@ function renderPrint(key) {
             const label = document.createElement('div');
             label.className = 'print-equation';
 
-            label.innerHTML = '<span class="print-skill-id">' + skillInfo(p).id + '</span> ' + (i + 1) + '. &nbsp; ' + (p.type === 'outputs' ? (p.verticalX !== undefined ? problemPrompt(p) : 'Find outputs: ' + formatEquation({ n: p.n ?? p.rate, d: p.d ?? 1, b: p.b })) : p.type === 'extend' ? 'Complete the pattern.' : problemPrompt(p));
+            label.innerHTML = '<span class="print-skill-id">' + (p.learningTargetId ? p.learningTargetId + ' · ' : '') + skillInfo(p).id + '</span> ' + (i + 1) + '. &nbsp; ' + (p.type === 'outputs' ? (p.verticalX !== undefined ? problemPrompt(p) : 'Find outputs: ' + formatEquation({ n: p.n ?? p.rate, d: p.d ?? 1, b: p.b })) : p.type === 'extend' ? 'Complete the pattern.' : problemPrompt(p));
             card.append(label);
 
             if (p.type.startsWith('connect')) {
@@ -77,7 +77,7 @@ function renderPrint(key) {
                     wrap.innerHTML = slopeTableMarkup(p, { print: true, key });
                     card.append(wrap)
                 }
-                else if (p.type === 'slopeGraph' || p.type === 'slopePoints' && current.settings.twoPointAid) {
+                else if (p.type === 'slopeGraph' || p.type === 'slopePoints' && (p.twoPointAid ?? current.settings.twoPointAid)) {
                     const wrap = document.createElement('div');
                     wrap.className = 'print-visual';
                     wrap.append(makeGrid(current.settings.grid, { line: p.undefinedSlope ? { verticalX: p.x ?? p.pts[0][0] } : p.type === 'slopeGraph' ? { n: p.n, d: p.d, b: p.b } : null, points: key ? p.pts : [], print: true }));

@@ -8,55 +8,23 @@
 
 // Read worksheet and warm-up options from the teacher controls.
 function readSettings() {
-    const v = id => Number($(id).value), s = { version: 8,
-        connectTableCount: v('connectTableCount'),
-        connectGraphCount: v('connectGraphCount'),
-        connectEquationCount: v('connectEquationCount'),
-        connectLayout: v('connectLayout'),
-        askMask: 1,
-        graphDirection: 0,
-        plotCount: v('plotCount'),
-        plotLayout: 0,
-        slopeUndefined: false,
-        slopeTableCount: v('slopeTableCount'),
-        slopePointsCount: v('slopePointsCount'),
-        slopeGraphCount: v('slopeGraphCount'),
-        slopeMask: 7,
-        slopeTableLayout: v('slopeTableLayout'),
-        twoPointAid: $('twoPointAid').checked,
-        graphCount: v('graphCount'),
-        extendCount: v('extendCount'),
-        outputsCount: v('outputsCount'),
-        mask: 64 | ($('whole').checked ? 32 : 0) | ($('pos').checked ? 1 : 0) | ($('neg').checked ? 2 : 0) | ($('frac').checked ? 4 : 0) | ($('zero').checked ? 8 : 0) | ($('graphUndefined').checked ? 16 : 0),
-        intercepts: 0,
-        grid: Number(document.querySelector('input[name="gridSizeChoice"]:checked')?.value || 10),
-        ordering: v('ordering'),
-        extendLayout: v('extendLayout'),
-        outputsLayout: v('outputsLayout'),
-        extendRateMin: -10,
-        extendRateMax: 10,
-        extendBMin: -10,
-        extendBMax: 10,
-        outputsRateMin: -10,
-        outputsRateMax: 10,
-        outputsBMin: -10,
-        outputsBMax: 10,
-        outputsXMode: 0,
-        formMask: ($('formFull').checked ? 1 : 0) | ($('formNoM').checked ? 2 : 0) | ($('formNoB').checked ? 4 : 0),
-        seed: crypto.getRandomValues(new Uint32Array(1))[0] };
-    // V13 checkbox groups are numeric bitmasks carried in the lesson code.
-    const mask = name => [...document.querySelectorAll('input[data-mask-group="' + name + '"]:checked')]
-        .reduce((bits, el) => bits | Number(el.value), 0);
-    for (const name of ['extendSlopeMask','extendBMask','outputsSlopeMask','outputsBMask',
-        'outputsXMask','graphBMask','graphDirectionMask','plotLayoutMask',
-        'slopeTableMask','slopePointsMask','slopeGraphMask',
-        'slopeTableAsk','slopePointsAsk','slopeGraphAsk']) s[name] = mask(name) | (['extendSlopeMask','outputsSlopeMask','slopeTableMask','slopePointsMask','slopeGraphMask'].includes(name) ? 64 : 0);
-    // Bit 128 opts new output-table lessons into the expanded candidate pool.
-    if (s.outputsCount > 0) s.outputsSlopeMask |= 128;
-    s.connectZeroCenter = $('connectZeroCenter').checked;
-    s.warmupBucket = $('warmupBucket').value;
-    validate(s);
-    return s
+ const s={version:9,seed:crypto.getRandomValues(new Uint32Array(1))[0],grid:Number(document.querySelector('input[name="gridSizeChoice"]:checked').value),ordering:Number($('ordering').value),warmupBucket:$('warmupBucket').value,activities:[]};
+ for(const card of document.querySelectorAll('[data-activity-id]')){
+ const id=card.dataset.activityId,type=activityType(id),count=Number(card.querySelector('input[type=number]').value);
+ if(!count)continue;
+ const checked=name=>!!card.querySelector('[data-setting="'+name+'"]')?.checked;
+ const bits=names=>names.reduce((n,[name,b])=>n|(checked(name)?b:0),0);
+ const options=TARGET_FIELDS[type].map(name=>{
+ if(name==='mask')return 64|bits([['pos',1],['neg',2],['frac',4],['zero',8],['graphUndefined',16],['whole',32]]);
+ if(name==='formMask')return bits([['formFull',1],['formNoM',2],['formNoB',4]]);
+ if(['twoPointAid','connectZeroCenter'].includes(name))return +checked(name);
+ if(name.endsWith('Layout')){const h=card.querySelector('[data-layout-choice="0"]').checked,v=card.querySelector('[data-layout-choice="1"]').checked;if(!h&&!v)throw Error('Choose a table layout for '+id+'.');return h&&v?2:v?1:0}
+ const mask=[...card.querySelectorAll('[data-mask-group="'+name+'"]:checked')].reduce((n,e)=>n|Number(e.value),0);
+ return mask | (['extendSlopeMask','outputsSlopeMask','slopeTableMask','slopePointsMask','slopeGraphMask'].includes(name)?64:0) | (name==='outputsSlopeMask'?128:0);
+ });
+ s.activities.push({id,count,options});
+ }
+ validate(s);return s;
 }
 function setMode(mode) {
     const teacher = mode === 'teacher';
@@ -185,30 +153,19 @@ $('generate').onclick = () => {
         current = { settings, problems, code: encode(settings) };
         updateTeacher();
         try {
-            localStorage.setItem('mrsam-library-settings', JSON.stringify({ ...settings, seed: 0 }))
+            saveTargetControls()
         } catch (e) { }
     } catch (e) {
         $('teacherError').textContent = e.message
     }
 };
-// Restore teacher choices without relying on removed V12 controls.
-try {
-    const saved = JSON.parse(localStorage.getItem('mrsam-library-settings'));
-    if (saved) {
-        for (const id of ['graphCount','extendCount','outputsCount','plotCount','slopeTableCount','slopePointsCount','slopeGraphCount','connectTableCount','connectGraphCount','connectEquationCount','ordering','extendLayout','outputsLayout','slopeTableLayout','connectLayout']) {
-            if ($(id) && saved[id] !== undefined) $(id).value = saved[id];
-        }
-        if (saved.warmupBucket && $('warmupBucket')) $('warmupBucket').value = saved.warmupBucket;
-        if (saved.grid) {const el=document.querySelector('input[name="gridSizeChoice"][value="'+saved.grid+'"]');if(el)el.checked=true;}
-        for (const [id,bit] of [['pos',1],['neg',2],['frac',4],['zero',8],['graphUndefined',16],['whole',32]]) $(id).checked = bit === 32 && !(saved.mask & 64) ? true : !!(saved.mask & bit);
-        if (saved.twoPointAid !== undefined) $('twoPointAid').checked=saved.twoPointAid;
-        if (saved.formMask !== undefined) for(const [id,bit] of [['formFull',1],['formNoM',2],['formNoB',4]]) $(id).checked=!!(saved.formMask&bit);
-        for (const name of ['extendSlopeMask','extendBMask','outputsSlopeMask','outputsBMask','outputsXMask','graphBMask','graphDirectionMask','plotLayoutMask','slopeTableMask','slopePointsMask','slopeGraphMask','slopeTableAsk','slopePointsAsk','slopeGraphAsk']) {
-            if (saved[name] !== undefined) document.querySelectorAll('input[data-mask-group="'+name+'"]').forEach(el=>el.checked=Number(el.value) === 32 && !(saved[name] & 64) ? true : !!(saved[name]&Number(el.value)));
-        }
-        if(saved.connectZeroCenter !== undefined) $('connectZeroCenter').checked=saved.connectZeroCenter;
-    }
-} catch(e) { /* no stored settings or storage restricted */ }
+function targetControls(){return [...document.querySelectorAll('.worksheet-config input[type=checkbox], .worksheet-config input[type=number]')]}
+function saveTargetControls(){try{localStorage.setItem('mrsam-target-settings-v1',JSON.stringify({controls:targetControls().map(e=>e.type==='checkbox'?e.checked:e.value),grid:document.querySelector('input[name="gridSizeChoice"]:checked').value,ordering:$('ordering').value,warmup:$('warmupBucket').value}))}catch(e){}}
+try{const saved=JSON.parse(localStorage.getItem('mrsam-target-settings-v1'));if(saved&&saved.controls.length===targetControls().length){targetControls().forEach((e,i)=>{if(e.type==='checkbox')e.checked=saved.controls[i];else e.value=saved.controls[i]});document.querySelector('input[name="gridSizeChoice"][value="'+saved.grid+'"]').checked=true;$('ordering').value=saved.ordering;$('warmupBucket').value=saved.warmup}}catch(e){}
+$('clearSettings').onclick=()=>{
+ targetControls().forEach(e=>{if(e.type==='checkbox')e.checked=false;else e.value=0});
+ $('ordering').value='0';current=null;$('publishArea').style.display='none';$('teacherError').textContent='';$('summary').textContent='No worksheet yet';$('teacherContent').innerHTML='<div class="empty">Generate a worksheet to see your equations here.</div>';saveTargetControls();
+};
 function flash(b, s) {
     const old = b.textContent;
     b.textContent = s;
@@ -238,37 +195,3 @@ $('copyCode').onclick = () => current && copyText(current.code, $('copyCode'));
 $('copyLink').onclick = () => current && copyText(studentURL(current.code), $('copyLink'));
 $('previewStudent').onclick = () => current && window.open(studentURL(current.code), '_blank', 'noopener');
 
-/*
- * Shared table-layout settings. The teacher sees two checkboxes; the existing
- * generator continues to read its original select value: 0=horizontal,
- * 1=vertical, 2=mixed. No class-code or math-engine changes are needed.
- */
-function syncLayoutCheckboxesFromSelect() {
-    document.querySelectorAll('[data-layout-select]').forEach(group => {
-        const select = $(group.dataset.layoutSelect);
-        if (!select) return;
-        const value = Number(select.value);
-        const horizontal = group.querySelector('[data-layout-choice="0"]');
-        const vertical = group.querySelector('[data-layout-choice="1"]');
-        if (horizontal) horizontal.checked = value === 0 || value === 2;
-        if (vertical) vertical.checked = value === 1 || value === 2;
-    });
-}
-function installSharedLayoutCheckboxes() {
-    document.querySelectorAll('[data-layout-select]').forEach(group => {
-        const select = $(group.dataset.layoutSelect);
-        if (!select) return;
-        group.querySelectorAll('[data-layout-choice]').forEach(input => {
-            input.addEventListener('change', () => {
-                const h = group.querySelector('[data-layout-choice="0"]');
-                const v = group.querySelector('[data-layout-choice="1"]');
-                if (!h.checked && !v.checked) input.checked = true;
-                select.value = h.checked && v.checked ? '2' : h.checked ? '0' : '1';
-                select.dispatchEvent(new Event('change', {bubbles:true}));
-            });
-        });
-    });
-    syncLayoutCheckboxesFromSelect();
-}
-
-installSharedLayoutCheckboxes();

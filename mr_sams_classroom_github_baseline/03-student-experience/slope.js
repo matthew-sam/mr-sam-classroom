@@ -76,7 +76,7 @@ function renderSlopeStudent(i, p) {
     if (p.type === 'slopeTable') {
         host.innerHTML = slopeTableMarkup(p)
     }
-    else if (p.type === 'slopeGraph' || studentSettings.twoPointAid && p.type === 'slopePoints') {
+    else if (p.type === 'slopeGraph' || (p.twoPointAid ?? studentSettings.twoPointAid) && p.type === 'slopePoints') {
         const wrapper = document.createElement('div');
         wrapper.className = 'slope-visual';
         host.append(wrapper);

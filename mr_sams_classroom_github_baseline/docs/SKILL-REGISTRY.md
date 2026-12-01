@@ -32,3 +32,8 @@ The teacher navigation is Unit → Learning Target → Skill. `CURRICULUM_REGIST
 | U4-LT05 — I can write a linear equation in slope-intercept form when given information about the line. | U4-S01, U4-S08 | U4-S05, U4-S06 |
 
 The three connection skills retain one shared table-layout and center-zero control. Graph slope and intercept filters remain shared with connection generation. SMART-goal tracking is deferred until a database is introduced. Current curriculum gaps include explicit slope classification, slope-triangle construction, and real-world modeling.
+
+## Learning target activities and planned mastery
+Each target/skill pair has a stable activity ID (e.g. U4-LT01-S07 versus U4-LT04-S07) and independent settings. Version 9 class codes store selected activity settings and question replacements; existing codes remain supported. Counts of zero omit an activity. Shared connection controls are now local to each connection activity; the coordinate grid is worksheet-wide.
+
+Future mastery progression: three consecutive questions correct on the first submitted attempt for an activity. An incorrect first attempt resets its streak; corrections do not count toward that streak. All required activities mastered unlock the next learning target. Completing all learning targets prepares students for the common summative. Persistent mastery, adaptive practice and unlocking are not implemented yet; they require student progress tracking.

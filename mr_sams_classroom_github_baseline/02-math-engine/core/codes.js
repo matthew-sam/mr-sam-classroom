@@ -148,6 +148,7 @@ function decodeBase(raw) {
 }
 // Reject incompatible settings or unsupported code values.
 function validate(s) {
+    if(s.version===9)return validateTargetSettings(s);
     const counts = [s.graphCount, s.extendCount, s.outputsCount, ...(s.version >= 5 ? [s.slopeTableCount, s.slopePointsCount, s.slopeGraphCount] : []), ...(s.version >= 6 ? [s.plotCount] : []), ...(s.version >= 7 ? [s.connectTableCount, s.connectGraphCount, s.connectEquationCount] : [])];
     if (counts.some(x => !Number.isInteger(x) || x < 0 || x > 40) || counts.reduce((a, b) => a + b, 0) < 1 || counts.reduce((a, b) => a + b, 0) > 40) throw Error('Choose 1–40 questions total.');
     const verticalOutputs = s.version === 8 && (s.outputsSlopeMask & 64) && (s.outputsSlopeMask & 16);
@@ -212,6 +213,7 @@ function encodeBase(s) {
 // Older V9 codes remain supported (they open directly into practice).
 // Create a portable lesson code containing the worksheet settings and vocabulary bank.
 function encode(s) {
+    if(s.version===9)return encodeTarget(s);
     const base=encodeBase(s)+(s.warmupBucket || 'C');
     const entries=Object.entries(s.questionOverrides || {}).sort((a,b)=>Number(a[0])-Number(b[0]));
     if(!entries.length)return base;
@@ -228,6 +230,7 @@ function encode(s) {
 // Read a lesson code, validate its settings, and select the vocabulary bank.
 function decode(raw) {
     const clean = String(raw).trim().toUpperCase().replace(/[\s-]/g, '');
+    if(clean.startsWith('LT'))return decodeTarget(clean.slice(2));
     // A replacement suffix follows the unchanged 91-character lesson code.
     if(clean.length>91 && clean[91]==='R'){
         const suffix=clean.slice(92);
@@ -255,4 +258,26 @@ function decode(raw) {
     const s = decodeBase(clean);
     s.warmupBucket = 'N';
     return s
+}
+
+function encodeTarget(s){
+ validateTargetSettings(s);
+ const b=[1,s.seed>>>24,(s.seed>>>16)&255,(s.seed>>>8)&255,s.seed&255,s.grid,s.ordering,'ABCN'.indexOf(s.warmupBucket),s.activities.length];
+ for(const a of s.activities)b.push(TARGET_ACTIVITIES.findIndex(x=>x[0]===a.id),a.count,...a.options);
+ const entries=Object.entries(s.questionOverrides||{});
+ b.push(entries.length);
+ for(const [slot,c] of entries){if(!Number.isInteger(+slot)||+slot<0||+slot>=40||!Number.isInteger(c)||c<0||c>0xffffff)throw Error('Invalid replacement.');b.push(+slot,c>>>16,(c>>>8)&255,c&255)}
+ b.push(checksum(b));return 'LT'+bytesToCode(b);
+}
+function decodeTarget(raw){
+ if(raw.length>500)throw Error('Invalid learning target code.');
+ const {a}=codeToBytes(raw,true);
+ if(a.length<11||a[0]!==1||checksum(a.slice(0,-1))!==a.at(-1)||bytesToCode(a)!==raw)throw Error('Invalid learning target code.');
+ const s={version:9,seed:((a[1]<<24)|(a[2]<<16)|(a[3]<<8)|a[4])>>>0,grid:a[5],ordering:a[6],warmupBucket:'ABCN'[a[7]],activities:[]};
+ let i=9;
+ for(let j=0;j<a[8];j++){const entry=TARGET_ACTIVITIES[a[i++]],count=a[i++];if(!entry)throw Error('Invalid activity.');const n=TARGET_FIELDS[entry[1]].length;s.activities.push({id:entry[0],count,options:a.slice(i,i+n)});i+=n}
+ const n=a[i++];if(n>40||i+n*4!==a.length-1)throw Error('Invalid learning target replacements.');
+ if(n)s.questionOverrides={};
+ for(let j=0;j<n;j++){const slot=a[i++],c=(a[i++]<<16)|(a[i++]<<8)|a[i++];if(slot>=40||Object.hasOwn(s.questionOverrides,slot))throw Error('Invalid replacement.');s.questionOverrides[slot]=c}
+ validate(s);makeProblems(s);return s;
 }

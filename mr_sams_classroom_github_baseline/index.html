@@ -68,7 +68,7 @@
 <h2>
       Worksheet
      </h2>
-<section class="unit-navigation">
+<button type="button" class="btn outline" id="clearSettings">Clear worksheet settings</button><section class="unit-navigation">
 <h2>
        Worksheet units
       </h2>
@@ -95,7 +95,7 @@
 </ul>
 </section>
 <div class="learning-targets">
-<h3>Sequential Learning Targets</h3>
+<h3>Sequential Learning Targets</h3><p class="hint">Set question counts for the learning targets you want to include. Each skill has independent settings.</p>
 <details class="learning-target" data-learning-target-id="U4-LT01">
 <summary><span class="target-number">Learning Target 4.1</span><span class="target-title">I can use slope triangles to find the slope of lines.</span><span class="target-standards">F.IF.6</span></summary>
 <div class="target-body">
@@ -106,16 +106,16 @@
 </ol>
 <h4>Worksheet skills</h4>
 <div class="unit-skill-grid">
-<details class="skill-panel" data-skill-id="U4-S07">
+<details class="skill-panel" data-skill-id="U4-S07" data-activity-id="U4-LT01-S07">
 <summary>
           Find slope from a graph
          </summary>
 <div class="skill-inner">
 <div class="skillrow">
-<label for="slopeGraphCount">
+<label for="slopeGraphCount--U4-LT01--U4-S07">
             Number of questions
            </label>
-<input id="slopeGraphCount" max="40" min="0" type="number" value="4"/>
+<input id="slopeGraphCount--U4-LT01--U4-S07" data-setting="slopeGraphCount" max="40" min="0" type="number" value="4"/>
 </div>
 <div class="field setting-group">
 <div class="section-label">
@@ -182,18 +182,18 @@
 </ol>
 <h4>Worksheet skills</h4>
 <div class="unit-skill-grid">
-<details class="skill-panel" data-skill-id="U4-S05">
+<details class="skill-panel" data-skill-id="U4-S05" data-activity-id="U4-LT02-S05">
 <summary>
           Find slope from a table
          </summary>
 <div class="skill-inner">
 <div class="skillrow">
-<label for="slopeTableCount">
+<label for="slopeTableCount--U4-LT02--U4-S05">
             Number of questions
            </label>
-<input id="slopeTableCount" max="40" min="0" type="number" value="4"/>
+<input id="slopeTableCount--U4-LT02--U4-S05" data-setting="slopeTableCount" max="40" min="0" type="number" value="4"/>
 </div>
-<div class="field setting-group table-layout-group" data-layout-select="slopeTableLayout">
+<div class="field setting-group table-layout-group" data-layout-select="slopeTableLayout--U4-LT02--U4-S05">
 <div class="section-label">
             Table layout
            </div>
@@ -207,7 +207,7 @@
              Vertical
             </label>
 </div>
-<select aria-hidden="true" hidden="" id="slopeTableLayout" tabindex="-1">
+<select aria-hidden="true" hidden="" id="slopeTableLayout--U4-LT02--U4-S05" data-setting="slopeTableLayout" tabindex="-1">
 <option value="0">
              Horizontal
             </option>
@@ -271,20 +271,20 @@
 </div>
 </div>
 </details>
-<details class="skill-panel" data-skill-id="U4-S06">
+<details class="skill-panel" data-skill-id="U4-S06" data-activity-id="U4-LT02-S06">
 <summary>
           Find slope from two points
          </summary>
 <div class="skill-inner">
 <div class="skillrow">
-<label for="slopePointsCount">
+<label for="slopePointsCount--U4-LT02--U4-S06">
             Number of questions
            </label>
-<input id="slopePointsCount" max="40" min="0" type="number" value="4"/>
+<input id="slopePointsCount--U4-LT02--U4-S06" data-setting="slopePointsCount" max="40" min="0" type="number" value="4"/>
 </div>
 <div class="checkbox-grid unified-checkbox-options">
 <label class="check">
-<input checked="" id="twoPointAid" type="checkbox"/>
+<input checked="" id="twoPointAid--U4-LT02--U4-S06" data-setting="twoPointAid" type="checkbox"/>
             Show blank coordinate grid for students to plot the two points
            </label>
 </div>
@@ -354,18 +354,18 @@
 </ol>
 <h4>Worksheet skills</h4>
 <div class="unit-skill-grid">
-<details class="skill-panel" data-skill-id="U4-S02">
+<details class="skill-panel" data-skill-id="U4-S02" data-activity-id="U4-LT03-S02">
 <summary>
           Find outputs using an equation
          </summary>
 <div class="skill-inner">
 <div class="skillrow">
-<label for="outputsCount">
+<label for="outputsCount--U4-LT03--U4-S02">
             Number of questions
            </label>
-<input id="outputsCount" max="40" min="0" type="number" value="4"/>
+<input id="outputsCount--U4-LT03--U4-S02" data-setting="outputsCount" max="40" min="0" type="number" value="4"/>
 </div>
-<div class="field setting-group table-layout-group" data-layout-select="outputsLayout">
+<div class="field setting-group table-layout-group" data-layout-select="outputsLayout--U4-LT03--U4-S02">
 <div class="section-label">
             Table layout
            </div>
@@ -379,7 +379,7 @@
              Vertical
             </label>
 </div>
-<select aria-hidden="true" hidden="" id="outputsLayout" tabindex="-1">
+<select aria-hidden="true" hidden="" id="outputsLayout--U4-LT03--U4-S02" data-setting="outputsLayout" tabindex="-1">
 <option value="0">
              Horizontal
             </option>
@@ -419,15 +419,15 @@
           </div>
 <div class="checkbox-grid unified-checkbox-options">
 <label class="check">
-<input checked="" id="formFull" type="checkbox"/>
+<input checked="" id="formFull--U4-LT03--U4-S02" data-setting="formFull" type="checkbox"/>
             y = mx + b
            </label>
 <label class="check">
-<input checked="" id="formNoM" type="checkbox"/>
+<input checked="" id="formNoM--U4-LT03--U4-S02" data-setting="formNoM" type="checkbox"/>
             y = x + b (no coefficient shown)
            </label>
 <label class="check">
-<input checked="" id="formNoB" type="checkbox"/>
+<input checked="" id="formNoB--U4-LT03--U4-S02" data-setting="formNoB" type="checkbox"/>
             y = mx (no constant)
            </label>
 </div>
@@ -483,16 +483,16 @@
 </div>
 </div>
 </details>
-<details class="skill-panel" data-skill-id="U4-S04">
+<details class="skill-panel" data-skill-id="U4-S04" data-activity-id="U4-LT03-S04">
 <summary>
           Graph ordered pairs from a table
          </summary>
 <div class="skill-inner">
 <div class="skillrow">
-<label for="plotCount">
+<label for="plotCount--U4-LT03--U4-S04">
             Number of questions
            </label>
-<input id="plotCount" max="40" min="0" type="number" value="4"/>
+<input id="plotCount--U4-LT03--U4-S04" data-setting="plotCount" max="40" min="0" type="number" value="4"/>
 </div>
 <div class="field setting-group">
 <div class="section-label">
@@ -511,43 +511,43 @@
 </div>
 </div>
 </details>
-<details class="skill-panel" data-skill-id="U4-S03">
+<details class="skill-panel" data-skill-id="U4-S03" data-activity-id="U4-LT03-S03">
 <summary>
           Graph y = mx + b
          </summary>
 <div class="skill-inner">
 <div class="skillrow">
-<label for="graphCount">
+<label for="graphCount--U4-LT03--U4-S03">
             Number of questions
            </label>
-<input id="graphCount" max="40" min="0" type="number" value="4"/>
+<input id="graphCount--U4-LT03--U4-S03" data-setting="graphCount" max="40" min="0" type="number" value="4"/>
 </div>
 <div class="section-label">
            Slope types
           </div>
 <div class="checkbox-grid slope-type-controls">
 <label class="check">
-<input checked="" id="pos" type="checkbox"/>
+<input checked="" id="pos--U4-LT03--U4-S03" data-setting="pos" type="checkbox"/>
             Positive
            </label>
 <label class="check">
-<input checked="" id="neg" type="checkbox"/>
+<input checked="" id="neg--U4-LT03--U4-S03" data-setting="neg" type="checkbox"/>
             Negative
            </label>
 <label class="check">
-<input checked="" id="whole" type="checkbox"/>
+<input checked="" id="whole--U4-LT03--U4-S03" data-setting="whole" type="checkbox"/>
             Whole numbers
            </label>
 <label class="check">
-<input checked="" id="frac" type="checkbox"/>
+<input checked="" id="frac--U4-LT03--U4-S03" data-setting="frac" type="checkbox"/>
             Fractions
            </label>
 <label class="check">
-<input id="zero" type="checkbox"/>
+<input id="zero--U4-LT03--U4-S03" data-setting="zero" type="checkbox"/>
             Zero
            </label>
 <label class="check">
-<input id="graphUndefined" type="checkbox"/>
+<input id="graphUndefined--U4-LT03--U4-S03" data-setting="graphUndefined" type="checkbox"/>
             Undefined
            </label>
 </div>
@@ -585,33 +585,187 @@
             </label>
 </div>
 </div>
-<div class="field">
-<label for="gridSize">
-            Coordinate grid
-           </label>
-<div aria-label="Coordinate grid" class="grid-toggle" role="group">
-<label>
-<input name="gridSizeChoice" type="radio" value="5"/>
-             −5 to +5
-            </label>
-<label>
-<input checked="" name="gridSizeChoice" type="radio" value="10"/>
-             −10 to +10
-            </label>
-</div>
-</div>
+
 </div>
 </details>
-<details class="skill-panel" data-skill-id="U4-S10">
+<details class="skill-panel" data-skill-id="U4-S10" data-activity-id="U4-LT03-S10">
 <summary>Equation → table and graph</summary>
 <div class="skill-inner">
 <div class="skillrow">
-<label for="connectEquationCount">
+<label for="connectEquationCount--U4-LT03--U4-S10">
             Number of questions
            </label>
-<input id="connectEquationCount" max="40" min="0" type="number" value="0"/>
+<input id="connectEquationCount--U4-LT03--U4-S10" data-setting="connectEquationCount" max="40" min="0" type="number" value="0"/>
 </div>
-<p class="hint">Uses the shared connection settings below and the slope and y-intercept settings for graphing equations.</p>
+<div class="section-label">
+           Slope types
+          </div>
+<div class="checkbox-grid slope-type-controls">
+<label class="check">
+<input checked="" id="pos--U4-LT03--U4-S10" data-setting="pos" type="checkbox"/>
+            Positive
+           </label>
+<label class="check">
+<input checked="" id="neg--U4-LT03--U4-S10" data-setting="neg" type="checkbox"/>
+            Negative
+           </label>
+<label class="check">
+<input checked="" id="whole--U4-LT03--U4-S10" data-setting="whole" type="checkbox"/>
+            Whole numbers
+           </label>
+<label class="check">
+<input checked="" id="frac--U4-LT03--U4-S10" data-setting="frac" type="checkbox"/>
+            Fractions
+           </label>
+<label class="check">
+<input id="zero--U4-LT03--U4-S10" data-setting="zero" type="checkbox"/>
+            Zero
+           </label>
+
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Y-intercept types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="graphBMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="graphBMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="graphBMask" type="checkbox" value="4"/>
+             Zero
+            </label>
+</div>
+</div>
+<div class="field setting-group table-layout-group" data-layout-select="connectLayout--U4-LT03--U4-S10">
+<div class="section-label">
+            Table layout
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-layout-choice="0" type="checkbox"/>
+             Horizontal
+            </label>
+<label class="check">
+<input data-layout-choice="1" type="checkbox"/>
+             Vertical
+            </label>
+</div>
+<select aria-hidden="true" hidden="" id="connectLayout--U4-LT03--U4-S10" data-setting="connectLayout" tabindex="-1">
+<option value="0">
+             Horizontal
+            </option>
+<option value="1">
+             Vertical
+            </option>
+<option value="2">
+             Mixed
+            </option>
+</select>
+</div>
+<div class="checkbox-grid unified-checkbox-options">
+<label class="check">
+<input checked="" id="connectZeroCenter--U4-LT03--U4-S10" data-setting="connectZeroCenter" type="checkbox"/>
+            Place x = 0 in the middle table column/row
+           </label>
+</div>
+
+
+</div>
+</details>
+<details class="skill-panel" data-skill-id="U4-S08" data-activity-id="U4-LT03-S08">
+<summary>Table → equation and graph</summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="connectTableCount--U4-LT03--U4-S08">
+            Number of questions
+           </label>
+<input id="connectTableCount--U4-LT03--U4-S08" data-setting="connectTableCount" max="40" min="0" type="number" value="0"/>
+</div>
+<div class="section-label">
+           Slope types
+          </div>
+<div class="checkbox-grid slope-type-controls">
+<label class="check">
+<input checked="" id="pos--U4-LT03--U4-S08" data-setting="pos" type="checkbox"/>
+            Positive
+           </label>
+<label class="check">
+<input checked="" id="neg--U4-LT03--U4-S08" data-setting="neg" type="checkbox"/>
+            Negative
+           </label>
+<label class="check">
+<input checked="" id="whole--U4-LT03--U4-S08" data-setting="whole" type="checkbox"/>
+            Whole numbers
+           </label>
+<label class="check">
+<input checked="" id="frac--U4-LT03--U4-S08" data-setting="frac" type="checkbox"/>
+            Fractions
+           </label>
+<label class="check">
+<input id="zero--U4-LT03--U4-S08" data-setting="zero" type="checkbox"/>
+            Zero
+           </label>
+
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Y-intercept types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="graphBMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="graphBMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="graphBMask" type="checkbox" value="4"/>
+             Zero
+            </label>
+</div>
+</div>
+<div class="field setting-group table-layout-group" data-layout-select="connectLayout--U4-LT03--U4-S08">
+<div class="section-label">
+            Table layout
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-layout-choice="0" type="checkbox"/>
+             Horizontal
+            </label>
+<label class="check">
+<input data-layout-choice="1" type="checkbox"/>
+             Vertical
+            </label>
+</div>
+<select aria-hidden="true" hidden="" id="connectLayout--U4-LT03--U4-S08" data-setting="connectLayout" tabindex="-1">
+<option value="0">
+             Horizontal
+            </option>
+<option value="1">
+             Vertical
+            </option>
+<option value="2">
+             Mixed
+            </option>
+</select>
+</div>
+<div class="checkbox-grid unified-checkbox-options">
+<label class="check">
+<input checked="" id="connectZeroCenter--U4-LT03--U4-S08" data-setting="connectZeroCenter" type="checkbox"/>
+            Place x = 0 in the middle table column/row
+           </label>
+</div>
+
+
 </div>
 </details>
 </div>
@@ -627,16 +781,157 @@
 </ol>
 <h4>Worksheet skills</h4>
 <div class="unit-skill-grid">
-<details class="skill-panel" data-skill-id="U4-S09">
+<details class="skill-panel" data-skill-id="U4-S09" data-activity-id="U4-LT04-S09">
 <summary>Graph → table and equation</summary>
 <div class="skill-inner">
 <div class="skillrow">
-<label for="connectGraphCount">
+<label for="connectGraphCount--U4-LT04--U4-S09">
             Number of questions
            </label>
-<input id="connectGraphCount" max="40" min="0" type="number" value="0"/>
+<input id="connectGraphCount--U4-LT04--U4-S09" data-setting="connectGraphCount" max="40" min="0" type="number" value="0"/>
 </div>
-<p class="hint">Uses the shared connection settings below and the slope and y-intercept settings for graphing equations.</p>
+<div class="section-label">
+           Slope types
+          </div>
+<div class="checkbox-grid slope-type-controls">
+<label class="check">
+<input checked="" id="pos--U4-LT04--U4-S09" data-setting="pos" type="checkbox"/>
+            Positive
+           </label>
+<label class="check">
+<input checked="" id="neg--U4-LT04--U4-S09" data-setting="neg" type="checkbox"/>
+            Negative
+           </label>
+<label class="check">
+<input checked="" id="whole--U4-LT04--U4-S09" data-setting="whole" type="checkbox"/>
+            Whole numbers
+           </label>
+<label class="check">
+<input checked="" id="frac--U4-LT04--U4-S09" data-setting="frac" type="checkbox"/>
+            Fractions
+           </label>
+<label class="check">
+<input id="zero--U4-LT04--U4-S09" data-setting="zero" type="checkbox"/>
+            Zero
+           </label>
+
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Y-intercept types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="graphBMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="graphBMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="graphBMask" type="checkbox" value="4"/>
+             Zero
+            </label>
+</div>
+</div>
+<div class="field setting-group table-layout-group" data-layout-select="connectLayout--U4-LT04--U4-S09">
+<div class="section-label">
+            Table layout
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-layout-choice="0" type="checkbox"/>
+             Horizontal
+            </label>
+<label class="check">
+<input data-layout-choice="1" type="checkbox"/>
+             Vertical
+            </label>
+</div>
+<select aria-hidden="true" hidden="" id="connectLayout--U4-LT04--U4-S09" data-setting="connectLayout" tabindex="-1">
+<option value="0">
+             Horizontal
+            </option>
+<option value="1">
+             Vertical
+            </option>
+<option value="2">
+             Mixed
+            </option>
+</select>
+</div>
+<div class="checkbox-grid unified-checkbox-options">
+<label class="check">
+<input checked="" id="connectZeroCenter--U4-LT04--U4-S09" data-setting="connectZeroCenter" type="checkbox"/>
+            Place x = 0 in the middle table column/row
+           </label>
+</div>
+
+
+</div>
+</details>
+<details class="skill-panel" data-skill-id="U4-S07" data-activity-id="U4-LT04-S07">
+<summary>
+          Find slope from a graph
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="slopeGraphCount--U4-LT04--U4-S07">
+            Number of questions
+           </label>
+<input id="slopeGraphCount--U4-LT04--U4-S07" data-setting="slopeGraphCount" max="40" min="0" type="number" value="0"/>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Slope types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopeGraphMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopeGraphMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopeGraphMask" type="checkbox" value="32"/>
+             Whole numbers
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopeGraphMask" type="checkbox" value="4"/>
+             Fractions
+            </label>
+<label class="check">
+<input data-mask-group="slopeGraphMask" type="checkbox" value="8"/>
+             Zero
+            </label>
+<label class="check">
+<input data-mask-group="slopeGraphMask" type="checkbox" value="16"/>
+             Undefined
+            </label>
+</div>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Student responses
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopeGraphAsk" type="checkbox" value="1"/>
+             Slope (m)
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopeGraphAsk" type="checkbox" value="2"/>
+             Y-intercept (b)
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopeGraphAsk" type="checkbox" value="4"/>
+             Equation (y = mx + b)
+            </label>
+</div>
+</div>
 </div>
 </details>
 </div>
@@ -653,18 +948,18 @@
 </ol>
 <h4>Worksheet skills</h4>
 <div class="unit-skill-grid">
-<details class="skill-panel" data-skill-id="U4-S01">
+<details class="skill-panel" data-skill-id="U4-S01" data-activity-id="U4-LT05-S01">
 <summary>
           Extend a table from a pattern
          </summary>
 <div class="skill-inner">
 <div class="skillrow">
-<label for="extendCount">
+<label for="extendCount--U4-LT05--U4-S01">
             Number of questions
            </label>
-<input id="extendCount" max="40" min="0" type="number" value="4"/>
+<input id="extendCount--U4-LT05--U4-S01" data-setting="extendCount" max="40" min="0" type="number" value="4"/>
 </div>
-<div class="field setting-group table-layout-group" data-layout-select="extendLayout">
+<div class="field setting-group table-layout-group" data-layout-select="extendLayout--U4-LT05--U4-S01">
 <div class="section-label">
             Table layout
            </div>
@@ -678,7 +973,7 @@
              Vertical
             </label>
 </div>
-<select aria-hidden="true" hidden="" id="extendLayout" tabindex="-1">
+<select aria-hidden="true" hidden="" id="extendLayout--U4-LT05--U4-S01" data-setting="extendLayout" tabindex="-1">
 <option value="0">
              Horizontal
             </option>
@@ -742,27 +1037,61 @@
 </div>
 </div>
 </details>
-<details class="skill-panel" data-skill-id="U4-S08">
+<details class="skill-panel" data-skill-id="U4-S08" data-activity-id="U4-LT05-S08">
 <summary>Table → equation and graph</summary>
 <div class="skill-inner">
 <div class="skillrow">
-<label for="connectTableCount">
+<label for="connectTableCount--U4-LT05--U4-S08">
             Number of questions
            </label>
-<input id="connectTableCount" max="40" min="0" type="number" value="0"/>
+<input id="connectTableCount--U4-LT05--U4-S08" data-setting="connectTableCount" max="40" min="0" type="number" value="0"/>
 </div>
-<p class="hint">Uses the shared connection settings below and the slope and y-intercept settings for graphing equations.</p>
+<div class="section-label">
+           Slope types
+          </div>
+<div class="checkbox-grid slope-type-controls">
+<label class="check">
+<input checked="" id="pos--U4-LT05--U4-S08" data-setting="pos" type="checkbox"/>
+            Positive
+           </label>
+<label class="check">
+<input checked="" id="neg--U4-LT05--U4-S08" data-setting="neg" type="checkbox"/>
+            Negative
+           </label>
+<label class="check">
+<input checked="" id="whole--U4-LT05--U4-S08" data-setting="whole" type="checkbox"/>
+            Whole numbers
+           </label>
+<label class="check">
+<input checked="" id="frac--U4-LT05--U4-S08" data-setting="frac" type="checkbox"/>
+            Fractions
+           </label>
+<label class="check">
+<input id="zero--U4-LT05--U4-S08" data-setting="zero" type="checkbox"/>
+            Zero
+           </label>
+
 </div>
-</details>
+<div class="field setting-group">
+<div class="section-label">
+            Y-intercept types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="graphBMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="graphBMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="graphBMask" type="checkbox" value="4"/>
+             Zero
+            </label>
 </div>
 </div>
-</details>
-</div>
-<details class="connection-settings">
-<summary>Shared connection settings</summary>
-<div class="skill-inner">
-<p class="hint">Applies to the three table, graph and equation connection skills. Slope and y-intercept types are shared with Graph y = mx + b.</p>
-<div class="field setting-group table-layout-group" data-layout-select="connectLayout">
+<div class="field setting-group table-layout-group" data-layout-select="connectLayout--U4-LT05--U4-S08">
 <div class="section-label">
             Table layout
            </div>
@@ -776,7 +1105,7 @@
              Vertical
             </label>
 </div>
-<select aria-hidden="true" hidden="" id="connectLayout" tabindex="-1">
+<select aria-hidden="true" hidden="" id="connectLayout--U4-LT05--U4-S08" data-setting="connectLayout" tabindex="-1">
 <option value="0">
              Horizontal
             </option>
@@ -790,20 +1119,198 @@
 </div>
 <div class="checkbox-grid unified-checkbox-options">
 <label class="check">
-<input checked="" id="connectZeroCenter" type="checkbox"/>
+<input checked="" id="connectZeroCenter--U4-LT05--U4-S08" data-setting="connectZeroCenter" type="checkbox"/>
             Place x = 0 in the middle table column/row
            </label>
 </div>
 
+
 </div>
 </details>
+<details class="skill-panel" data-skill-id="U4-S05" data-activity-id="U4-LT05-S05">
+<summary>
+          Find slope from a table
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="slopeTableCount--U4-LT05--U4-S05">
+            Number of questions
+           </label>
+<input id="slopeTableCount--U4-LT05--U4-S05" data-setting="slopeTableCount" max="40" min="0" type="number" value="0"/>
+</div>
+<div class="field setting-group table-layout-group" data-layout-select="slopeTableLayout--U4-LT05--U4-S05">
+<div class="section-label">
+            Table layout
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-layout-choice="0" type="checkbox"/>
+             Horizontal
+            </label>
+<label class="check">
+<input data-layout-choice="1" type="checkbox"/>
+             Vertical
+            </label>
+</div>
+<select aria-hidden="true" hidden="" id="slopeTableLayout--U4-LT05--U4-S05" data-setting="slopeTableLayout" tabindex="-1">
+<option value="0">
+             Horizontal
+            </option>
+<option value="1">
+             Vertical
+            </option>
+<option value="2">
+             Mix both
+            </option>
+</select>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Slope types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopeTableMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopeTableMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopeTableMask" type="checkbox" value="32"/>
+             Whole numbers
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopeTableMask" type="checkbox" value="4"/>
+             Fractions
+            </label>
+<label class="check">
+<input data-mask-group="slopeTableMask" type="checkbox" value="8"/>
+             Zero
+            </label>
+<label class="check">
+<input data-mask-group="slopeTableMask" type="checkbox" value="16"/>
+             Undefined
+            </label>
+</div>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Student responses
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopeTableAsk" type="checkbox" value="1"/>
+             Slope (m)
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopeTableAsk" type="checkbox" value="2"/>
+             Y-intercept (b)
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopeTableAsk" type="checkbox" value="4"/>
+             Equation (y = mx + b)
+            </label>
+</div>
+</div>
+</div>
+</details>
+<details class="skill-panel" data-skill-id="U4-S06" data-activity-id="U4-LT05-S06">
+<summary>
+          Find slope from two points
+         </summary>
+<div class="skill-inner">
+<div class="skillrow">
+<label for="slopePointsCount--U4-LT05--U4-S06">
+            Number of questions
+           </label>
+<input id="slopePointsCount--U4-LT05--U4-S06" data-setting="slopePointsCount" max="40" min="0" type="number" value="0"/>
+</div>
+<div class="checkbox-grid unified-checkbox-options">
+<label class="check">
+<input checked="" id="twoPointAid--U4-LT05--U4-S06" data-setting="twoPointAid" type="checkbox"/>
+            Show blank coordinate grid for students to plot the two points
+           </label>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Slope types
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopePointsMask" type="checkbox" value="1"/>
+             Positive
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopePointsMask" type="checkbox" value="2"/>
+             Negative
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopePointsMask" type="checkbox" value="32"/>
+             Whole numbers
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopePointsMask" type="checkbox" value="4"/>
+             Fractions
+            </label>
+<label class="check">
+<input data-mask-group="slopePointsMask" type="checkbox" value="8"/>
+             Zero
+            </label>
+<label class="check">
+<input data-mask-group="slopePointsMask" type="checkbox" value="16"/>
+             Undefined
+            </label>
+</div>
+</div>
+<div class="field setting-group">
+<div class="section-label">
+            Student responses
+           </div>
+<div class="checkbox-grid">
+<label class="check">
+<input checked="" data-mask-group="slopePointsAsk" type="checkbox" value="1"/>
+             Slope (m)
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopePointsAsk" type="checkbox" value="2"/>
+             Y-intercept (b)
+            </label>
+<label class="check">
+<input checked="" data-mask-group="slopePointsAsk" type="checkbox" value="4"/>
+             Equation (y = mx + b)
+            </label>
+</div>
+</div>
+</div>
+</details>
+</div>
+</div>
+</details>
+</div>
+<div class="field">
+<label for="gridSize">
+            Coordinate grid
+           </label>
+<div aria-label="Coordinate grid" class="grid-toggle" role="group">
+<label>
+<input name="gridSizeChoice" type="radio" value="5"/>
+             −5 to +5
+            </label>
+<label>
+<input checked="" name="gridSizeChoice" type="radio" value="10"/>
+             −10 to +10
+            </label>
+</div>
+</div>
 <div class="field">
 <label for="ordering">
          Question order
         </label>
 <select id="ordering">
 <option value="0">
-          Grouped by skill
+          Grouped by learning target and skill
          </option>
 <option value="1">
           Mixed practice (shuffle)

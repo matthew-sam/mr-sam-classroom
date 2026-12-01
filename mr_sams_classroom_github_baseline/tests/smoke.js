@@ -19,3 +19,12 @@ cx.legacy=legacy;vm.runInContext('var oldcode=encode(legacy);var olda=makeProble
 console.log('LEGACY 65',cx.oldcode.length,'MATCH',JSON.stringify(cx.olda)===JSON.stringify(cx.oldb));
 const edge={...defaults,seed:99,extendSlopeMask:16,extendBMask:7,extendCount:2,outputsCount:0,graphCount:0,plotCount:0,slopeTableCount:0,slopePointsCount:0,slopeGraphCount:0};cx.testS=edge;vm.runInContext('var edgeP=makeProblems(testS);var edgeR=makeProblems(decode(encode(testS)))',cx);console.log('EXTEND UNDEFINED',cx.edgeP.map(x=>x.undefinedSlope),JSON.stringify(cx.edgeP)===JSON.stringify(cx.edgeR));
 const connection={...defaults,seed:3,graphCount:0,extendCount:0,outputsCount:0,plotCount:0,slopeTableCount:0,slopePointsCount:0,slopeGraphCount:0,connectTableCount:3,connectGraphCount:3,connectEquationCount:3};cx.testS=connection;vm.runInContext('var cp=makeProblems(testS)',cx);console.log('CONNECTION CENTER 0',cx.cp.every(p=>p.xs[1]===0));
+
+const targetSettings={version:9,seed:12345,grid:10,ordering:0,warmupBucket:'N',activities:[
+{id:'U4-LT01-S07',count:3,options:[103,1]},
+{id:'U4-LT04-S07',count:3,options:[103,7]},
+{id:'U4-LT03-S08',count:2,options:[103,7,0,1]},
+{id:'U4-LT05-S08',count:2,options:[103,7,1,0]}]};
+cx.targetSettings=targetSettings;
+vm.runInContext(`var tp=makeProblems(targetSettings);if(new Set(tp.map(questionIdentity)).size!==10)throw Error('duplicate target problems');if(tp.filter(p=>p.activityId==='U4-LT01-S07').some(p=>p.askMask!==1)||tp.filter(p=>p.activityId==='U4-LT04-S07').some(p=>p.askMask!==7))throw Error('target settings not independent');if(JSON.stringify(tp)!==JSON.stringify(makeProblems(decode(encode(targetSettings)))))throw Error('target roundtrip');for(let i=0;i<tp.length;i++){const next=regenerateQuestion(targetSettings,tp,i,()=>0.1);if(JSON.stringify(next.problems)!==JSON.stringify(makeProblems(decode(encode(next.settings)))))throw Error('target regeneration roundtrip')}`,cx);
+console.log('LEARNING TARGET SETTINGS AND REGENERATION PASS');

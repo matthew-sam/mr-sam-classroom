@@ -15,12 +15,12 @@ const targetBlocks=[...html.matchAll(/<details class="learning-target" data-lear
 for(const [i,target] of curriculum.learningTargets.entries()){
  const start=targetBlocks[i];
  if(!start||start[1]!==target.id)throw Error('Incorrect target order');
- const segment=html.slice(start.index,targetBlocks[i+1]?.index??html.indexOf('<details class="connection-settings">'));
+ const segment=html.slice(start.index,targetBlocks[i+1]?.index??html.indexOf('id="ordering"'));
  const actual=[...segment.matchAll(/data-skill-id="([^"]+)"/g)].map(x=>x[1]);
- if(JSON.stringify(actual)!==JSON.stringify(target.skills))throw Error('Incorrect skill placement in '+target.id);
+ if(JSON.stringify(actual)!==JSON.stringify([...target.skills,...target.relatedSkills]))throw Error('Incorrect skill placement in '+target.id);
  if(!html.includes('data-learning-target-id="'+target.id+'"'))throw Error('Missing learning target '+target.id);
  for(const criterion of target.criteria)if(!html.includes('data-criterion-id="'+criterion.id+'"'))throw Error('Missing criterion '+criterion.id);
  for(const id of target.relatedSkills)if(!map.includes(id))throw Error('Unknown related skill '+id);
 }
-for(const id of map)if(html.split('data-skill-id="'+id+'"').length!==2)throw Error('Skill must have exactly one teacher control: '+id);
-console.log('CURRICULUM PASS: five targets and ten unique skill placements');
+const activities=[...html.matchAll(/data-activity-id="([^"]+)"/g)].map(m=>m[1]);if(activities.length!==14||new Set(activities).size!==14)throw Error("Expected 14 distinct target activities");
+console.log('CURRICULUM PASS: five targets and fourteen independent activity placements');

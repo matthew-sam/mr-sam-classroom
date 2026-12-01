@@ -186,11 +186,17 @@ function validateTargetSettings(s){
  }
  if(count<1||count>40)throw Error('Choose 1–40 questions total.');
 }
-function tagActivity(p,a,v){return {...p,activityId:a.id,learningTargetId:a.id.slice(0,7),...(p.type==='slopePoints'?{twoPointAid:v.twoPointAid}:{})}}
+function tagActivity(p,a,v){return {...p,activityId:a.id,learningTargetId:a.id.split('-').slice(0,2).join('-'),...(p.type==='slopePoints'?{twoPointAid:v.twoPointAid}:{})}}
 function makeTargetProblems(s){
  validateTargetSettings(s);
  const r=rngFrom(s.seed), problems=[], used=new Set();
- for(const [id,type] of TARGET_ACTIVITIES){
+ // Preserve the immutable class-code registry order within each target, but
+ // visit units and targets numerically even when future activities are appended.
+ const orderedActivities=TARGET_ACTIVITIES.slice().sort(([a],[b])=>{
+     const x=/^U(\d+)-LT(\d+)/.exec(a),y=/^U(\d+)-LT(\d+)/.exec(b);
+     return Number(x[1])-Number(y[1]) || Number(x[2])-Number(y[2]);
+ });
+ for(const [id,type] of orderedActivities){
  const a=s.activities.find(a=>a.id===id);if(!a)continue;
  const v=activitySettings(s,a);
  for(let p of makeProblems(v)){

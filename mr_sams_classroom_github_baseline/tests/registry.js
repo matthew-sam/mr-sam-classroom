@@ -15,7 +15,7 @@ const targetBlocks=[...html.matchAll(/<details class="learning-target" data-lear
 for(const [i,target] of curriculum.learningTargets.entries()){
  const start=targetBlocks[i];
  if(!start||start[1]!==target.id)throw Error('Incorrect target order');
- const segment=html.slice(start.index,targetBlocks[i+1]?.index??html.indexOf('id="ordering"'));
+ const segment=html.slice(start.index,targetBlocks[i+1]?.index??html.indexOf('<div class="worksheet-config-footer">'));
  const actual=[...segment.matchAll(/data-skill-id="([^"]+)"/g)].map(x=>x[1]);
  if(JSON.stringify(actual)!==JSON.stringify([...target.skills,...target.relatedSkills]))throw Error('Incorrect skill placement in '+target.id);
  if(!html.includes('data-learning-target-id="'+target.id+'"'))throw Error('Missing learning target '+target.id);
@@ -24,3 +24,5 @@ for(const [i,target] of curriculum.learningTargets.entries()){
 }
 const activities=[...html.matchAll(/data-activity-id="([^"]+)"/g)].map(m=>m[1]);if(activities.length!==14||new Set(activities).size!==14)throw Error("Expected 14 distinct target activities");
 console.log('CURRICULUM PASS: five targets and fourteen independent activity placements');
+
+if(html.indexOf('id="ordering"')>html.indexOf('<section class="unit-navigation">'))throw Error('Question order must be worksheet-wide');

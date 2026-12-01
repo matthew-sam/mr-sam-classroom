@@ -68,7 +68,19 @@
 <h2>
       Worksheet
      </h2>
-<button type="button" class="btn outline" id="clearSettings">Clear worksheet settings</button><section class="unit-navigation">
+<button type="button" class="btn outline" id="clearSettings">Clear worksheet settings</button><div class="field">
+<label for="ordering">
+         Question order
+        </label>
+<select id="ordering">
+<option value="0">
+          Grouped by unit and learning target
+         </option>
+<option value="1">
+          Mixed practice (all selected skills)
+         </option>
+</select>
+</div><p class="hint">Applies to the entire worksheet, online and in print.</p><section class="unit-navigation">
 <h2>
        Worksheet units
       </h2>
@@ -1304,19 +1316,7 @@
             </label>
 </div>
 </div>
-<div class="field">
-<label for="ordering">
-         Question order
-        </label>
-<select id="ordering">
-<option value="0">
-          Grouped by learning target and skill
-         </option>
-<option value="1">
-          Mixed practice (shuffle)
-         </option>
-</select>
-</div>
+
 </details>
 <details class="unit-placeholder">
 <summary>
@@ -1403,7 +1403,7 @@
       </button>
 </div>
 <p class="hint">
-      V13 printing: graph-heavy pages use up to 4 problems; table practice uses up to 6. Answer keys use a compact layout.
+      Printing: 4 questions per page. Grouped worksheets start each learning target on a new page; mixed worksheets fill pages in shuffled order. Answer keys follow the same order.
      </p>
 <div class="notice">
       To use codes across Chromebooks, host this HTML file on a shared website. Opening a local file works for testing on one computer only.

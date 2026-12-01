@@ -15,6 +15,13 @@ function showQuestion(i) {
     card.dataset.skillId = skillInfo(p).id; // Stable ID, also useful when inspecting the page.
     card.innerHTML = graph ? '<div class="problem-head"><h3><span class="num">' + (id + 1) + '.</span>' + problemPrompt(p) + '</h3><span class="status" id="pointState' + id + '">Select point 1</span></div>' : '<div class="table-question-title"><span class="num">' + (id + 1) + '.</span> ' + problemPrompt(p) + '</div>';
     card.insertAdjacentHTML('afterbegin', '<div class="skill-id">' + skillLabel(p) + ' · Question ' + (id + 1) + '</div>');
+    const target = studentSettings.ordering === 0 ? learningTargetInfo(p.learningTargetId) : null;
+    if (target) {
+        const heading = document.createElement('div');
+        heading.className = 'student-target-heading';
+        heading.textContent = target.label + ' — ' + target.title;
+        card.prepend(heading);
+    }
     card.innerHTML += '<div id="graph' + id + '"></div><div class="actionline"><button class="btn" id="check' + id + '">Check answer</button>' + ((graph || plot) ? '<button class="subbtn" id="undo' + id + '">Undo point</button>' : '') + '<button class="subbtn" id="clear' + id + '">Clear</button></div><div class="feedback" id="feedback' + id + '" aria-live="polite"></div>';
     $('studentProblems').replaceChildren(card);
     $('studentInstructions').textContent = plot ? 'Use the table to plot four points. Click a point again to remove it.' : graph ? 'Click two points on the graph, then check your answer.' : slope ? 'Find the slope. You may mark points on the graph for help; only the slope answer is graded. Type / for a stacked fraction.' : connect ? 'Convert between the table, equation, and graph. All required parts must be correct.' : 'Fill in the missing table cells, then check your answers.';

@@ -1650,3 +1650,13 @@ button:disabled {
     #teacherView .learning-target .unit-skill-grid > .skill-panel > summary { min-height: 0; }
     #teacherView .connection-settings .skill-inner { padding: 12px; }
 }
+
+/* Learning target headers fit within the existing fixed four-up paper grid. */
+.print-head > div:first-child { flex: 1 1 auto; min-width: 0; }
+.print-head > div:last-child { flex: 0 0 auto; }
+.print-head { gap: 5mm; }
+.print-target-description { font-size: 10pt; line-height: 1.25; margin: 1mm 0; }
+@media screen {
+    #teacherContent .preview-target-heading { margin: 16px 0 7px; font-size: 15px; }
+    .student-target-heading { font-size: 14px; font-weight: 750; margin-bottom: 7px; color: #284c55; }
+}

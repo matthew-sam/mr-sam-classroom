@@ -200,3 +200,12 @@ const CURRICULUM_REGISTRY = Object.freeze({
         ]
     }
 });
+
+// Human-readable learning target headings; legacy questions have no target ID.
+function learningTargetInfo(id) {
+    const match = /^U(\d+)-LT(\d+)$/.exec(id || '');
+    if (!match) return null;
+    const unit = CURRICULUM_REGISTRY['U' + match[1]];
+    const target = unit?.learningTargets.find(t => t.id === id);
+    return { label: 'Learning Target ' + Number(match[1]) + '.' + Number(match[2]), title: target?.title || '', unit: Number(match[1]), number: Number(match[2]) };
+}

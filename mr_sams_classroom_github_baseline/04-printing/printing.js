@@ -6,26 +6,49 @@
  * UI elements live in index.html; shared settings/code handling may require changes in several files.
  */
 
+// Paginate in the same order as the online worksheet. Never carry a new
+// learning target into unused cells of a grouped page. Legacy codes stay flat.
+function planPrintPages(problems, ordering) {
+    const pages = [];
+    for (let i = 0; i < problems.length; i++) {
+        const targetId = ordering === 0 ? problems[i].learningTargetId || null : null;
+        let page = pages[pages.length - 1];
+        if (!page || page.indices.length === 4 || page.targetId !== targetId) {
+            page = { targetId, indices: [] };
+            pages.push(page);
+        }
+        page.indices.push(i);
+    }
+    return pages;
+}
+
 // Assemble worksheet/answer-key pages for the browser print dialog.
 function renderPrint(key) {
     const root = $('printRoot');
     root.replaceChildren();
     const ps = current.problems;
-    // Both worksheets and answer keys use two columns by two rows.
-    const pp = 4;
-    for (let offset = 0; offset < ps.length; offset += pp) {
+    for (const page of planPrintPages(ps, current.settings.ordering)) {
         const sheet = document.createElement('div');
         sheet.className = 'print-sheet four-up' + (key ? ' answer-key' : '');
 
         const head = document.createElement('div');
         head.className = 'print-head';
-        head.innerHTML = '<div><div class="print-title">' + (ps.every(p => p.type === 'graph') ? 'Graphing Linear Equations' : 'Unit 4 Practice') + (key ? ' — Answer Key' : '') + '</div><div style="font-size:10pt">Complete each problem.</div></div><div style="font-size:10pt;line-height:1.8">Name: ____________________<br>Date: ______________</div>';
+        const target = learningTargetInfo(page.targetId);
+        const title = target ? target.label : (ps.every(p => p.type === 'graph') ? 'Graphing Linear Equations' : (ps.every(p => skillInfo(p).unit === 4) ? 'Unit 4 Practice' : 'Worksheet Practice'));
+        head.innerHTML = '<div><div class="print-title">' + title + (key ? ' — Answer Key' : '') + '</div><div style="font-size:10pt">Complete each problem.</div></div><div style="font-size:10pt;line-height:1.8">Name: ____________________<br>Date: ______________</div>';
+        if (target) {
+            const subtitle = document.createElement('div');
+            subtitle.className = 'print-target-description';
+            subtitle.textContent = target.title;
+            head.firstElementChild.insertBefore(subtitle, head.firstElementChild.lastElementChild);
+            sheet.dataset.learningTargetId = page.targetId;
+        }
         sheet.append(head);
 
         const questions = document.createElement('div');
         questions.className = 'print-questions';
 
-        for (let i = offset; i < Math.min(offset + pp, ps.length); i++) {
+        for (const i of page.indices) {
             const p = ps[i], slope = isSlope(p), card = document.createElement('div');
             card.className = 'print-problem' + (p.type === 'graph' ? '' : ' print-table-problem') + (slope ? ' slope-print' : '') + (p.type === 'plotPairs' ? ' plot-print' + (p.layout === 1 ? ' plot-vertical' : '') : '') + (p.type.startsWith('connect') ? ' connect-print' + (p.layout === 1 ? ' connect-vertical' : '') : '');
             card.dataset.skillId = skillInfo(p).id;

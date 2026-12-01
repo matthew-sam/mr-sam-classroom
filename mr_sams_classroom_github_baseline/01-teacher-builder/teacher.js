@@ -121,9 +121,21 @@ function problemPrompt(p) {
 }
 function updateTeacher() {
     const s = current.settings, ps = current.problems;
-    let html = '<div class="preview"><p class="muted" style="font-size:13px">This exact worksheet is recreated by its class code.</p><div id="questionRefreshStatus" class="muted" role="status"></div><div class="equations">';
-    for (let i = 0; i < ps.length; i++)html += '<div class="equation"><span><span class="skill-id">' + skillLabel(ps[i]) + '</span><span class="num">' + (i + 1) + '.</span><span class="eqtext" style="font-size:15px">' + problemPrompt(ps[i]) + '</span></span><button type="button" class="subbtn regenerate-question" data-question-index="' + i + '" title="Regenerate question ' + (i+1) + '" aria-label="Regenerate question ' + (i+1) + '"><span aria-hidden="true">&#x21bb;</span></button></div>';
-    html += '</div></div>';
+    let html = '<div class="preview"><p class="muted" style="font-size:13px">This exact worksheet is recreated by its class code.</p><div id="questionRefreshStatus" class="muted" role="status"></div>';
+    let previousTarget, gridOpen = false;
+    for (let i = 0; i < ps.length; i++) {
+        const targetId = s.ordering === 0 ? ps[i].learningTargetId : null;
+        if (!gridOpen || targetId !== previousTarget) {
+            if (gridOpen) html += '</div>';
+            const target = learningTargetInfo(targetId);
+            if (target) html += '<h3 class="preview-target-heading">' + target.label + ' — ' + target.title + '</h3>';
+            html += '<div class="equations">';
+            gridOpen = true;
+            previousTarget = targetId;
+        }
+        html += '<div class="equation"><span><span class="skill-id">' + skillLabel(ps[i]) + '</span><span class="num">' + (i + 1) + '.</span><span class="eqtext" style="font-size:15px">' + problemPrompt(ps[i]) + '</span></span><button type="button" class="subbtn regenerate-question" data-question-index="' + i + '" title="Regenerate question ' + (i+1) + '" aria-label="Regenerate question ' + (i+1) + '"><span aria-hidden="true">&#x21bb;</span></button></div>';
+    }
+    html += (gridOpen ? '</div>' : '') + '</div>';
     $('teacherContent').innerHTML = html;
     $('teacherContent').querySelectorAll('[data-question-index]').forEach(button=>{
         button.onclick=()=>refreshTeacherQuestion(Number(button.dataset.questionIndex));

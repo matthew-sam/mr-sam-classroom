@@ -14,7 +14,7 @@ function slopeAnswerValue(raw) {
     return Number(mat[1]) / (mat[2] ? Number(mat[2]) : 1)
 }
 function showFractionPreview(host, raw) {
-    const target = host.querySelector('.fraction-preview');
+    const target = host.querySelector('.fraction-preview:not(.eq-preview)');
     if (!target) return;
     const clean = raw.trim().replace(/\s+/g, '').replaceAll('−', '-');
     const match = clean.match(/^([+-]?\d+)\/([+-]?\d+)$/);
@@ -94,11 +94,11 @@ function renderSlopeStudent(i, p) {
             const btn = host.querySelector('.slope-undefined');
             if (btn) btn.classList.remove('chosen');
             showFractionPreview(host, a.values.slope || '');
-            if (input.dataset.field === 'eqM') showEqPreview(host, a.values.eqM || '')
+            showEqPreview(host, a.values.eqM || '', a.values.eqB || '')
         };
     });
     showFractionPreview(host, a.values.slope || '');
-    showEqPreview(host, a.values.eqM || '');
+    showEqPreview(host, a.values.eqM || '', a.values.eqB || '');
     const button = host.querySelector('.slope-undefined');
     if (button) {
         button.classList.toggle('chosen', !!a.values.undefined);
@@ -118,23 +118,19 @@ function renderSlopeStudent(i, p) {
     }
     ;
 }
-function showEqPreview(host, raw) {
-    const preview = host.querySelector('.eq-preview');
-    if (!preview) return;
-    const value = slopeAnswerValue(raw);
-    if (!Number.isFinite(value)) {
-        preview.innerHTML = '';
-        return;
-    }
-    const m = raw.trim().replaceAll('−', '-').match(/^(-?\d+)\/(-?\d+)$/);
-    if (m) {
-        let n = Number(m[1]), d = Number(m[2]);
-        if (d < 0) {
-            n = -n;
-            d = -d;
-        }
-        preview.innerHTML = 'Slope coefficient: ' + fractionMarkup(n, d);
-    } else preview.textContent = 'Slope coefficient: ' + raw;
+// Show exactly what the student entered, not the expected answer.
+function equationPreviewMarkup(rawM, rawB) {
+    const clean = raw => String(raw).trim().replace(/\s+/g,'').replaceAll('−','-');
+    const m=clean(rawM).match(/^([+-]?\d+)(?:\/([+-]?\d+))?$/), b=clean(rawB);
+    if(!m||!/^[-+]?\d+$/.test(b))return '';
+    let n=Number(m[1]),d=m[2]===undefined?1:Number(m[2]),intercept=Number(b);
+    if(![n,d,intercept].every(Number.isSafeInteger)||d===0)return '';
+    if(d<0){n=-n;d=-d}
+    return '→ '+formatEquation({n,d,b:intercept});
+}
+function showEqPreview(host, rawM, rawB) {
+    const preview=host.querySelector('.eq-preview');
+    if(preview)preview.innerHTML=equationPreviewMarkup(rawM,rawB);
 }
 // Compare student slope, intercept and equation responses to the line.
 function checkSlope(i) {
@@ -152,7 +148,7 @@ function checkSlope(i) {
         if (mask & 1) {
             const raw = String(a.values.slope || '');
             if (!raw.trim()) missing = true;
-            if (Math.abs(slopeAnswerValue(raw) - p.n / p.d) > 1e-9) correct = false;
+            if (!Number.isFinite(slopeAnswerValue(raw)) || Math.abs(slopeAnswerValue(raw) - p.n / p.d) > 1e-9) correct = false;
         }
 
         if (mask & 2) {
@@ -164,7 +160,7 @@ function checkSlope(i) {
         if (mask & 4) {
             const m = String(a.values.eqM || ''), b = String(a.values.eqB || '');
             if (!m.trim() || !b.trim()) missing = true;
-            if (Math.abs(slopeAnswerValue(m) - p.n / p.d) > 1e-9 || !b.trim() || Number(b) !== p.b) correct = false;
+            if (!Number.isFinite(slopeAnswerValue(m)) || Math.abs(slopeAnswerValue(m) - p.n / p.d) > 1e-9 || !b.trim() || Number(b) !== p.b) correct = false;
         }
     }
     a.feedback = correct ? 'Correct! Great work.' : missing ? 'Complete all required answers first.' : 'Not quite. Try again.';

@@ -171,6 +171,9 @@ function activitySettings(s,a){
  v[type==='plotPairs'?'plotCount':type+'Count']=a.count;
  Object.assign(v,{seed:s.seed,grid:s.grid,ordering:0,warmupBucket:s.warmupBucket});
  TARGET_FIELDS[type].forEach((k,i)=>v[k]=['twoPointAid','connectZeroCenter'].includes(k)?!!a.options[i]:a.options[i]);
+ // The extend layout byte carries an optional response mask in its high bits.
+ // Values 0–2 are older codes (slope response only), unchanged.
+ if(type==='extend' && v.extendLayout>=4){v.extendAsk=(v.extendLayout>>2)-1;v.extendLayout&=3;}
  return v;
 }
 function validateTargetSettings(s){
@@ -181,12 +184,13 @@ function validateTargetSettings(s){
  if(!type||used.has(a.id)||!Number.isInteger(a.count)||a.count<1||a.count>40||!Array.isArray(a.options)||a.options.length!==TARGET_FIELDS[type].length||a.options.some(x=>!Number.isInteger(x)||x<0||x>255))throw Error('Invalid skill settings.');
  used.add(a.id);count+=a.count;
  const v=activitySettings(s,a);
+ if(type==='extend' && a.options[2]>2 && (a.options[2]<4 || a.options[2]>34 || (a.options[2]&3)>2))throw Error('Invalid extend response settings.');
  if(type.startsWith('connect')&&(!(v.mask&64)||!allowedSlopes(v.mask).length||!v.graphBMask))throw Error('Choose slope and y-intercept types for each connection skill.');
  validate(v);
  }
  if(count<1||count>40)throw Error('Choose 1–40 questions total.');
 }
-function tagActivity(p,a,v){return {...p,activityId:a.id,learningTargetId:a.id.split('-').slice(0,2).join('-'),...(p.type==='slopePoints'?{twoPointAid:v.twoPointAid}:{})}}
+function tagActivity(p,a,v){return {...p,activityId:a.id,learningTargetId:a.id.split('-').slice(0,2).join('-'),...(p.type==='slopePoints'?{twoPointAid:v.twoPointAid}:{}),...(p.type==='extend'&&v.extendAsk!==undefined?{askMask:v.extendAsk}:{})}}
 function makeTargetProblems(s){
  validateTargetSettings(s);
  const r=rngFrom(s.seed), problems=[], used=new Set();

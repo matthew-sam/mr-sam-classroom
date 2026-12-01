@@ -18,7 +18,7 @@ function readSettings() {
  if(name==='mask')return 64|bits([['pos',1],['neg',2],['frac',4],['zero',8],['graphUndefined',16],['whole',32]]);
  if(name==='formMask')return bits([['formFull',1],['formNoM',2],['formNoB',4]]);
  if(['twoPointAid','connectZeroCenter'].includes(name))return +checked(name);
- if(name.endsWith('Layout')){const h=card.querySelector('[data-layout-choice="0"]').checked,v=card.querySelector('[data-layout-choice="1"]').checked;if(!h&&!v)throw Error('Choose a table layout for '+id+'.');return h&&v?2:v?1:0}
+ if(name.endsWith('Layout')){const h=card.querySelector('[data-layout-choice="0"]').checked,v=card.querySelector('[data-layout-choice="1"]').checked;if(!h&&!v)throw Error('Choose a table layout for '+id+'.');const layout=h&&v?2:v?1:0;return name==='extendLayout'?layout+4*(1+[...card.querySelectorAll('[data-mask-group="extendAsk"]:checked')].reduce((n,e)=>n|Number(e.value),0)):layout}
  const mask=[...card.querySelectorAll('[data-mask-group="'+name+'"]:checked')].reduce((n,e)=>n|Number(e.value),0);
  return mask | (['extendSlopeMask','outputsSlopeMask','slopeTableMask','slopePointsMask','slopeGraphMask'].includes(name)?64:0) | (name==='outputsSlopeMask'?128:0);
  });
@@ -59,12 +59,30 @@ function tableMarkup(p, { print = false, key = false } = {}) {
         rows = '<tr><th scope="row">x</th>' + p.xs.map((_, i) => cell('x', i)).join('') + '</tr><tr><th scope="row">y</th>' + p.ys.map((_, i) => cell('y', i)).join('') + '</tr>'
     }
     const table = '<table class="' + (print ? 'print-table' : 'data-table') + (vertical ? ' vertical' : '') + '"><tbody>' + rows + '</tbody></table>';
-    const slope = p.type === 'extend' ? (
+    const slope = p.type === 'extend' && p.askMask !== undefined ? extendResponse(p,{print,key}) : p.type === 'extend' ? (
         print ? '<div class="print-slope">Slope (m) = ' + (key ? (p.undefinedSlope ? 'Undefined' : (p.d > 1 ? fractionMarkup(p.n,p.d) : p.rate)) : '____________') + '</div>' :
         '<label class="slope-response">Slope (m) = <input type="text" inputmode="text" data-field="m" aria-label="Slope m" placeholder="e.g. 2/3 or undefined" autocomplete="off"></label>'
     ) : '';
     const example = print && key && p.type === 'outputs' && p.verticalX !== undefined ? '<div class="print-slope">Example answers; any distinct integers work.</div>' : '';
     return table + slope + example;
+}
+// New extend-table assignments may request any combination of responses.
+// Vertical lines use the same explicit Undefined convention as slope practice.
+function extendResponse(p,{print=false,key=false}={}){
+    const mask=p.askMask;
+    if(!mask)return '';
+    if(print){
+        if(p.undefinedSlope && key)return ((mask&1)?'<div class="print-slope">Slope (m) = Undefined</div>':'')+((mask&2)?'<div class="print-slope">Y-intercept: '+(p.xs[0]===0?'Not unique':'None')+'</div>':'')+((mask&4)?'<div class="print-slope">Equation: x = '+p.xs[0]+'</div>':'');
+        return ((mask&1)?'<div class="print-slope">Slope (m) = '+(key?fractionMarkup(p.n,p.d):'____________')+'</div>':'')+
+            ((mask&2)?'<div class="print-slope">Y-intercept (b) = '+(key?p.b:'________')+'</div>':'')+
+            ((mask&4)?(key?equationFields(p,{print,key}):'<div class="print-slope">Equation: ____________________</div>'):'');
+    }
+    return '<div class="slope-answer">'+
+        ((mask&1)?'<label>Slope (m) = <input data-field="m" type="text" inputmode="text" aria-label="Slope m" placeholder="e.g. 2/3"></label>':'')+
+        '<button type="button" class="slope-undefined" aria-pressed="false">Undefined</button></div><div class="fraction-preview"></div>'+
+        '<div class="slope-extra">'+
+        ((mask&2)?'<label class="slope-answer">Y-intercept (b) = <input data-field="intercept" type="text" inputmode="numeric" aria-label="Y-intercept"></label>':'')+
+        ((mask&4)?equationFields(p):'')+'</div>';
 }
 function isSlope(p) {
     return ['slopeTable', 'slopePoints', 'slopeGraph'].includes(p.type)
@@ -88,8 +106,7 @@ function slopeVisual(p, print = false) {
     return makeGrid(g, { line, points: [], print });
 }
 function equationFields(p, { print = false, key = false } = {}) {
-    const display = (x) => fractionMarkup(x.n, x.d);
-    if (print) return '<div class="print-slope">Equation: y = ' + (key ? display(p) + 'x ' + (p.b < 0 ? '− ' + (-p.b) : '+ ' + p.b) : '________ x + ________') + '</div>';
+    if (print) return '<div class="print-slope">Equation: ' + (key ? formatEquation(p) : 'y = ________ x + ________') + '</div>';
     return '<div class="eq-answer">Equation: y = <input data-field="eqM" type="text" aria-label="Slope coefficient" placeholder="m" inputmode="text"> x + <input data-field="eqB" type="text" aria-label="Y-intercept" placeholder="b" inputmode="numeric"></div><div class="fraction-preview eq-preview"></div>';
 }
 function slopeResponse(p, { print = false, key = false } = {}) {
@@ -115,7 +132,7 @@ function problemPrompt(p) {
     if (p.type === 'connectGraph') return 'Given a graph, complete the table and write the equation.';
     if (p.type === 'connectEquation') return 'Given an equation, complete the table and graph the line.';
     if (p.type === 'graph') return formatEquation(p);
-    if (p.type === 'extend') return 'Complete the next three (x, y) pairs and find slope (m).';
+    if (p.type === 'extend') return 'Complete the next three (x, y) pairs' + (p.askMask === undefined ? ' and find slope (m).' : p.askMask ? ' and provide the requested values.' : '.');
     if (p.type === 'outputs' && p.verticalX !== undefined) return 'Find the missing outputs for ' + formatEquation(p) + '.';
     return 'Find the missing outputs for ' + formatEquation({ n: p.n ?? p.rate, d: p.d ?? 1, b: p.b }) + '.'
 }
@@ -173,7 +190,7 @@ $('generate').onclick = () => {
 };
 function targetControls(){return [...document.querySelectorAll('.worksheet-config input[type=checkbox], .worksheet-config input[type=number]')]}
 function saveTargetControls(){try{localStorage.setItem('mrsam-target-settings-v1',JSON.stringify({controls:targetControls().map(e=>e.type==='checkbox'?e.checked:e.value),grid:document.querySelector('input[name="gridSizeChoice"]:checked').value,ordering:$('ordering').value,warmup:$('warmupBucket').value}))}catch(e){}}
-try{const saved=JSON.parse(localStorage.getItem('mrsam-target-settings-v1'));if(saved&&saved.controls.length===targetControls().length){targetControls().forEach((e,i)=>{if(e.type==='checkbox')e.checked=saved.controls[i];else e.value=saved.controls[i]});document.querySelector('input[name="gridSizeChoice"][value="'+saved.grid+'"]').checked=true;$('ordering').value=saved.ordering;$('warmupBucket').value=saved.warmup}}catch(e){}
+try{const saved=JSON.parse(localStorage.getItem('mrsam-target-settings-v1'));if(saved&&saved.controls.length===targetControls().length-3){const at=targetControls().findIndex(e=>e.dataset.maskGroup==='extendAsk');saved.controls.splice(at,0,true,false,false);}if(saved&&saved.controls.length===targetControls().length){targetControls().forEach((e,i)=>{if(e.type==='checkbox')e.checked=saved.controls[i];else e.value=saved.controls[i]});document.querySelector('input[name="gridSizeChoice"][value="'+saved.grid+'"]').checked=true;$('ordering').value=saved.ordering;$('warmupBucket').value=saved.warmup}}catch(e){}
 $('clearSettings').onclick=()=>{
  targetControls().forEach(e=>{if(e.type==='checkbox')e.checked=false;else e.value=0});
  $('ordering').value='0';current=null;$('publishArea').style.display='none';$('teacherError').textContent='';$('summary').textContent='No worksheet yet';$('teacherContent').innerHTML='<div class="empty">Generate a worksheet to see your equations here.</div>';saveTargetControls();

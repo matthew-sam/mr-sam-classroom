@@ -109,10 +109,10 @@ function renderConnection(i, p) {
             a.values[el.dataset.field] = el.value;
             a.feedback = '';
             $('feedback' + i).textContent = '';
-            showEqPreview(host, a.values.eqM || '')
+            showEqPreview(host, a.values.eqM || '', a.values.eqB || '')
         }
     });
-    showEqPreview(host, a.values.eqM || '');
+    showEqPreview(host, a.values.eqM || '', a.values.eqB || '');
 }
 // Check both representations students produce from their given representation.
 function checkConnection(i) {
@@ -127,7 +127,7 @@ function checkConnection(i) {
     if (source !== 'connectEquation') {
         const m = String(a.values.eqM || ''), b = String(a.values.eqB || '');
         if (!m.trim() || !b.trim()) missing = true;
-        if (Math.abs(slopeAnswerValue(m) - p.n / p.d) > 1e-9 || !b.trim() || Number(b) !== p.b) ok = false;
+        if (!Number.isFinite(slopeAnswerValue(m)) || Math.abs(slopeAnswerValue(m) - p.n / p.d) > 1e-9 || !b.trim() || Number(b) !== p.b) ok = false;
     }
     if (source !== 'connectTable') {
         const xs = p.xs.map((original, j) => original === 0 ? 0 : Number(String(a.values['x' + j] ?? '').trim()));

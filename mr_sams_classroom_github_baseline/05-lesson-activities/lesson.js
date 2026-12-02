@@ -76,16 +76,6 @@ function renderFinish() {
     $('finishStats').textContent = good + ' correct · ' + tried + ' attempted · ' + total + ' questions';
     $('finishAgain').hidden = true
 }
-// Keep original question rendering and checks; add progress and saved state around them.
-const v9ShowQuestion = showQuestion;
-showQuestion = function (i) {
-    v9ShowQuestion(i);
-    refreshProgress();
-    $('topQuestionProgress').textContent = 'Question ' + (currentQuestion + 1) + ' of ' + studentProblems.length;
-    $('topPrevious').disabled = currentQuestion === 0;
-    $('topNext').disabled = currentQuestion === studentProblems.length - 1;
-    safeSave()
-};
 $('topPrevious').onclick = () => showQuestion(currentQuestion - 1);
 $('topNext').onclick = () => showQuestion(currentQuestion + 1);
 const v9GoStudent = goStudent;
@@ -94,6 +84,7 @@ goStudent = function (s) {
     warmupMatches = {};
     currentQuestion = 0;
     lessonBooting = true;
+    restoreStudentViewPreferences();
     v9GoStudent(s);
     studentAnswers.forEach(a => {
         a.checks = 0;
@@ -105,34 +96,16 @@ goStudent = function (s) {
     showLessonStage();
     refreshProgress();
 };
-// A submission is one press of Check answer, including incorrect submissions.
-// Correct stays correct even if the student revisits and edits their scratch work.
-const v9ShowForCheck = showQuestion;
-showQuestion = function (i) {
-    v9ShowForCheck(i);
-    const check = $('check' + currentQuestion), index = currentQuestion;
-    if (check) {
-        const v9Check = check.onclick;
-        check.onclick = () => {
-            v9Check();
-            const a = studentAnswers[index];
-            a.checks = (a.checks || 0) + 1;
-            if (a.feedback.startsWith('Correct')) a.correct = true;
-            showToast(a.feedback.startsWith('Correct'));
-            refreshProgress();
-            safeSave()
-        };
-    }
-    // Record typing and graph clicks without changing the mathematical answer checks.
-    const host = $('studentProblems');
-    host.oninput = () => {
-        safeSave()
-    };
-    host.onclick = e => {
-        if (e.target.closest('#check' + index)) return;
-        setTimeout(safeSave, 0)
-    };
-};
+// Each card passes its own question index, in either layout.
+function recordQuestionCheck(index, check) {
+    check();
+    const a = studentAnswers[index];
+    a.checks = (a.checks || 0) + 1;
+    if (a.feedback.startsWith('Correct')) a.correct = true;
+    showToast(a.feedback.startsWith('Correct'));
+    refreshProgress();
+    safeSave();
+}
 $('submitWorksheet').onclick = () => {
     const { tried, total } = lessonCounts();
     if (tried !== total) {

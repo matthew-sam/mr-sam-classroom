@@ -32,3 +32,15 @@ function restoreLesson() {
         return false
     }
 }
+
+// Presentation preferences are device-local, independent of the class code or answers.
+function saveStudentViewPreferences() {
+    try { localStorage.setItem('mrsam-student-view-v1', JSON.stringify({layout:studentLayout, progressCollapsed})); } catch(e) {}
+}
+function restoreStudentViewPreferences() {
+    try {
+        const p=JSON.parse(localStorage.getItem('mrsam-student-view-v1'));
+        studentLayout=p?.layout==='all'?'all':'single';
+        progressCollapsed=p?.progressCollapsed===true;
+    } catch(e) { studentLayout='single';progressCollapsed=false; }
+}

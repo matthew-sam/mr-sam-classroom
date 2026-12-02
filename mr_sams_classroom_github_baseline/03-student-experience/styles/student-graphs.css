@@ -80,3 +80,30 @@
 
 }
 
+
+/* Student-controlled worksheet layout and progress visibility. */
+@media screen {
+    #studentView .student-view-controls {
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+        gap: 10px; max-width: 850px; margin: 0 auto 12px;
+        position: sticky; top: 0; z-index: 5; padding: 8px 0;
+        background: #f5f8fa;
+    }
+    #studentView .student-layout-options { display: flex; gap: 6px; flex-wrap: wrap; }
+    #studentView .student-layout-options button[aria-pressed="true"] {
+        background: #0d8178; color: white; border-color: #0d8178;
+    }
+    #studentView .all-questions-layout .student-view-controls { max-width: none; }
+    #studentView .problems.all-questions {
+        display: grid; grid-template-columns: repeat(2,minmax(0,1fr));
+        align-items: start; gap: 16px; max-width: none;
+    }
+    #studentView .all-questions .problem { min-width: 0; scroll-margin-top: 75px; }
+    #studentView .all-questions .all-question-instructions { font-size: 13px; margin: 6px 0 10px; }
+    #studentView .all-questions .data-table { max-width: 100%; }
+    #studentView .all-questions .data-table th, #studentView .all-questions .data-table td { padding: 3px; }
+    #studentView .all-questions .data-table input { min-width: 0; width: 100%; }
+}
+@media screen and (max-width: 760px) {
+    #studentView .problems.all-questions { grid-template-columns: minmax(0,1fr); }
+}

@@ -6,12 +6,13 @@
  * UI elements live in index.html; shared settings/code handling may require changes in several files.
  */
 
-// Show one practice question, navigation and answer controls.
-function showQuestion(i) {
-    currentQuestion = Math.max(0, Math.min(studentProblems.length - 1, i));
-    const p = studentProblems[currentQuestion], a = studentAnswers[currentQuestion], g = studentSettings.grid, graph = p.type === 'graph', plot = p.type === 'plotPairs', slope = isSlope(p), connect = p.type.startsWith('connect'), id = currentQuestion;
+// Both layouts render the same indexed answer objects; never copy or reset answers on a view change.
+let studentLayout = 'single', progressCollapsed = false;
+function renderQuestionCard(id, host) {
+    const p = studentProblems[id], a = studentAnswers[id], g = studentSettings.grid, graph = p.type === 'graph', plot = p.type === 'plotPairs', slope = isSlope(p), connect = p.type.startsWith('connect');
     const card = document.createElement('article');
     card.className = 'problem';
+    card.dataset.questionIndex = String(id);
     card.dataset.skillId = skillInfo(p).id; // Stable ID, also useful when inspecting the page.
     card.innerHTML = graph ? '<div class="problem-head"><h3><span class="num">' + (id + 1) + '.</span>' + problemPrompt(p) + '</h3><span class="status" id="pointState' + id + '">Select point 1</span></div>' : '<div class="table-question-title"><span class="num">' + (id + 1) + '.</span> ' + problemPrompt(p) + '</div>';
     card.insertAdjacentHTML('afterbegin', '<div class="skill-id">' + skillLabel(p) + ' · Question ' + (id + 1) + '</div>');
@@ -23,9 +24,21 @@ function showQuestion(i) {
         card.prepend(heading);
     }
     card.innerHTML += '<div id="graph' + id + '"></div><div class="actionline"><button class="btn" id="check' + id + '">Check answer</button>' + ((graph || plot) ? '<button class="subbtn" id="undo' + id + '">Undo point</button>' : '') + '<button class="subbtn" id="clear' + id + '">Clear</button></div><div class="feedback" id="feedback' + id + '" aria-live="polite"></div>';
-    $('studentProblems').replaceChildren(card);
-    $('studentInstructions').textContent = plot ? 'Use the table to plot four points. Click a point again to remove it.' : graph ? 'Click two points on the graph, then check your answer.' : slope ? 'Find the slope. You may mark points on the graph for help; only the slope answer is graded. Type / for a stacked fraction.' : connect ? 'Convert between the table, equation, and graph. All required parts must be correct.' : 'Fill in the missing table cells, then check your answers.';
-    $('check' + id).onclick = () => graph ? checkGraph(id) : plot ? checkPlot(id) : slope ? checkSlope(id) : connect ? checkConnection(id) : checkTable(id);
+    const instructions = plot ? 'Use the table to plot four points. Click a point again to remove it.' : graph ? 'Click two points on the graph, then check your answer.' : slope ? 'Find the slope. You may mark points on the graph for help; only the slope answer is graded. Type / for a stacked fraction.' : connect ? 'Convert between the table, equation, and graph. All required parts must be correct.' : 'Fill in the missing table cells, then check your answers.';
+    if (studentLayout === 'all') {
+        const hint = document.createElement('p');
+        hint.className = 'all-question-instructions muted';
+        hint.textContent = instructions;
+        card.insertBefore(hint, card.querySelector('#graph' + id));
+    } else $('studentInstructions').textContent = instructions;
+    host.append(card);
+    const select = () => { currentQuestion = id; safeSave(); };
+    card.addEventListener('focusin', select);
+    card.addEventListener('pointerdown', select);
+    $('check' + id).onclick = () => {
+        currentQuestion = id;
+        recordQuestionCheck(id, () => graph ? checkGraph(id) : plot ? checkPlot(id) : slope ? checkSlope(id) : connect ? checkConnection(id) : checkTable(id));
+    };
     if (graph) {
         $('undo' + id).onclick = () => {
             a.points.pop();
@@ -88,12 +101,56 @@ function showQuestion(i) {
         f.textContent = a.feedback;
         f.className = 'feedback ' + (a.feedback.startsWith('Correct') ? 'good' : a.feedback ? 'bad' : '')
     }
+    return card;
+}
+function updateStudentViewControls() {
+    const all = studentLayout === 'all';
+    $('studentProblems').classList.toggle('all-questions', all);
+    $('studentWorksheet').classList.toggle('all-questions-layout', all);
+    $('studentTopNav').hidden = all;
+    $('studentNav').hidden = all;
+    $('singleQuestionView').setAttribute('aria-pressed', String(!all));
+    $('allQuestionsView').setAttribute('aria-pressed', String(all));
+    $('lessonProgress').hidden = progressCollapsed;
+    $('toggleProgress').setAttribute('aria-expanded', String(!progressCollapsed));
+    $('toggleProgress').textContent = progressCollapsed ? 'Show progress' : 'Hide progress';
+}
+function showQuestion(i) {
+    currentQuestion = Math.max(0, Math.min(studentProblems.length - 1, i));
+    const id = currentQuestion, host = $('studentProblems');
+    updateStudentViewControls();
+    host.replaceChildren();
+    if (studentLayout === 'all') {
+        $('studentInstructions').textContent = 'Work on any question, in any order. Check each answer when ready.';
+        for (let j = 0; j < studentProblems.length; j++) renderQuestionCard(j, host);
+    } else renderQuestionCard(id, host);
     $('questionProgress').textContent = 'Question ' + (id + 1) + ' of ' + studentProblems.length;
     $('prevQuestion').disabled = id === 0;
     $('nextQuestion').disabled = id === studentProblems.length - 1;
     $('nextQuestion').textContent = id === studentProblems.length - 1 ? 'Last question' : 'Next question →';
+    $('topQuestionProgress').textContent = 'Question ' + (id + 1) + ' of ' + studentProblems.length;
+    $('topPrevious').disabled = id === 0;
+    $('topNext').disabled = id === studentProblems.length - 1;
+    refreshProgress();
+    safeSave();
     window.scrollTo(0, 0)
 }
+function switchStudentLayout(layout) {
+    if (studentLayout === layout || !studentProblems.length) return;
+    studentLayout = layout;
+    saveStudentViewPreferences();
+    showQuestion(currentQuestion);
+    if (layout === 'all') $('studentProblems').querySelector('[data-question-index="' + currentQuestion + '"]')?.scrollIntoView({block:'nearest'});
+}
+$('singleQuestionView').onclick = () => switchStudentLayout('single');
+$('allQuestionsView').onclick = () => switchStudentLayout('all');
+$('toggleProgress').onclick = () => {
+    progressCollapsed = !progressCollapsed;
+    updateStudentViewControls();
+    saveStudentViewPreferences();
+};
+$('studentProblems').addEventListener('input', () => safeSave());
+$('studentProblems').addEventListener('click', () => setTimeout(safeSave, 0));
 $('prevQuestion').onclick = () => showQuestion(currentQuestion - 1);
 $('nextQuestion').onclick = () => showQuestion(currentQuestion + 1);
 function goStudent(s) {

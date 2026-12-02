@@ -1552,6 +1552,13 @@
       </button>
 </div>
 </div>
+<div class="student-view-controls">
+<div class="student-layout-options" role="group" aria-label="Worksheet view">
+<button type="button" class="btn secondary" id="singleQuestionView" aria-pressed="true">One question</button>
+<button type="button" class="btn secondary" id="allQuestionsView" aria-pressed="false">All questions</button>
+</div>
+<button type="button" class="subbtn" id="toggleProgress" aria-controls="lessonProgress" aria-expanded="true">Hide progress</button>
+</div>
 <div class="lesson-progress" id="lessonProgress">
 <div class="progress-heading">
 <span>
@@ -1574,7 +1581,7 @@
 <div class="segment-strip" id="attemptSegments">
 </div>
 </div>
-<div class="student-nav topnav">
+<div class="student-nav topnav" id="studentTopNav">
 <button class="btn secondary" id="topPrevious">
       ← Previous
      </button>

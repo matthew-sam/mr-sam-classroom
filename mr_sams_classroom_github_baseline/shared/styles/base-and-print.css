@@ -1690,3 +1690,14 @@ button:disabled {
 }
 
 @media screen{#teacherView .unit-practice-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}#teacherView .unit-practice-tabs button[aria-pressed=true]{background:#0d8178;color:white}}
+
+/* Print-only prompt refinements: keep coordinates together and put the supplied
+   equation above the vertical table/graph pair, not in the answer row. */
+@media print {
+ .four-up .print-ordered-pairs { display:block; flex:0 0 100%; white-space:nowrap; margin-top:1mm; }
+ .four-up .print-problem.connect-print.connect-vertical:has(> .print-given-equation) { grid-template-rows:auto auto minmax(0,1fr); }
+ .four-up .connect-vertical > .print-equation { grid-row:1; }
+ .four-up .connect-vertical > .print-given-equation { grid-row:2; grid-column:1 / -1; }
+ .four-up .connect-vertical:has(> .print-given-equation) > .print-connect-table,
+ .four-up .connect-vertical:has(> .print-given-equation) > .graph.printgraph { grid-row:3; }
+}

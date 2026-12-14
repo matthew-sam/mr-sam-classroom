@@ -22,6 +22,19 @@ function planPrintPages(problems, ordering) {
     return pages;
 }
 
+// Print-only wording; keep both ordered pairs together on their own line.
+function printProblemPrompt(p, i) {
+    const number = (i + 1) + '. &nbsp; ';
+    if (p.type === 'slopePoints') {
+        const directions = p.askMask === 4 && !p.undefinedSlope ? 'Write the equation of the line through:' : 'Find the slope between:';
+        const pairs = p.pts.map(q => '(' + q[0] + ', ' + q[1] + ')').join(' and ');
+        return number + directions + '<span class="print-ordered-pairs">' + pairs + '</span>';
+    }
+    if (p.type === 'graph') return number + 'Graph: ' + formatEquation(p);
+    if (p.type === 'outputs') return number + (p.verticalX !== undefined ? problemPrompt(p) : 'Find outputs: ' + formatEquation({ n: p.n ?? p.rate, d: p.d ?? 1, b: p.b }));
+    return number + (p.type === 'extend' ? 'Complete the pattern.' : problemPrompt(p));
+}
+
 // Assemble worksheet/answer-key pages for the browser print dialog.
 function renderPrint(key) {
     const root = $('printRoot');
@@ -56,7 +69,7 @@ function renderPrint(key) {
             const label = document.createElement('div');
             label.className = 'print-equation';
 
-            label.innerHTML = (i + 1) + '. &nbsp; ' + (p.type === 'outputs' ? (p.verticalX !== undefined ? problemPrompt(p) : 'Find outputs: ' + formatEquation({ n: p.n ?? p.rate, d: p.d ?? 1, b: p.b })) : p.type === 'extend' ? 'Complete the pattern.' : problemPrompt(p));
+            label.innerHTML = printProblemPrompt(p, i);
             card.append(label);
 
             if (p.type.startsWith('connect')) {
@@ -67,7 +80,7 @@ function renderPrint(key) {
                     card.append(wrap)
                 } else if (p.type === 'connectEquation') {
                     const wrap = document.createElement('div');
-                    wrap.className = 'print-connect-equation';
+                    wrap.className = 'print-connect-equation print-given-equation';
                     wrap.innerHTML = '<div class="print-slope">' + formatEquation(p) + '</div>';
                     card.append(wrap)
                 } else {

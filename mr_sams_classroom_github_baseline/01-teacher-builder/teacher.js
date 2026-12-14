@@ -20,6 +20,7 @@ function readSettings() {
  if(name==='formMask')return bits([['formFull',1],['formNoM',2],['formNoB',4]]);
  if(['twoPointAid','connectZeroCenter'].includes(name))return +checked(name);
  if(name.endsWith('Layout')){const h=card.querySelector('[data-layout-choice="0"]').checked,v=card.querySelector('[data-layout-choice="1"]').checked;if(!h&&!v)throw Error('Choose a table layout for '+id+'.');const layout=h&&v?2:v?1:0;return name==='extendLayout'?layout+4*(1+[...card.querySelectorAll('[data-mask-group="extendAsk"]:checked')].reduce((n,e)=>n|Number(e.value),0)):layout}
+ if(['U4-LT04-S07','U4-LT05-S05','U4-LT05-S06'].includes(id)&&name.endsWith('Ask'))return 4;
  const mask=[...card.querySelectorAll('[data-mask-group="'+name+'"]:checked')].reduce((n,e)=>n|Number(e.value),0);
  return mask | (['extendSlopeMask','outputsSlopeMask','slopeTableMask','slopePointsMask','slopeGraphMask'].includes(name)?64:0) | (name==='outputsSlopeMask'?128:0);
  });
@@ -120,13 +121,16 @@ function slopeResponse(p, { print = false, key = false } = {}) {
     }
     // Undefined is a student decision, not a reason to pre-hide the other answer fields.
     // They disappear while the button is selected and reappear when deselected.
-    return '<div class="slope-answer"><label>Slope (m) = <input type="text" data-field="slope" inputmode="text" aria-label="Slope" placeholder="e.g. -2/3" autocomplete="off"></label><button type="button" class="slope-undefined" aria-pressed="false">Undefined</button></div><div class="fraction-preview"></div>' +
+    return (mask===4&&!p.undefinedSlope?'':'<div class="slope-answer"><label>Slope (m) = <input type="text" data-field="slope" inputmode="text" aria-label="Slope" placeholder="e.g. -2/3" autocomplete="off"></label><button type="button" class="slope-undefined" aria-pressed="false">Undefined</button></div><div class="fraction-preview"></div>') +
     '<div class="slope-extra" data-extra="1">' +
     ((mask & 2) ? '<label class="slope-answer">Y-intercept (b) = <input type="text" data-field="intercept" inputmode="numeric" aria-label="Y-intercept"></label>' : '') +
     ((mask & 4) ? equationFields(p) : '') + '</div>';
 }
 function problemPrompt(p) {
     if (p.type === 'plotPairs') return 'Graph the four ordered pairs from the table.';
+    if (p.askMask===4 && !p.undefinedSlope && p.type==='slopeTable') return 'Write the equation from the table.';
+    if (p.askMask===4 && !p.undefinedSlope && p.type==='slopeGraph') return 'Write the equation of the graphed line.';
+    if (p.askMask===4 && !p.undefinedSlope && p.type==='slopePoints') return 'Write the equation of the line through '+p.pts.map(q=>'('+q[0]+', '+q[1]+')').join(' and ')+'.';
     if (p.type === 'slopeTable') return 'Use the table to find the requested linear relationship values.';
     if (p.type === 'slopePoints') return 'Find the slope between ' + p.pts.map(q => '(' + q[0] + ', ' + q[1] + ')').join(' and ') + '.';
     if (p.type === 'slopeGraph') return 'Use the graphed line to find the requested values.';
@@ -194,8 +198,8 @@ $('generate').onclick = () => {
     }
 };
 function targetControls(){return [...document.querySelectorAll('.worksheet-config input[type=checkbox], .worksheet-config input[type=number]')]}
-function saveTargetControls(){try{localStorage.setItem('mrsam-target-settings-v1',JSON.stringify({skillRanks:readSkillRanks(),controls:targetControls().map(e=>e.type==='checkbox'?e.checked:e.value),grid:document.querySelector('input[name="gridSizeChoice"]:checked').value,ordering:$('ordering').value,warmup:$('warmupBucket').value}))}catch(e){}}
-try{const saved=JSON.parse(localStorage.getItem('mrsam-target-settings-v1'));if(saved&&saved.controls.length===targetControls().length-3){const at=targetControls().findIndex(e=>e.dataset.maskGroup==='extendAsk');saved.controls.splice(at,0,true,false,false);}if(saved&&saved.controls.length===targetControls().length){targetControls().forEach((e,i)=>{if(e.type==='checkbox')e.checked=saved.controls[i];else e.value=saved.controls[i]});document.querySelector('input[name="gridSizeChoice"][value="'+saved.grid+'"]').checked=true;$('ordering').value=saved.ordering;$('warmupBucket').value=saved.warmup}}catch(e){}
+function saveTargetControls(){try{localStorage.setItem('mrsam-target-settings-v2',JSON.stringify({skillRanks:readSkillRanks(),controls:targetControls().map(e=>e.type==='checkbox'?e.checked:e.value),grid:document.querySelector('input[name="gridSizeChoice"]:checked').value,ordering:$('ordering').value,warmup:$('warmupBucket').value}))}catch(e){}}
+try{const saved=JSON.parse(localStorage.getItem('mrsam-target-settings-v2'));if(saved&&saved.controls.length===targetControls().length-3){const at=targetControls().findIndex(e=>e.dataset.maskGroup==='extendAsk');saved.controls.splice(at,0,true,false,false);}if(saved&&saved.controls.length===targetControls().length){targetControls().forEach((e,i)=>{if(e.type==='checkbox')e.checked=saved.controls[i];else e.value=saved.controls[i]});document.querySelector('input[name="gridSizeChoice"][value="'+saved.grid+'"]').checked=true;$('ordering').value=saved.ordering;$('warmupBucket').value=saved.warmup}}catch(e){}
 $('clearSettings').onclick=()=>{
  targetControls().forEach(e=>{if(e.type==='checkbox')e.checked=false;else e.value=0});
  $('ordering').value='0';$('compactPreview').hidden=true;current=null;$('publishArea').style.display='none';$('teacherError').textContent='';$('summary').textContent='No worksheet yet';$('teacherContent').innerHTML='<div class="empty">Generate a worksheet to see your equations here.</div>';resetSkillRanks();refreshSkillRanks();saveTargetControls();
@@ -321,10 +325,17 @@ $('generateMastery').onclick=()=>{
  select.addEventListener('change',()=>moveSkillRank(target.dataset.learningTargetId,card.dataset.activityId,Number(select.value)));
  }
  }
- try{const saved=JSON.parse(localStorage.getItem('mrsam-target-settings-v1'));for(const [key,ids] of Object.entries(saved?.skillRanks||{}))if(Array.isArray(ids))skillRankLists.set(key,[...new Set(ids)])}catch(e){}
+ try{const saved=JSON.parse(localStorage.getItem('mrsam-target-settings-v2'));for(const [key,ids] of Object.entries(saved?.skillRanks||{}))if(Array.isArray(ids))skillRankLists.set(key,[...new Set(ids)])}catch(e){}
  $('ordering').addEventListener('change',()=>{refreshSkillRanks();saveTargetControls()});refreshSkillRanks();
  let compactTeacherPreview=false;
  try{compactTeacherPreview=localStorage.getItem('mrsam-compact-preview')==='1'}catch(e){}
  function updateCompactButton(){ $('compactPreview').setAttribute('aria-pressed',String(compactTeacherPreview));$('compactPreview').textContent=compactTeacherPreview?'Detailed preview':'Compact preview';}
  $('compactPreview').onclick=()=>{compactTeacherPreview=!compactTeacherPreview;updateCompactButton();$('teacherContent').classList.toggle('compact-preview',compactTeacherPreview);try{localStorage.setItem('mrsam-compact-preview',compactTeacherPreview?'1':'0')}catch(e){}};
  updateCompactButton();
+
+function showUnitPracticeTab(misc){
+ $('targetSkillsPanel').hidden=misc;$('miscSkillsPanel').hidden=!misc;
+ $('targetSkillsTab').setAttribute('aria-pressed',String(!misc));$('miscSkillsTab').setAttribute('aria-pressed',String(misc));
+}
+$('targetSkillsTab').onclick=()=>showUnitPracticeTab(false);
+$('miscSkillsTab').onclick=()=>showUnitPracticeTab(true);

@@ -69,6 +69,7 @@ const CURRICULUM_REGISTRY = Object.freeze({
                 ]
             }
         ],
+        "miscSkills": ["U4-S02","U4-S04","U4-S01"],
         "learningTargets": [
             {
                 "title": "I can use slope triangles to find the slope of lines.",
@@ -133,14 +134,11 @@ const CURRICULUM_REGISTRY = Object.freeze({
                     "F.IF.7"
                 ],
                 "skills": [
-                    "U4-S02",
-                    "U4-S04",
                     "U4-S03",
-                    "U4-S10"
-                ],
-                "relatedSkills": [
+                    "U4-S10",
                     "U4-S08"
                 ],
+                "relatedSkills": [],
                 "id": "U4-LT03"
             },
             {
@@ -188,13 +186,10 @@ const CURRICULUM_REGISTRY = Object.freeze({
                     "F.BF.1"
                 ],
                 "skills": [
-                    "U4-S01",
-                    "U4-S08"
+                    "U4-S06",
+                    "U4-S05"
                 ],
-                "relatedSkills": [
-                    "U4-S05",
-                    "U4-S06"
-                ],
+                "relatedSkills": [],
                 "id": "U4-LT05"
             }
         ]
@@ -203,6 +198,7 @@ const CURRICULUM_REGISTRY = Object.freeze({
 
 // Human-readable learning target headings; legacy questions have no target ID.
 function learningTargetInfo(id) {
+    if(id==='U4-LT99')return {label:'Prerequisite / Miscellaneous Skills',title:'Foundational practice',unit:4,number:99};
     const match = /^U(\d+)-LT(\d+)$/.exec(id || '');
     if (!match) return null;
     const unit = CURRICULUM_REGISTRY['U' + match[1]];

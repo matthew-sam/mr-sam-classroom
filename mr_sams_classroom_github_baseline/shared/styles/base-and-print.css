@@ -1688,3 +1688,5 @@ button:disabled {
  #teacherView #teacherContent.compact-preview .regenerate-question {width:24px;height:24px;flex-basis:24px;font-size:16px}
  #teacherView #teacherContent.compact-preview .reorder-actions .subbtn {padding:3px 7px}
 }
+
+@media screen{#teacherView .unit-practice-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}#teacherView .unit-practice-tabs button[aria-pressed=true]{background:#0d8178;color:white}}

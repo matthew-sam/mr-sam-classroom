@@ -10,7 +10,7 @@ console.log('REGISTRY PASS:',map.join(', '));
 const curriculum=vm.runInContext('CURRICULUM_REGISTRY.U4',ctx);
 const html=fs.readFileSync(root+'/index.html','utf8');
 const primary=curriculum.learningTargets.flatMap(t=>t.skills);
-if(curriculum.learningTargets.length!==5||primary.length!==10||new Set(primary).size!==10||map.some(id=>!primary.includes(id)))throw Error('Invalid primary curriculum placement');
+if(curriculum.learningTargets.length!==5||new Set([...primary,...curriculum.miscSkills]).size!==10||map.some(id=>![...primary,...curriculum.miscSkills].includes(id)))throw Error('Invalid primary curriculum placement');
 const targetBlocks=[...html.matchAll(/<details class="learning-target" data-learning-target-id="([^"]+)">/g)];
 for(const [i,target] of curriculum.learningTargets.entries()){
  const start=targetBlocks[i];
@@ -22,7 +22,9 @@ for(const [i,target] of curriculum.learningTargets.entries()){
  for(const criterion of target.criteria)if(!html.includes('data-criterion-id="'+criterion.id+'"'))throw Error('Missing criterion '+criterion.id);
  for(const id of target.relatedSkills)if(!map.includes(id))throw Error('Unknown related skill '+id);
 }
-const activities=[...html.matchAll(/data-activity-id="([^"]+)"/g)].map(m=>m[1]);if(activities.length!==14||new Set(activities).size!==14)throw Error("Expected 14 distinct target activities");
-console.log('CURRICULUM PASS: five targets and fourteen independent activity placements');
+const activities=[...html.matchAll(/data-activity-id="([^"]+)"/g)].map(m=>m[1]);if(activities.length!==13||new Set(activities).size!==13)throw Error("Expected 13 distinct target activities");
+console.log('CURRICULUM PASS: five targets and thirteen independent activity placements');
 
 if(html.indexOf('id="ordering"')>html.indexOf('<section class="unit-navigation">'))throw Error('Question order must be worksheet-wide');
+
+const misc=html.slice(html.indexOf('id="miscSkillsPanel"'),html.indexOf('for="gridSize"'));if(JSON.stringify([...misc.matchAll(/data-skill-id="([^"]+)"/g)].map(m=>m[1]))!==JSON.stringify(curriculum.miscSkills))throw Error('Misc placement');

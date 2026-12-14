@@ -15,7 +15,7 @@ const targetBlocks=[...html.matchAll(/<details class="learning-target" data-lear
 for(const [i,target] of curriculum.learningTargets.entries()){
  const start=targetBlocks[i];
  if(!start||start[1]!==target.id)throw Error('Incorrect target order');
- const segment=html.slice(start.index,targetBlocks[i+1]?.index??html.indexOf('<div class="worksheet-config-footer">'));
+ const segment=html.slice(start.index,targetBlocks[i+1]?.index??html.indexOf('id="miscSkillsPanel"'));
  const actual=[...segment.matchAll(/data-skill-id="([^"]+)"/g)].map(x=>x[1]);
  if(JSON.stringify(actual)!==JSON.stringify([...target.skills,...target.relatedSkills]))throw Error('Incorrect skill placement in '+target.id);
  if(!html.includes('data-learning-target-id="'+target.id+'"'))throw Error('Missing learning target '+target.id);

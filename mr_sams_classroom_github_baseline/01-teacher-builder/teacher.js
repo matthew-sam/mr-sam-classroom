@@ -75,7 +75,7 @@ function extendResponse(p,{print=false,key=false}={}){
         if(p.undefinedSlope && key)return ((mask&1)?'<div class="print-slope">Slope (m) = Undefined</div>':'')+((mask&2)?'<div class="print-slope">Y-intercept: '+(p.xs[0]===0?'Not unique':'None')+'</div>':'')+((mask&4)?'<div class="print-slope">Equation: x = '+p.xs[0]+'</div>':'');
         return ((mask&1)?'<div class="print-slope">Slope (m) = '+(key?fractionMarkup(p.n,p.d):'____________')+'</div>':'')+
             ((mask&2)?'<div class="print-slope">Y-intercept (b) = '+(key?p.b:'________')+'</div>':'')+
-            ((mask&4)?(key?equationFields(p,{print,key}):'<div class="print-slope">Equation: ____________________</div>'):'');
+            ((mask&4)?(p.undefinedSlope&&!key?'<div class="print-slope">Equation: ____________________</div>':equationFields(p,{print,key})):'');
     }
     return '<div class="slope-answer">'+
         ((mask&1)?'<label>Slope (m) = <input data-field="m" type="text" inputmode="text" aria-label="Slope m" placeholder="e.g. 2/3"></label>':'')+

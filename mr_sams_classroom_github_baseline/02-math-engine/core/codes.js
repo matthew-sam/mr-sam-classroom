@@ -263,25 +263,26 @@ function decode(raw) {
 function encodeTarget(s){
  validateTargetSettings(s);
  const extended=!!s.mastery || !!s.questionOrder;
- const b=[extended?2:1,s.seed>>>24,(s.seed>>>16)&255,(s.seed>>>8)&255,s.seed&255,s.grid,s.ordering,'ABCN'.indexOf(s.warmupBucket),s.activities.length];
+ const b=[s.skillOrder?3:extended?2:1,s.seed>>>24,(s.seed>>>16)&255,(s.seed>>>8)&255,s.seed&255,s.grid,s.ordering,'ABCN'.indexOf(s.warmupBucket),s.activities.length];
  for(const a of s.activities)b.push(TARGET_ACTIVITIES.findIndex(x=>x[0]===a.id),a.count,...a.options);
  const entries=Object.entries(s.questionOverrides||{});
  b.push(entries.length);
  for(const [slot,c] of entries){if(!Number.isInteger(+slot)||+slot<0||+slot>=40||!Number.isInteger(c)||c<0||c>0xffffff)throw Error('Invalid replacement.');b.push(+slot,c>>>16,(c>>>8)&255,c&255)}
- if(extended){b.push(s.mastery?1:0);const order=s.questionOrder||[];b.push(order.length,...order);}
+ if(extended||s.skillOrder){b.push(s.mastery?1:0);const order=s.questionOrder||[];b.push(order.length,...order);}
  b.push(checksum(b));return 'LT'+bytesToCode(b);
 }
 function decodeTarget(raw){
  if(raw.length>700)throw Error('Invalid learning target code.');
  const {a}=codeToBytes(raw,true);
- if(a.length<11||![1,2].includes(a[0])||checksum(a.slice(0,-1))!==a.at(-1)||bytesToCode(a)!==raw)throw Error('Invalid learning target code.');
+ if(a.length<11||![1,2,3].includes(a[0])||checksum(a.slice(0,-1))!==a.at(-1)||bytesToCode(a)!==raw)throw Error('Invalid learning target code.');
  const s={version:9,seed:((a[1]<<24)|(a[2]<<16)|(a[3]<<8)|a[4])>>>0,grid:a[5],ordering:a[6],warmupBucket:'ABCN'[a[7]],activities:[]};
  let i=9;
  for(let j=0;j<a[8];j++){const entry=TARGET_ACTIVITIES[a[i++]],count=a[i++];if(!entry)throw Error('Invalid activity.');const n=TARGET_FIELDS[entry[1]].length;s.activities.push({id:entry[0],count,options:a.slice(i,i+n)});i+=n}
  const n=a[i++];if(n>40||i+n*4>a.length-1)throw Error('Invalid learning target replacements.');
  if(n)s.questionOverrides={};
  for(let j=0;j<n;j++){const slot=a[i++],c=(a[i++]<<16)|(a[i++]<<8)|a[i++];if(slot>=40||Object.hasOwn(s.questionOverrides,slot))throw Error('Invalid replacement.');s.questionOverrides[slot]=c}
- if(a[0]===2){const flag=a[i++],len=a[i++];if(![0,1].includes(flag)||!Number.isInteger(len)||i+len!==a.length-1)throw Error('Invalid custom order.');if(flag)s.mastery=true;if(len)s.questionOrder=a.slice(i,i+len);i+=len;}
+ if(a[0]===3)s.skillOrder=true;
+ if(a[0]>=2){const flag=a[i++],len=a[i++];if(![0,1].includes(flag)||!Number.isInteger(len)||i+len!==a.length-1)throw Error('Invalid custom order.');if(flag)s.mastery=true;if(len)s.questionOrder=a.slice(i,i+len);i+=len;}
  if(i!==a.length-1)throw Error('Invalid learning target code length.');
  validate(s);makeProblems(s);return s;
 }

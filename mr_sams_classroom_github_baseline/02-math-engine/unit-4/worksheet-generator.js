@@ -189,6 +189,7 @@ function validateTargetSettings(s){
  validate(v);
  }
  if(count<1||count>40)throw Error('Choose 1–40 questions total.');
+ if(s.skillOrder && s.ordering!==0)throw Error('Skill ordering requires grouped practice.');
  if(s.questionOrder!==undefined && (s.ordering!==1||!Array.isArray(s.questionOrder)||s.questionOrder.length!==count||new Set(s.questionOrder).size!==count||s.questionOrder.some(i=>!Number.isInteger(i)||i<0||i>=count)))throw Error('Invalid custom question order.');
  if(s.mastery){const counts={};for(const a of s.activities){const t=a.id.split('-').slice(0,2).join('-');counts[t]=(counts[t]||0)+a.count;}if(s.ordering!==0||s.warmupBucket!=='N'||Object.values(counts).some(n=>n!==3))throw Error('Mastery checks require three questions per target.');}
 }
@@ -200,7 +201,7 @@ function makeTargetProblems(s){
  // visit units and targets numerically even when future activities are appended.
  const orderedActivities=TARGET_ACTIVITIES.slice().sort(([a],[b])=>{
      const x=/^U(\d+)-LT(\d+)/.exec(a),y=/^U(\d+)-LT(\d+)/.exec(b);
-     return Number(x[1])-Number(y[1]) || Number(x[2])-Number(y[2]);
+     return Number(x[1])-Number(y[1]) || Number(x[2])-Number(y[2]) || (s.skillOrder ? s.activities.findIndex(t=>t.id===a)-s.activities.findIndex(t=>t.id===b) : 0);
  });
  for(const [id,type] of orderedActivities){
  const a=s.activities.find(a=>a.id===id);if(!a)continue;

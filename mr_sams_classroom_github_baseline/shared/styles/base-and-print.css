@@ -1676,3 +1676,15 @@ button:disabled {
  #teacherView .equation.drag-over {outline:2px solid #0d8178}
  #teacherView .reorder-actions {display:flex;gap:4px}
 }
+
+@media screen {
+ #teacherView .skill-practice-rank {width:100%;max-width:105px;min-width:0;padding:7px;border:1px solid #cbd9df;border-radius:8px;background:white;color:#334c58;font-size:12px}
+ #teacherView .skill-practice-rank:disabled {opacity:.55;background:#eef3f5}
+ #teacherView #teacherContent.compact-preview .equations {grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:6px}
+ #teacherView #teacherContent.compact-preview .equation {padding:6px 8px;gap:4px;align-items:center;min-height:64px}
+ #teacherView #teacherContent.compact-preview .equation>span {flex:1 1 100%;min-width:0}
+ #teacherView #teacherContent.compact-preview .skill-id {display:none}
+ #teacherView #teacherContent.compact-preview .eqtext {font-size:12px!important;line-height:1.25;display:inline}
+ #teacherView #teacherContent.compact-preview .regenerate-question {width:24px;height:24px;flex-basis:24px;font-size:16px}
+ #teacherView #teacherContent.compact-preview .reorder-actions .subbtn {padding:3px 7px}
+}

@@ -8,6 +8,7 @@
 
 // Read worksheet and warm-up options from the teacher controls.
 function readSettings() {
+ refreshSkillRanks();
  const s={version:9,seed:crypto.getRandomValues(new Uint32Array(1))[0],grid:Number(document.querySelector('input[name="gridSizeChoice"]:checked').value),ordering:Number($('ordering').value),warmupBucket:$('warmupBucket').value,activities:[]};
  for(const card of document.querySelectorAll('[data-activity-id]')){
  const id=card.dataset.activityId,type=activityType(id),count=Number(card.querySelector('input[type=number]').value);
@@ -24,6 +25,7 @@ function readSettings() {
  });
  s.activities.push({id,count,options});
  }
+ if(s.ordering===0){s.skillOrder=true;s.activities.sort((a,b)=>skillPracticeRank(a.id)-skillPracticeRank(b.id));}
  validate(s);return s;
 }
 function setMode(mode) {
@@ -157,6 +159,8 @@ function updateTeacher() {
     $('teacherContent').querySelectorAll('[data-question-index]').forEach(button=>{
         button.onclick=()=>refreshTeacherQuestion(Number(button.dataset.questionIndex));
     });
+    $('compactPreview').hidden=s.ordering!==1;
+    $('teacherContent').classList.toggle('compact-preview',s.ordering===1&&compactTeacherPreview);
     if(s.ordering===1) bindQuestionReordering();
     $('summary').textContent = (s.mastery?'Mastery check · ':'') + ps.length + ' questions';
     $('classCode').textContent = current.code;
@@ -190,11 +194,11 @@ $('generate').onclick = () => {
     }
 };
 function targetControls(){return [...document.querySelectorAll('.worksheet-config input[type=checkbox], .worksheet-config input[type=number]')]}
-function saveTargetControls(){try{localStorage.setItem('mrsam-target-settings-v1',JSON.stringify({controls:targetControls().map(e=>e.type==='checkbox'?e.checked:e.value),grid:document.querySelector('input[name="gridSizeChoice"]:checked').value,ordering:$('ordering').value,warmup:$('warmupBucket').value}))}catch(e){}}
+function saveTargetControls(){try{localStorage.setItem('mrsam-target-settings-v1',JSON.stringify({skillRanks:readSkillRanks(),controls:targetControls().map(e=>e.type==='checkbox'?e.checked:e.value),grid:document.querySelector('input[name="gridSizeChoice"]:checked').value,ordering:$('ordering').value,warmup:$('warmupBucket').value}))}catch(e){}}
 try{const saved=JSON.parse(localStorage.getItem('mrsam-target-settings-v1'));if(saved&&saved.controls.length===targetControls().length-3){const at=targetControls().findIndex(e=>e.dataset.maskGroup==='extendAsk');saved.controls.splice(at,0,true,false,false);}if(saved&&saved.controls.length===targetControls().length){targetControls().forEach((e,i)=>{if(e.type==='checkbox')e.checked=saved.controls[i];else e.value=saved.controls[i]});document.querySelector('input[name="gridSizeChoice"][value="'+saved.grid+'"]').checked=true;$('ordering').value=saved.ordering;$('warmupBucket').value=saved.warmup}}catch(e){}
 $('clearSettings').onclick=()=>{
  targetControls().forEach(e=>{if(e.type==='checkbox')e.checked=false;else e.value=0});
- $('ordering').value='0';current=null;$('publishArea').style.display='none';$('teacherError').textContent='';$('summary').textContent='No worksheet yet';$('teacherContent').innerHTML='<div class="empty">Generate a worksheet to see your equations here.</div>';saveTargetControls();
+ $('ordering').value='0';$('compactPreview').hidden=true;current=null;$('publishArea').style.display='none';$('teacherError').textContent='';$('summary').textContent='No worksheet yet';$('teacherContent').innerHTML='<div class="empty">Generate a worksheet to see your equations here.</div>';resetSkillRanks();refreshSkillRanks();saveTargetControls();
 };
 function flash(b, s) {
     const old = b.textContent;
@@ -254,7 +258,7 @@ function bindQuestionReordering(){
 function setTeacherWorkspace(mastery){
  $('practiceConfig').hidden=mastery;$('masteryConfig').hidden=!mastery;
  $('practiceMode').setAttribute('aria-pressed',String(!mastery));$('masteryMode').setAttribute('aria-pressed',String(mastery));
- current=null;$('publishArea').style.display='none';$('summary').textContent='No worksheet yet';$('teacherContent').innerHTML='<div class="empty">Generate questions to see your preview here.</div>';
+ current=null;$('compactPreview').hidden=true;$('publishArea').style.display='none';$('summary').textContent='No worksheet yet';$('teacherContent').innerHTML='<div class="empty">Generate questions to see your preview here.</div>';
 }
 $('practiceMode').onclick=()=>setTeacherWorkspace(false);
 $('masteryMode').onclick=()=>setTeacherWorkspace(true);
@@ -274,3 +278,53 @@ $('generateMastery').onclick=()=>{
  current={settings,problems:makeProblems(settings),code:encode(settings)};updateTeacher();
  }catch(e){$('masteryError').textContent=e.message}
 };
+
+ // A rank is local to an LT. Active skills form a contiguous list; selecting a
+ // rank moves the skill and shifts the others, rather than creating duplicates.
+ const skillRankLists=new Map();
+ function targetSkillCards(target){return [...target.querySelectorAll('[data-activity-id]')]}
+ function activeSkillIds(target){return targetSkillCards(target).filter(c=>Number(c.querySelector('input[type=number]').value)>0).map(c=>c.dataset.activityId)}
+ function readSkillRanks(){return Object.fromEntries(skillRankLists)}
+ function resetSkillRanks(){skillRankLists.clear()}
+ function skillPracticeRank(id){const target=id.split('-').slice(0,2).join('-');return (skillRankLists.get(target)||[]).indexOf(id)}
+ function refreshSkillRanks(){
+ const mixed=Number($('ordering').value)===1;
+ for(const target of document.querySelectorAll('[data-learning-target-id]')){
+ const key=target.dataset.learningTargetId,active=activeSkillIds(target);
+ const order=(skillRankLists.get(key)||[]).filter(id=>active.includes(id));
+ for(const id of active)if(!order.includes(id))order.push(id);
+ skillRankLists.set(key,order);
+ for(const card of targetSkillCards(target)){
+ const select=card.querySelector('.skill-practice-rank'),index=order.indexOf(card.dataset.activityId);
+ select.replaceChildren();
+ if(index<0){const option=document.createElement('option');option.textContent='Not included';option.value='';select.append(option)}
+ else for(let i=0;i<order.length;i++){const option=document.createElement('option');option.value=String(i+1);option.textContent=String(i+1);select.append(option)}
+ select.value=index<0?'':String(index+1);select.disabled=mixed||index<0;
+ select.title=mixed?'Mixed practice ignores skill order':index<0?'Set a question count first':'Order within this learning target';
+ }
+ }
+ }
+ function moveSkillRank(target,id,rank){
+ const order=skillRankLists.get(target),from=order?.indexOf(id);
+ if(from===undefined||from<0||!Number.isInteger(rank)||rank<1||rank>order.length)return;
+ order.splice(rank-1,0,order.splice(from,1)[0]);refreshSkillRanks();saveTargetControls();
+ }
+ for(const target of document.querySelectorAll('[data-learning-target-id]')){
+ for(const card of targetSkillCards(target)){
+ const count=card.querySelector('input[type=number]'),row=document.createElement('div');
+ row.className='skillrow skill-order-row';
+ const label=document.createElement('label'),select=document.createElement('select');
+ select.id='practice-rank-'+card.dataset.activityId;select.className='skill-practice-rank';
+ label.htmlFor=select.id;label.textContent='Skill practice order';
+ row.append(label,select);count.closest('.skillrow').before(row);
+ count.addEventListener('input',refreshSkillRanks);count.addEventListener('change',()=>{refreshSkillRanks();saveTargetControls()});
+ select.addEventListener('change',()=>moveSkillRank(target.dataset.learningTargetId,card.dataset.activityId,Number(select.value)));
+ }
+ }
+ try{const saved=JSON.parse(localStorage.getItem('mrsam-target-settings-v1'));for(const [key,ids] of Object.entries(saved?.skillRanks||{}))if(Array.isArray(ids))skillRankLists.set(key,[...new Set(ids)])}catch(e){}
+ $('ordering').addEventListener('change',()=>{refreshSkillRanks();saveTargetControls()});refreshSkillRanks();
+ let compactTeacherPreview=false;
+ try{compactTeacherPreview=localStorage.getItem('mrsam-compact-preview')==='1'}catch(e){}
+ function updateCompactButton(){ $('compactPreview').setAttribute('aria-pressed',String(compactTeacherPreview));$('compactPreview').textContent=compactTeacherPreview?'Detailed preview':'Compact preview';}
+ $('compactPreview').onclick=()=>{compactTeacherPreview=!compactTeacherPreview;updateCompactButton();$('teacherContent').classList.toggle('compact-preview',compactTeacherPreview);try{localStorage.setItem('mrsam-compact-preview',compactTeacherPreview?'1':'0')}catch(e){}};
+ updateCompactButton();

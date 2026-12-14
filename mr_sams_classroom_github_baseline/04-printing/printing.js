@@ -34,13 +34,13 @@ function renderPrint(key) {
         const head = document.createElement('div');
         head.className = 'print-head';
         const target = learningTargetInfo(page.targetId);
-        const title = target ? target.label : (ps.every(p => p.type === 'graph') ? 'Graphing Linear Equations' : (ps.every(p => skillInfo(p).unit === 4) ? 'Unit 4 Practice' : 'Worksheet Practice'));
-        head.innerHTML = '<div><div class="print-title">' + title + (key ? ' — Answer Key' : '') + '</div><div style="font-size:10pt">Complete each problem.</div></div><div style="font-size:10pt;line-height:1.8">Name: ____________________<br>Date: ______________</div>';
+        const title = target ? (current.settings.mastery ? 'Mastery Check — ' : '') + target.label : (ps.every(p => p.type === 'graph') ? 'Graphing Linear Equations' : (ps.every(p => skillInfo(p).unit === 4) ? 'Unit 4 Practice' : 'Worksheet Practice'));
+        head.innerHTML = '<div><div class="print-title">' + title + (key ? ' — Answer Key' : '') + '</div></div><div style="font-size:10pt;line-height:1.8">Name: ____________________<br>Date: ______________</div>';
         if (target) {
             const subtitle = document.createElement('div');
             subtitle.className = 'print-target-description';
             subtitle.textContent = target.title;
-            head.firstElementChild.insertBefore(subtitle, head.firstElementChild.lastElementChild);
+            head.firstElementChild.append(subtitle);
             sheet.dataset.learningTargetId = page.targetId;
         }
         sheet.append(head);
@@ -56,7 +56,7 @@ function renderPrint(key) {
             const label = document.createElement('div');
             label.className = 'print-equation';
 
-            label.innerHTML = '<span class="print-skill-id">' + (p.learningTargetId ? p.learningTargetId + ' · ' : '') + skillInfo(p).id + '</span> ' + (i + 1) + '. &nbsp; ' + (p.type === 'outputs' ? (p.verticalX !== undefined ? problemPrompt(p) : 'Find outputs: ' + formatEquation({ n: p.n ?? p.rate, d: p.d ?? 1, b: p.b })) : p.type === 'extend' ? 'Complete the pattern.' : problemPrompt(p));
+            label.innerHTML = (i + 1) + '. &nbsp; ' + (p.type === 'outputs' ? (p.verticalX !== undefined ? problemPrompt(p) : 'Find outputs: ' + formatEquation({ n: p.n ?? p.rate, d: p.d ?? 1, b: p.b })) : p.type === 'extend' ? 'Complete the pattern.' : problemPrompt(p));
             card.append(label);
 
             if (p.type.startsWith('connect')) {
@@ -124,6 +124,9 @@ function renderPrint(key) {
                 card.append(space)
             }
 
+            if (!key) card.querySelectorAll('.print-slope').forEach(el => {
+                el.innerHTML = el.innerHTML.replace(/_{3,}/g, run => '<span class="print-answer-box' + (run.length >= 18 ? ' wide' : '') + '"></span>');
+            });
             questions.append(card);
 
         }

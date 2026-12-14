@@ -39,7 +39,19 @@
      Build a math worksheet
     </h1>
 </div>
-<div class="lesson-config-grid">
+<div class="builder-mode" role="group" aria-label="Teacher workspace">
+<button type="button" class="btn secondary" id="practiceMode" aria-pressed="true">Worksheet builder</button>
+<button type="button" class="btn secondary" id="masteryMode" aria-pressed="false">Mastery check</button>
+</div>
+<section class="panel" id="masteryConfig" hidden>
+<h2>Mastery Check — Unit 4</h2>
+<p class="hint">Select learning targets. Three representative questions per target, one page per target.</p>
+<div id="masteryTargets"></div>
+<p id="masteryTotal" class="muted"></p>
+<button type="button" class="btn" id="generateMastery">Generate mastery check</button>
+<p class="error" id="masteryError" role="alert"></p>
+</section>
+<div class="lesson-config-grid" id="practiceConfig">
 <section class="panel config-column warmup-config">
 <h2>
       Warm-up

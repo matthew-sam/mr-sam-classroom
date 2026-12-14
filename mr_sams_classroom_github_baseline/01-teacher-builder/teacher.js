@@ -150,14 +150,15 @@ function updateTeacher() {
             gridOpen = true;
             previousTarget = targetId;
         }
-        html += '<div class="equation"><span><span class="skill-id">' + skillLabel(ps[i]) + '</span><span class="num">' + (i + 1) + '.</span><span class="eqtext" style="font-size:15px">' + problemPrompt(ps[i]) + '</span></span><button type="button" class="subbtn regenerate-question" data-question-index="' + i + '" title="Regenerate question ' + (i+1) + '" aria-label="Regenerate question ' + (i+1) + '"><span aria-hidden="true">&#x21bb;</span></button></div>';
+        html += '<div class="equation"'+(s.ordering===1?' draggable="true" data-reorder-index="'+i+'"':'')+'><span><span class="skill-id">' + skillLabel(ps[i]) + '</span><span class="num">' + (i + 1) + '.</span><span class="eqtext" style="font-size:15px">' + problemPrompt(ps[i]) + '</span></span><button type="button" class="subbtn regenerate-question" data-question-index="' + i + '" title="Regenerate question ' + (i+1) + '" aria-label="Regenerate question ' + (i+1) + '"><span aria-hidden="true">&#x21bb;</span></button></div>';
     }
     html += (gridOpen ? '</div>' : '') + '</div>';
     $('teacherContent').innerHTML = html;
     $('teacherContent').querySelectorAll('[data-question-index]').forEach(button=>{
         button.onclick=()=>refreshTeacherQuestion(Number(button.dataset.questionIndex));
     });
-    $('summary').textContent = ps.length + ' questions';
+    if(s.ordering===1) bindQuestionReordering();
+    $('summary').textContent = (s.mastery?'Mastery check · ':'') + ps.length + ' questions';
     $('classCode').textContent = current.code;
     $('teacherUnlockWord').textContent = current.settings.warmupBucket === 'N' ? 'Not required' : lessonUnlockWord(current.settings.seed);
     $('publishArea').style.display = 'block'
@@ -224,3 +225,52 @@ $('copyCode').onclick = () => current && copyText(current.code, $('copyCode'));
 $('copyLink').onclick = () => current && copyText(studentURL(current.code), $('copyLink'));
 $('previewStudent').onclick = () => current && window.open(studentURL(current.code), '_blank', 'noopener');
 
+
+function moveTeacherQuestion(from,to){
+ if(from===to)return;
+ try{
+ const updated=reorderTargetQuestions(current.settings,from,to);
+ current={...current,...updated,code:encode(updated.settings)};
+ updateTeacher();
+ $('questionRefreshStatus').textContent='Question moved. Class code updated.';
+ }catch(e){$('questionRefreshStatus').textContent=e.message;}
+}
+function bindQuestionReordering(){
+ let from=null;
+ const cards=[...$('teacherContent').querySelectorAll('[data-reorder-index]')];
+ cards.forEach((card,i)=>{
+ card.addEventListener('dragstart',e=>{from=i;e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move'});
+ card.addEventListener('dragover',e=>{e.preventDefault();card.classList.add('drag-over')});
+ card.addEventListener('dragleave',()=>card.classList.remove('drag-over'));
+ card.addEventListener('dragend',()=>{from=null;cards.forEach(c=>c.classList.remove('drag-over'))});
+ card.addEventListener('drop',e=>{e.preventDefault();card.classList.remove('drag-over');if(from!==null)moveTeacherQuestion(from,i);from=null});
+ const actions=document.createElement('div');actions.className='reorder-actions';
+ for(const [delta,label] of [[-1,'←'],[1,'→']]){
+ const b=document.createElement('button');b.type='button';b.className='subbtn';b.textContent=label;b.disabled=i+delta<0||i+delta>=cards.length;b.setAttribute('aria-label',delta<0?'Move question earlier':'Move question later');b.onclick=()=>moveTeacherQuestion(i,i+delta);actions.append(b);
+ }
+ card.append(actions);
+ });
+}
+function setTeacherWorkspace(mastery){
+ $('practiceConfig').hidden=mastery;$('masteryConfig').hidden=!mastery;
+ $('practiceMode').setAttribute('aria-pressed',String(!mastery));$('masteryMode').setAttribute('aria-pressed',String(mastery));
+ current=null;$('publishArea').style.display='none';$('summary').textContent='No worksheet yet';$('teacherContent').innerHTML='<div class="empty">Generate questions to see your preview here.</div>';
+}
+$('practiceMode').onclick=()=>setTeacherWorkspace(false);
+$('masteryMode').onclick=()=>setTeacherWorkspace(true);
+for(const t of CURRICULUM_REGISTRY.U4.learningTargets){
+ const row=document.createElement('label');row.className='mastery-target';
+ const input=document.createElement('input');input.type='checkbox';input.value=t.id;input.checked=true;
+ const title=document.createElement('span');title.textContent=learningTargetInfo(t.id).label+' — '+t.title;
+ const count=document.createElement('small');count.textContent='3 questions';row.append(input,title,count);$('masteryTargets').append(row);
+}
+function selectedMasteryTargets(){return [...$('masteryTargets').querySelectorAll('input:checked')].map(e=>e.value)}
+function updateMasteryTotal(){const n=selectedMasteryTargets().length;$('masteryTotal').textContent=n*3+' questions · '+n+' printed pages'}
+$('masteryTargets').onchange=updateMasteryTotal;updateMasteryTotal();
+$('generateMastery').onclick=()=>{
+ try{
+ $('masteryError').textContent='';
+ const settings=masterySettings(selectedMasteryTargets(),crypto.getRandomValues(new Uint32Array(1))[0],Number(document.querySelector('input[name="gridSizeChoice"]:checked').value));
+ current={settings,problems:makeProblems(settings),code:encode(settings)};updateTeacher();
+ }catch(e){$('masteryError').textContent=e.message}
+};

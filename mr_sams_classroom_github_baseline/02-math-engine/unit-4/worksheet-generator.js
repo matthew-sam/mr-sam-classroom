@@ -189,6 +189,8 @@ function validateTargetSettings(s){
  validate(v);
  }
  if(count<1||count>40)throw Error('Choose 1–40 questions total.');
+ if(s.questionOrder!==undefined && (s.ordering!==1||!Array.isArray(s.questionOrder)||s.questionOrder.length!==count||new Set(s.questionOrder).size!==count||s.questionOrder.some(i=>!Number.isInteger(i)||i<0||i>=count)))throw Error('Invalid custom question order.');
+ if(s.mastery){const counts={};for(const a of s.activities){const t=a.id.split('-').slice(0,2).join('-');counts[t]=(counts[t]||0)+a.count;}if(s.ordering!==0||s.warmupBucket!=='N'||Object.values(counts).some(n=>n!==3))throw Error('Mastery checks require three questions per target.');}
 }
 function tagActivity(p,a,v){return {...p,activityId:a.id,learningTargetId:a.id.split('-').slice(0,2).join('-'),...(p.type==='slopePoints'?{twoPointAid:v.twoPointAid}:{}),...(p.type==='extend'&&v.extendAsk!==undefined?{askMask:v.extendAsk}:{})}}
 function makeTargetProblems(s){
@@ -221,11 +223,33 @@ function makeTargetProblems(s){
  problems[i]=tagActivity(replacementQuestion(v,p,q),a,v);
  }
  if(new Set(problems.map(questionIdentity)).size!==problems.length)throw Error('Duplicate worksheet question.');
- return problems;
+ return s.questionOrder ? s.questionOrder.map(i=>problems[i]) : problems;
 }
 function regenerateTargetQuestion(s,problems,index,random){
  const p=problems[index],a=s.activities.find(a=>a.id===p?.activityId);
  if(!a)throw Error('Question not found.');
  const v=activitySettings(s,a), result=regenerateQuestion(v,problems,index,random);
- return {settings:{...s,questionOverrides:{...s.questionOverrides,[index]:result.settings.questionOverrides[index]}},problems:result.problems.map((q,i)=>i===index?tagActivity(q,a,v):q)};
+ return {settings:{...s,questionOverrides:{...s.questionOverrides,[s.questionOrder?.[index] ?? index]:result.settings.questionOverrides[index]}},problems:result.problems.map((q,i)=>i===index?tagActivity(q,a,v):q)};
+}
+
+function reorderTargetQuestions(s,from,to){
+ const n=s.activities.reduce((sum,a)=>sum+a.count,0);
+ if(s.version!==9||s.ordering!==1||![from,to].every(i=>Number.isInteger(i)&&i>=0&&i<n))throw Error('Invalid question move.');
+ const order=s.questionOrder?.slice()||Array.from({length:n},(_,i)=>i);
+ order.splice(to,0,order.splice(from,1)[0]);
+ const settings={...s,questionOrder:order};
+ return {settings,problems:makeProblems(settings)};
+}
+// Representative fixed coverage; a new seed changes the actual questions.
+function masterySettings(targets,seed,grid=10){
+ const recipes={
+ 'U4-LT01':[['U4-LT01-S07',3,[111,1]]],
+ 'U4-LT02':[['U4-LT02-S05',1,[103,1,0]],['U4-LT02-S06',2,[103,1,1]]],
+ 'U4-LT03':[['U4-LT03-S02',1,[239,7,15,7,0]],['U4-LT03-S03',2,[103,7,3]]],
+ 'U4-LT04':[['U4-LT04-S07',2,[103,7]],['U4-LT04-S09',1,[103,7,0,1]]],
+ 'U4-LT05':[['U4-LT05-S01',1,[103,7,32]],['U4-LT05-S05',1,[103,7,0]],['U4-LT05-S06',1,[103,7,1]]]
+ };
+ if(!targets.length||new Set(targets).size!==targets.length||targets.some(t=>!recipes[t]))throw Error('Select at least one learning target.');
+ const s={version:9,seed,grid,ordering:0,warmupBucket:'N',mastery:true,activities:targets.flatMap(t=>recipes[t].map(([id,count,options])=>({id,count,options})))};
+ validateTargetSettings(s);return s;
 }

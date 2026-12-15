@@ -127,6 +127,7 @@ function slopeResponse(p, { print = false, key = false } = {}) {
     ((mask & 4) ? equationFields(p) : '') + '</div>';
 }
 function problemPrompt(p) {
+    if(p.type==='systemGraph')return systemPrompt(p);
     if (p.type === 'plotPairs') return 'Graph the four ordered pairs from the table.';
     if (p.askMask===4 && !p.undefinedSlope && p.type==='slopeTable') return 'Write the equation from the table.';
     if (p.askMask===4 && !p.undefinedSlope && p.type==='slopeGraph') return 'Write the equation of the graphed line.';
@@ -199,7 +200,7 @@ $('generate').onclick = () => {
 };
 function targetControls(){return [...document.querySelectorAll('.worksheet-config input[type=checkbox], .worksheet-config input[type=number]')]}
 function saveTargetControls(){try{localStorage.setItem('mrsam-target-settings-v2',JSON.stringify({skillRanks:readSkillRanks(),controls:targetControls().map(e=>e.type==='checkbox'?e.checked:e.value),grid:document.querySelector('input[name="gridSizeChoice"]:checked').value,ordering:$('ordering').value,warmup:$('warmupBucket').value}))}catch(e){}}
-try{const saved=JSON.parse(localStorage.getItem('mrsam-target-settings-v2'));if(saved&&saved.controls.length===targetControls().length-3){const at=targetControls().findIndex(e=>e.dataset.maskGroup==='extendAsk');saved.controls.splice(at,0,true,false,false);}if(saved&&saved.controls.length===targetControls().length){targetControls().forEach((e,i)=>{if(e.type==='checkbox')e.checked=saved.controls[i];else e.value=saved.controls[i]});document.querySelector('input[name="gridSizeChoice"][value="'+saved.grid+'"]').checked=true;$('ordering').value=saved.ordering;$('warmupBucket').value=saved.warmup}}catch(e){}
+try{const saved=JSON.parse(localStorage.getItem('mrsam-target-settings-v2'));if(saved&&saved.controls.length===targetControls().length-1)saved.controls.push('0');if(saved&&saved.controls.length===targetControls().length-3){const at=targetControls().findIndex(e=>e.dataset.maskGroup==='extendAsk');saved.controls.splice(at,0,true,false,false);}if(saved&&saved.controls.length===targetControls().length){targetControls().forEach((e,i)=>{if(e.type==='checkbox')e.checked=saved.controls[i];else e.value=saved.controls[i]});document.querySelector('input[name="gridSizeChoice"][value="'+saved.grid+'"]').checked=true;$('ordering').value=saved.ordering;$('warmupBucket').value=saved.warmup}}catch(e){}
 $('clearSettings').onclick=()=>{
  targetControls().forEach(e=>{if(e.type==='checkbox')e.checked=false;else e.value=0});
  $('ordering').value='0';$('compactPreview').hidden=true;current=null;$('publishArea').style.display='none';$('teacherError').textContent='';$('summary').textContent='No worksheet yet';$('teacherContent').innerHTML='<div class="empty">Generate a worksheet to see your equations here.</div>';resetSkillRanks();refreshSkillRanks();saveTargetControls();
@@ -266,11 +267,11 @@ function setTeacherWorkspace(mastery){
 }
 $('practiceMode').onclick=()=>setTeacherWorkspace(false);
 $('masteryMode').onclick=()=>setTeacherWorkspace(true);
-for(const t of CURRICULUM_REGISTRY.U4.learningTargets){
+for(const t of Object.values(CURRICULUM_REGISTRY).sort((a,b)=>Number(a.id.slice(1))-Number(b.id.slice(1))).flatMap(u=>u.learningTargets)){
  const row=document.createElement('label');row.className='mastery-target';
- const input=document.createElement('input');input.type='checkbox';input.value=t.id;input.checked=true;
+ const input=document.createElement('input');input.type='checkbox';input.value=t.id;input.disabled=!t.skills.length;input.checked=!input.disabled;
  const title=document.createElement('span');title.textContent=learningTargetInfo(t.id).label+' — '+t.title;
- const count=document.createElement('small');count.textContent='3 questions';row.append(input,title,count);$('masteryTargets').append(row);
+ const count=document.createElement('small');count.textContent=input.disabled?'Coming later':'3 questions';row.append(input,title,count);$('masteryTargets').append(row);
 }
 function selectedMasteryTargets(){return [...$('masteryTargets').querySelectorAll('input:checked')].map(e=>e.value)}
 function updateMasteryTotal(){const n=selectedMasteryTargets().length;$('masteryTotal').textContent=n*3+' questions · '+n+' printed pages'}

@@ -1701,3 +1701,5 @@ button:disabled {
  .four-up .connect-vertical:has(> .print-given-equation) > .print-connect-table,
  .four-up .connect-vertical:has(> .print-given-equation) > .graph.printgraph { grid-row:3; }
 }
+
+.system-line {stroke-width:3.5;fill:none}.system-line-0{stroke:#176e99}.system-line-1{stroke:#b14c37;stroke-dasharray:10 5}.system-dot.system-line-0{fill:#176e99;stroke:white}.system-dot.system-line-1{fill:#b14c37;stroke:white;stroke-dasharray:none}.system-equations{display:flex;flex-wrap:wrap;gap:8px 18px;margin:4px 0}.system-equations span{white-space:nowrap}.system-controls{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}.system-controls button[aria-pressed=true]{background:#0d8178;color:white}.system-solution{display:flex;justify-content:center;align-items:center;gap:7px;margin:8px auto}.system-solution input{width:62px;padding:7px;text-align:center;border:1px solid #aabdc7;border-radius:7px}.system-status{text-align:center;font-size:12px;color:#536b76;margin:5px 0}@media print{.system-line-0,.system-line-1{stroke:#111}.system-dot{display:none}.four-up .system-equations{flex-basis:100%;font-size:11pt}}

@@ -13,7 +13,7 @@ function node(tag, attrs = {}, text) {
     return e
 }
 // Draw a coordinate grid and optionally enable point clicks.
-function makeGrid(g, { points = [], line = null, answer = false, interactive = false, onPoint = null, print = false, connectPoints = true } = {}) {
+function makeGrid(g, { points = [], line = null, answer = false, interactive = false, onPoint = null, print = false, connectPoints = true, systemLines = [] } = {}) {
     const svg = node('svg', { viewBox: '0 0 500 500', class: 'graph' + (print ? ' printgraph' : ' enlarged-student-grid'), role: 'img', 'aria-label': 'Coordinate grid from negative ' + g + ' to positive ' + g });
     const left = 43, top = 43, sz = 414, step = sz / (2 * g), X = x => left + (x + g) * step, Y = y => top + (g - y) * step;
     svg.append(node('rect', { x: left, y: top, width: sz, height: sz, fill: 'white' }));
@@ -66,6 +66,10 @@ function makeGrid(g, { points = [], line = null, answer = false, interactive = f
             }
             if (cuts.length >= 2) svg.append(node('line', { x1: X(cuts[0][0]), y1: Y(cuts[0][1]), x2: X(cuts[1][0]), y2: Y(cuts[1][1]), class: 'studentline' }))
         }
+    }
+    for (const [index,pair] of systemLines.entries()) {
+        if(pair.length===2){const [a,b]=pair;const dx=b[0]-a[0],dy=b[1]-a[1];const cuts=[];if(dx===0)cuts.push([a[0],-g],[a[0],g]);else{const m=dy/dx,c=a[1]-m*a[0];for(const x of [-g,g]){const y=m*x+c;if(Math.abs(y)<=g+1e-8)cuts.push([x,y])}if(m!==0)for(const y of [-g,g]){const x=(y-c)/m;if(Math.abs(x)<=g+1e-8)cuts.push([x,y])}}const uniq=cuts.filter((q,i)=>cuts.findIndex(z=>Math.abs(q[0]-z[0])+Math.abs(q[1]-z[1])<1e-8)===i);if(uniq.length>=2)svg.append(node('line',{x1:X(uniq[0][0]),y1:Y(uniq[0][1]),x2:X(uniq[1][0]),y2:Y(uniq[1][1]),class:'system-line system-line-'+index}));}
+        for(const [x,y] of pair)svg.append(node('circle',{cx:X(x),cy:Y(y),r:5.5,class:'system-dot system-line-'+index}));
     }
     for (const [x, y] of points) svg.append(node('circle', { cx: X(x), cy: Y(y), r: 5.5, class: 'dot' }));
     if (interactive && onPoint) {

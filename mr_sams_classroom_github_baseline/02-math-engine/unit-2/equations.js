@@ -1,7 +1,10 @@
 /* Unit 2 foundations. Candidate pools are deterministic; never reorder published pools. */
 const UNIT2_TYPES=['oneStep','twoStep','distribute','combineTerms'];
 function isUnit2Problem(type){return UNIT2_TYPES.includes(type)}
+function unit2LegacyLength(type){return ({oneStep:1,twoStep:2,distribute:0,combineTerms:1})[type]}
+function unit2Flags(type,o){return o[unit2LegacyLength(type)]||0}
 function validateUnit2Options(type,o){
+ const flags=unit2Flags(type,o);if(!Number.isInteger(flags)||flags<0||flags>((type==='oneStep'||type==='twoStep')?7:1))throw Error('Invalid Unit 2 number settings.');
  if(type==='oneStep'&&!(o[0]>=1&&o[0]<=15)||type==='twoStep'&&(![1,2,3].includes(o[0])||![1,2,3].includes(o[1]))||type==='combineTerms'&&!(o[0]>=1&&o[0]<=15))throw Error('Select at least one option in each Unit 2 setting.');
 }
 function signedTerm(n,v=''){return (n<0?'−':'+')+' '+(v&&Math.abs(n)===1?'':Math.abs(n))+v}
@@ -18,8 +21,8 @@ function unit2Expression(p){
 function unit2Identity(p){return p.type+'|'+unit2Expression(p)}
 function unit2Pool(type,o){
  validateUnit2Options(type,o);
- const pool=[],seen=new Set();
- function push(p){p={type,...p};const k=unit2Identity(p);if(!seen.has(k)){seen.add(k);pool.push(p)}}
+ const pool=[],seen=new Set(),flags=unit2Flags(type,o);
+ function push(p){p={type,...p};if(flags&1&&!unit2Positive(p))return;if(flags&2&&!unit2Nice(p))return;if(flags&4)p.explain=true;const k=unit2Identity(p);if(!seen.has(k)){seen.add(k);pool.push(p)}}
  if(type==='oneStep'||type==='twoStep'){
  // Start with integer x, apply multiplication/division, then addition/subtraction.
  // Settings describe the inverse operation the student uses to solve, not generation.
@@ -57,7 +60,19 @@ function unit2Pool(type,o){
  }
  return pool;
 }
-function makeUnit2Problems(s,a){const pool=unit2Pool(activityType(a.id),a.options);if(a.count>pool.length)throw Error('Not enough unique Unit 2 questions.');return shuffle(rngFrom(s.seed),pool).slice(0,a.count)}
+function unit2Positive(p){
+ if(p.type==='oneStep'||p.type==='twoStep')return p.answer>0&&p.rhs>0&&(p.divide?p.answer/p.factor:p.answer*p.factor)>0;
+ if(p.type==='distribute')return p.a>0&&p.b>0&&p.c>0;
+ return p.terms.every(t=>t.n>0);
+}
+function unit2Nice(p){const base=p.divide?p.answer/p.factor:p.answer*p.factor;return [p.factor,p.offset,p.rhs,p.answer,base].every(n=>Math.abs(n)<10);}
+function unit2ExplanationSteps(p){
+ const steps=[];if(p.offset)steps.push({label:'Cancel the constant using:',operation:p.offset<0?'add':'subtract'});
+ if(p.factor!==1)steps.push({label:'Isolate x using:',operation:p.divide?'multiply':'divide'});
+ return steps;
+}
+const UNIT2_OPERATIONS=[['add','Addition'],['subtract','Subtraction'],['multiply','Multiplication'],['divide','Division']];
+function makeUnit2Problems(s,a){const pool=unit2Pool(activityType(a.id),a.options);if(a.count>pool.length)throw Error('Not enough unique Unit 2 questions for these number settings. Reduce the question count or broaden the settings.');return shuffle(rngFrom(s.seed),pool).slice(0,a.count)}
 function regenerateUnit2Question(s,problems,index,random=Math.random){
  const p=problems[index],a=s.activities.find(a=>a.id===p.activityId),pool=unit2Pool(p.type,a.options),used=new Set(problems.map(questionIdentity)),eligible=[];
  for(let i=0;i<pool.length;i++)if(!used.has(questionIdentity(pool[i])))eligible.push(i);
@@ -65,17 +80,17 @@ function regenerateUnit2Question(s,problems,index,random=Math.random){
  updated[index]=tagActivity(pool[c],a,null);return {settings:{...s,questionOverrides:{...s.questionOverrides,[s.questionOrder?.[index]??index]:c}},problems:updated};
 }
 function unit2Prompt(p){return (p.type==='distribute'?'Distribute: ':p.type==='combineTerms'?'Combine like terms: ':'Solve: ')+'<span class="unit2-expression">'+unit2Expression(p)+'</span>'}
-function unit2Instructions(p){return p.type==='combineTerms'?'Drag or select terms to group like terms, then enter the combined coefficient in each group.':p.type==='distribute'?'Multiply both terms inside the parentheses. Enter signed numbers in both boxes.':'Solve for x.'}
+function unit2Instructions(p){return p.type==='combineTerms'?'Drag or select terms to group like terms, then enter the combined coefficient in each group.':p.type==='distribute'?'Multiply both terms inside the parentheses.':p.explain?'Solve for x and select the operations used.':'Solve for x.'}
 function unit2Integer(raw){const t=String(raw??'').trim().replaceAll('−','-');return /^[+-]?\d+$/.test(t)?Number(t):NaN}
 function unit2AnswerCorrect(p,v){
- if(p.type==='oneStep'||p.type==='twoStep')return unit2Integer(v.answer)===p.answer;
+ if(p.type==='oneStep'||p.type==='twoStep')return unit2Integer(v.answer)===p.answer&&(!p.explain||unit2ExplanationSteps(p).every((step,i)=>v['explain'+i]===step.operation));
  if(p.type==='distribute')return unit2Integer(v.coefficient)===p.a*p.b&&unit2Integer(v.constant)===p.a*p.c;
  return p.terms.every((t,i)=>Number(v.placements?.[i])===p.groups.indexOf(t.v))&&p.groups.every((g,i)=>unit2Integer(v['sum'+i])===p.terms.filter(t=>t.v===g).reduce((sum,t)=>sum+t.n,0));
 }
 function unit2Combined(p){return p.groups.map(v=>({v,n:p.terms.filter(t=>t.v===v).reduce((s,t)=>s+t.n,0)}))}
 function unit2PrintResponse(p,key){
- if(p.type==='oneStep'||p.type==='twoStep')return '<div class="print-slope">x = '+(key?p.answer:'________')+'</div>';
- if(p.type==='distribute')return '<div class="print-slope">'+(key?firstTerm(p.a*p.b,'x')+' '+signedTerm(p.a*p.c):'________ x + (________)')+'</div>';
+ if(p.type==='oneStep'||p.type==='twoStep')return '<div class="print-slope">x = '+(key?p.answer:'________')+'</div>'+(p.explain?unit2ExplanationSteps(p).map((step,i)=>'<div class="print-unit2-explanation"><strong>'+(p.type==='twoStep'?'Step '+(i+1)+': ':'')+step.label+'</strong><div>'+ (key?UNIT2_OPERATIONS.find(op=>op[0]===step.operation)[1]:UNIT2_OPERATIONS.map(op=>'□ '+op[1]).join(' &nbsp; '))+'</div></div>').join(''):'');
+ if(p.type==='distribute')return '<div class="print-slope">'+(key?firstTerm(p.a*p.b,'x')+' '+signedTerm(p.a*p.c):'________ x <span class="print-unit2-sign">±</span> ________')+'</div>';
  const combined=unit2Combined(p);
  return '<div class="print-slope">'+(key?combined.map((t,i)=>i?signedTerm(t.n,t.v):firstTerm(t.n,t.v)).join(' '):combined.map(t=>'________'+t.v).join(' + '))+'</div>';
 }

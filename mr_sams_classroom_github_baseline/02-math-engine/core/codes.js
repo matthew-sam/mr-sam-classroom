@@ -264,27 +264,28 @@ function encodeTarget(s){
  validateTargetSettings(s);
  const extended=!!s.mastery || !!s.questionOrder;
  const configured=s.activities.some(a=>activityType(a.id)==='systemGraph'&&a.options.length);
- const b=[configured?4:s.skillOrder?3:extended?2:1,s.seed>>>24,(s.seed>>>16)&255,(s.seed>>>8)&255,s.seed&255,s.grid,s.ordering,'ABCN'.indexOf(s.warmupBucket),s.activities.length];
- for(const a of s.activities){b.push(TARGET_ACTIVITIES.findIndex(x=>x[0]===a.id),a.count);if(configured&&activityType(a.id)==='systemGraph')b.push(a.options.length);b.push(...a.options);}
+ const unit2Configured=s.activities.some(a=>isUnit2Problem(activityType(a.id))&&a.options.length>unit2LegacyLength(activityType(a.id)));
+ const b=[unit2Configured?5:configured?4:s.skillOrder?3:extended?2:1,s.seed>>>24,(s.seed>>>16)&255,(s.seed>>>8)&255,s.seed&255,s.grid,s.ordering,'ABCN'.indexOf(s.warmupBucket),s.activities.length];
+ for(const a of s.activities){b.push(TARGET_ACTIVITIES.findIndex(x=>x[0]===a.id),a.count);if((configured||unit2Configured)&&activityType(a.id)==='systemGraph'||unit2Configured&&isUnit2Problem(activityType(a.id)))b.push(a.options.length);b.push(...a.options);}
  const entries=Object.entries(s.questionOverrides||{});
  b.push(entries.length);
  for(const [slot,c] of entries){if(!Number.isInteger(+slot)||+slot<0||+slot>=40||!Number.isInteger(c)||c<0||c>0xffffff)throw Error('Invalid replacement.');b.push(+slot,c>>>16,(c>>>8)&255,c&255)}
- if(configured)b.push(s.skillOrder?1:0);
- if(extended||s.skillOrder||configured){b.push(s.mastery?1:0);const order=s.questionOrder||[];b.push(order.length,...order);}
+ if(configured||unit2Configured)b.push(s.skillOrder?1:0);
+ if(extended||s.skillOrder||configured||unit2Configured){b.push(s.mastery?1:0);const order=s.questionOrder||[];b.push(order.length,...order);}
  b.push(checksum(b));return 'LT'+bytesToCode(b);
 }
 function decodeTarget(raw){
  if(raw.length>700)throw Error('Invalid learning target code.');
  const {a}=codeToBytes(raw,true);
- if(a.length<11||![1,2,3,4].includes(a[0])||checksum(a.slice(0,-1))!==a.at(-1)||bytesToCode(a)!==raw)throw Error('Invalid learning target code.');
+ if(a.length<11||![1,2,3,4,5].includes(a[0])||checksum(a.slice(0,-1))!==a.at(-1)||bytesToCode(a)!==raw)throw Error('Invalid learning target code.');
  const s={version:9,seed:((a[1]<<24)|(a[2]<<16)|(a[3]<<8)|a[4])>>>0,grid:a[5],ordering:a[6],warmupBucket:'ABCN'[a[7]],activities:[]};
  let i=9;
- for(let j=0;j<a[8];j++){const entry=TARGET_ACTIVITIES[a[i++]],count=a[i++];if(!entry)throw Error('Invalid activity.');const n=entry[1]==='systemGraph'?(a[0]===4?a[i++]:0):TARGET_FIELDS[entry[1]].length;if(entry[1]==='systemGraph'&&![0,3,4].includes(n))throw Error('Invalid systems settings.');s.activities.push({id:entry[0],count,options:a.slice(i,i+n)});i+=n}
+ for(let j=0;j<a[8];j++){const entry=TARGET_ACTIVITIES[a[i++]],count=a[i++];if(!entry)throw Error('Invalid activity.');const n=entry[1]==='systemGraph'?(a[0]>=4?a[i++]:0):isUnit2Problem(entry[1])?(a[0]===5?a[i++]:unit2LegacyLength(entry[1])):TARGET_FIELDS[entry[1]].length;if(isUnit2Problem(entry[1])&&![unit2LegacyLength(entry[1]),unit2LegacyLength(entry[1])+1].includes(n))throw Error('Invalid Unit 2 settings.');if(entry[1]==='systemGraph'&&![0,3,4].includes(n))throw Error('Invalid systems settings.');s.activities.push({id:entry[0],count,options:a.slice(i,i+n)});i+=n}
  const n=a[i++];if(n>40||i+n*4>a.length-1)throw Error('Invalid learning target replacements.');
  if(n)s.questionOverrides={};
  for(let j=0;j<n;j++){const slot=a[i++],c=(a[i++]<<16)|(a[i++]<<8)|a[i++];if(slot>=40||Object.hasOwn(s.questionOverrides,slot))throw Error('Invalid replacement.');s.questionOverrides[slot]=c}
  if(a[0]===3)s.skillOrder=true;
- if(a[0]===4){const flag=a[i++];if(![0,1].includes(flag))throw Error('Invalid skill ordering flag.');if(flag)s.skillOrder=true;}
+ if(a[0]>=4){const flag=a[i++];if(![0,1].includes(flag))throw Error('Invalid skill ordering flag.');if(flag)s.skillOrder=true;}
  if(a[0]>=2){const flag=a[i++],len=a[i++];if(![0,1].includes(flag)||!Number.isInteger(len)||i+len!==a.length-1)throw Error('Invalid custom order.');if(flag)s.mastery=true;if(len)s.questionOrder=a.slice(i,i+len);i+=len;}
  if(i!==a.length-1)throw Error('Invalid learning target code length.');
  validate(s);makeProblems(s);return s;

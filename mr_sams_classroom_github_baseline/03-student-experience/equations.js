@@ -4,7 +4,7 @@ function renderUnit2Student(i,p){
  function changed(){a.feedback='';$('feedback'+i).textContent='';safeSave()}
  function input(name,label){return '<input type="text" inputmode="numeric" data-unit2-value="'+name+'" aria-label="'+label+'" autocomplete="off">'}
  if(p.type==='oneStep'||p.type==='twoStep')host.innerHTML='<div class="unit2-answer">x = '+input('answer','Solution for x')+'</div>';
- else if(p.type==='distribute')host.innerHTML='<div class="unit2-answer">'+input('coefficient','Coefficient of x')+' x + ('+input('constant','Signed constant')+')</div><div class="fraction-preview unit2-expanded-preview"></div><p class="hint unit2-hint">Type a minus sign inside the constant box for a negative number.</p>';
+ else if(p.type==='distribute')host.innerHTML='<div class="unit2-answer">'+input('coefficient','Coefficient of x')+' x <button type="button" class="unit2-sign-button" aria-label="Change constant sign">'+(String(v.constant??'').startsWith('-')||v.constantSign===-1?'−':'+')+'</button> '+input('constant','Constant magnitude')+'</div><div class="fraction-preview unit2-expanded-preview"></div>';
  else{
  const placements=v.placements&&typeof v.placements==='object'?v.placements:{};v.placements=placements;
  const selected=Number.isInteger(v.selectedTerm)?v.selectedTerm:-1;
@@ -22,8 +22,10 @@ function renderUnit2Student(i,p){
  zone.onclick=()=>{if(selected>=0)move(selected,k)};zone.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===zone&&selected>=0){e.preventDefault();move(selected,k)}};
  });
  }
+ if(p.explain){host.insertAdjacentHTML('beforeend','<div class="unit2-explanation">'+unit2ExplanationSteps(p).map((step,j)=>'<div class="unit2-explain-step"><strong>'+(p.type==='twoStep'?'Step '+(j+1)+': ':'')+step.label+'</strong><div class="unit2-operation-options">'+UNIT2_OPERATIONS.map(([op,label])=>'<button type="button" class="subbtn" data-explain-step="'+j+'" data-operation="'+op+'" aria-pressed="'+(v['explain'+j]===op)+'">'+label+'</button>').join('')+'</div></div>').join('')+'</div>');host.querySelectorAll('[data-explain-step]').forEach(b=>b.onclick=()=>{v['explain'+b.dataset.explainStep]=b.dataset.operation;changed();host.querySelectorAll('[data-explain-step="'+b.dataset.explainStep+'"]').forEach(e=>e.setAttribute('aria-pressed',String(e===b)))});}
  function updateExpandedPreview(){const el=host.querySelector('.unit2-expanded-preview');if(!el)return;const n=unit2Integer(v.coefficient),c=unit2Integer(v.constant);el.textContent=Number.isFinite(n)&&Number.isFinite(c)?'→ '+firstTerm(n,'x')+' '+signedTerm(c):''}
- host.querySelectorAll('[data-unit2-value]').forEach(el=>{const k=el.dataset.unit2Value;el.value=v[k]??'';el.oninput=()=>{v[k]=el.value;changed();updateExpandedPreview()}});updateExpandedPreview();
+ host.querySelectorAll('[data-unit2-value]').forEach(el=>{const k=el.dataset.unit2Value;el.value=k==='constant'?String(v[k]??'').replace(/^[-−+]/,''):v[k]??'';el.oninput=()=>{if(k==='constant'){const raw=el.value.trim().replaceAll('−','-');const sign=raw.startsWith('-')?-1:raw.startsWith('+')?1:v.constantSign===-1||String(v.constant??'').startsWith('-')?-1:1;v.constantSign=sign;el.value=raw.replace(/^[-+]/,'');v[k]=el.value?(sign===-1?'-':'')+el.value:'';host.querySelector('.unit2-sign-button').textContent=sign===-1?'−':'+';}else v[k]=el.value;changed();updateExpandedPreview()}});
+ const signButton=host.querySelector('.unit2-sign-button');if(signButton)signButton.onclick=()=>{const sign=signButton.textContent==='−'?1:-1;v.constantSign=sign;const magnitude=String(v.constant??'').replace(/^[-−+]/,'');v.constant=magnitude?(sign===-1?'-':'')+magnitude:'';signButton.textContent=sign===-1?'−':'+';changed();updateExpandedPreview()};updateExpandedPreview();
 }
 function checkUnit2Student(i){
  const a=studentAnswers[i],p=studentProblems[i],correct=unit2AnswerCorrect(p,a.values);a.feedback=correct?'Correct! Great work.':'Not quite. Check your work and try again.';const el=$('feedback'+i);el.textContent=a.feedback;el.className='feedback '+(correct?'good':'bad');

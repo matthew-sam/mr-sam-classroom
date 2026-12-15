@@ -73,7 +73,7 @@ function renderPrint(key) {
             card.append(label);
 
             if (p.type==='systemGraph') {
-                card.append(makeGrid(current.settings.grid,{print:true,systemLines:key?p.lines.map(l=>validPoints(l,current.settings.grid).slice(0,2)):[]}));
+                card.append(makeGrid(current.settings.grid,{print:true,systemLines:key?p.lines.map(l=>systemLinePoints(l,current.settings.grid).slice(0,2)):[]}));
                 const answer=document.createElement('div');answer.className='print-slope';answer.innerHTML='Solution: ('+(key?p.solution[0]:'________')+', '+(key?p.solution[1]:'________')+')';card.append(answer);
             }
             else if (p.type.startsWith('connect')) {

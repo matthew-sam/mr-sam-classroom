@@ -4,7 +4,7 @@ function renderUnit2Student(i,p){
  function changed(){a.feedback='';$('feedback'+i).textContent='';safeSave()}
  function input(name,label){return '<input type="text" inputmode="numeric" data-unit2-value="'+name+'" aria-label="'+label+'" autocomplete="off">'}
  if(p.type==='oneStep'||p.type==='twoStep')host.innerHTML='<div class="unit2-answer">x = '+input('answer','Solution for x')+'</div>';
- else if(p.type==='distribute')host.innerHTML='<div class="unit2-answer">'+input('coefficient','Coefficient of x')+' x <span class="unit2-sign">'+(String(v.constant||'').trim().match(/^[-−]/)?'−':'+')+'</span> '+input('constant','Signed constant')+'</div><p class="hint unit2-hint">Type a minus sign inside the constant box for a negative number.</p>';
+ else if(p.type==='distribute')host.innerHTML='<div class="unit2-answer">'+input('coefficient','Coefficient of x')+' x + ('+input('constant','Signed constant')+')</div><div class="fraction-preview unit2-expanded-preview"></div><p class="hint unit2-hint">Type a minus sign inside the constant box for a negative number.</p>';
  else{
  const placements=v.placements&&typeof v.placements==='object'?v.placements:{};v.placements=placements;
  const selected=Number.isInteger(v.selectedTerm)?v.selectedTerm:-1;
@@ -22,7 +22,8 @@ function renderUnit2Student(i,p){
  zone.onclick=()=>{if(selected>=0)move(selected,k)};zone.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===zone&&selected>=0){e.preventDefault();move(selected,k)}};
  });
  }
- host.querySelectorAll('[data-unit2-value]').forEach(el=>{const k=el.dataset.unit2Value;el.value=v[k]??'';el.oninput=()=>{v[k]=el.value;changed();if(k==='constant'){const sign=host.querySelector('.unit2-sign');if(sign)sign.textContent=/^[-−]/.test(el.value.trim())?'−':'+'}}});
+ function updateExpandedPreview(){const el=host.querySelector('.unit2-expanded-preview');if(!el)return;const n=unit2Integer(v.coefficient),c=unit2Integer(v.constant);el.textContent=Number.isFinite(n)&&Number.isFinite(c)?'→ '+firstTerm(n,'x')+' '+signedTerm(c):''}
+ host.querySelectorAll('[data-unit2-value]').forEach(el=>{const k=el.dataset.unit2Value;el.value=v[k]??'';el.oninput=()=>{v[k]=el.value;changed();updateExpandedPreview()}});updateExpandedPreview();
 }
 function checkUnit2Student(i){
  const a=studentAnswers[i],p=studentProblems[i],correct=unit2AnswerCorrect(p,a.values);a.feedback=correct?'Correct! Great work.':'Not quite. Check your work and try again.';const el=$('feedback'+i);el.textContent=a.feedback;el.className='feedback '+(correct?'good':'bad');

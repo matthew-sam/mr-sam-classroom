@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),path=require('path'),root=path.resolve(__dirname,'..');
-const names=['shared/math.js','02-math-engine/unit-4/tables.js','02-math-engine/unit-4/slope.js','02-math-engine/unit-4/connections-generator.js','02-math-engine/unit-4/slope-generator.js','02-math-engine/unit-4/plotting-generator.js','02-math-engine/unit-4/worksheet-generator.js','02-math-engine/core/codes.js'];
+const names=['shared/math.js','02-math-engine/unit-4/tables.js','02-math-engine/unit-4/slope.js','02-math-engine/unit-4/connections-generator.js','02-math-engine/unit-4/slope-generator.js','02-math-engine/unit-4/plotting-generator.js','02-math-engine/unit-2/equations.js','02-math-engine/unit-5/systems.js','02-math-engine/unit-4/worksheet-generator.js','02-math-engine/core/codes.js'];
 const context=vm.createContext({console});
 vm.runInContext(names.map(n=>fs.readFileSync(path.join(root,n),'utf8')).join('\n')+`
 const targets=['U4-LT01','U4-LT02','U4-LT03','U4-LT04','U4-LT05'];

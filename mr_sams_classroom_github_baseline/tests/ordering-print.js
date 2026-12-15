@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),path=require('path');
 const root=path.resolve(__dirname,'..');
-const paths=['shared/math.js','02-math-engine/unit-4/tables.js','02-math-engine/unit-4/slope.js','02-math-engine/unit-4/connections-generator.js','02-math-engine/unit-4/slope-generator.js','02-math-engine/unit-4/plotting-generator.js','02-math-engine/unit-4/worksheet-generator.js','02-math-engine/core/codes.js','shared/skill-registry.js','04-printing/printing.js'];
+const paths=['shared/math.js','02-math-engine/unit-4/tables.js','02-math-engine/unit-4/slope.js','02-math-engine/unit-4/connections-generator.js','02-math-engine/unit-4/slope-generator.js','02-math-engine/unit-4/plotting-generator.js','02-math-engine/unit-2/equations.js','02-math-engine/unit-5/systems.js','02-math-engine/unit-4/worksheet-generator.js','02-math-engine/core/codes.js','shared/skill-registry.js','04-printing/printing.js'];
 const ctx=vm.createContext({console});
 vm.runInContext(paths.map(p=>fs.readFileSync(root+'/'+p,'utf8')).join('\n').replace(/\$\('printBlank'\)\.onclick[^\n]*\n\$\('printKey'\)\.onclick[^\n]*/,''),ctx);
 vm.runInContext(`

@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm');
 const root=require('path').resolve(__dirname,'..');
-const paths=['shared/math.js','02-math-engine/unit-4/tables.js','02-math-engine/unit-4/slope.js','02-math-engine/unit-4/connections-generator.js','02-math-engine/unit-4/slope-generator.js','02-math-engine/unit-4/plotting-generator.js','02-math-engine/unit-4/worksheet-generator.js','02-math-engine/core/codes.js'];
+const paths=['shared/math.js','02-math-engine/unit-4/tables.js','02-math-engine/unit-4/slope.js','02-math-engine/unit-4/connections-generator.js','02-math-engine/unit-4/slope-generator.js','02-math-engine/unit-4/plotting-generator.js','02-math-engine/unit-2/equations.js','02-math-engine/unit-5/systems.js','02-math-engine/unit-4/worksheet-generator.js','02-math-engine/core/codes.js'];
 const code=paths.map(p=>fs.readFileSync(root+'/'+p,'utf8')).join('\n');
 const cx=vm.createContext({console,Math,Number,Array,Map,Set,Error});
 vm.runInContext(code,cx);

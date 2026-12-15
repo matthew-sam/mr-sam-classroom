@@ -22,11 +22,13 @@ for(const [i,target] of curriculum.learningTargets.entries()){
  for(const criterion of target.criteria)if(!html.includes('data-criterion-id="'+criterion.id+'"'))throw Error('Missing criterion '+criterion.id);
  for(const id of target.relatedSkills)if(!map.includes(id))throw Error('Unknown related skill '+id);
 }
-const activities=[...html.matchAll(/data-activity-id="([^"]+)"/g)].map(m=>m[1]);if(activities.length!==14||new Set(activities).size!==14)throw Error("Expected 14 distinct target activities");
-console.log('CURRICULUM PASS: five targets and fourteen independent activity placements');
+const activities=[...html.matchAll(/data-activity-id="([^"]+)"/g)].map(m=>m[1]);if(activities.length!==18||new Set(activities).size!==18)throw Error("Expected 18 distinct target activities");
+console.log('CURRICULUM PASS: five targets and eighteen independent activity placements');
 
 if(html.indexOf('id="ordering"')>html.indexOf('<section class="unit-navigation">'))throw Error('Question order must be worksheet-wide');
 
 const misc=html.slice(html.indexOf('id="miscSkillsPanel"'),html.indexOf('Unit 5 — Systems of Equations'));if(JSON.stringify([...misc.matchAll(/data-skill-id="([^"]+)"/g)].map(m=>m[1]))!==JSON.stringify(curriculum.miscSkills))throw Error('Misc placement');
 
 if(!activities.includes('U5-LT02-S01'))throw Error('Missing systems activity');
+
+const u2=vm.runInContext('CURRICULUM_REGISTRY.U2',ctx);if(u2.learningTargets.length!==2||u2.learningTargets[1].id!=='U2-LT02'||u2.learningTargets[0].skills.length!==4)throw Error('Unit 2 registry');

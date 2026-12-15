@@ -72,7 +72,11 @@ function renderPrint(key) {
             label.innerHTML = printProblemPrompt(p, i);
             card.append(label);
 
-            if (p.type==='systemGraph') {
+            if(isUnit2Problem(p.type)){
+                const response=document.createElement('div');response.innerHTML=unit2PrintResponse(p,key);card.append(response);
+                const space=document.createElement('div');space.className='print-workspace';card.append(space);
+            }
+            else if (p.type==='systemGraph') {
                 card.append(makeGrid(current.settings.grid,{print:true,systemLines:key?p.lines.map(l=>systemLinePoints(l,current.settings.grid).slice(0,2)):[]}));
                 const answer=document.createElement('div');answer.className='print-slope';answer.innerHTML=key?'Solution: '+systemSolutionLabel(p):'Solution: (________, ________)<div class="print-system-options">□ No solution &nbsp; □ Infinitely many solutions</div>';card.append(answer);
             }

@@ -1,0 +1,81 @@
+/* Unit 2 foundations. Candidate pools are deterministic; never reorder published pools. */
+const UNIT2_TYPES=['oneStep','twoStep','distribute','combineTerms'];
+function isUnit2Problem(type){return UNIT2_TYPES.includes(type)}
+function validateUnit2Options(type,o){
+ if(type==='oneStep'&&!(o[0]>=1&&o[0]<=15)||type==='twoStep'&&(![1,2,3].includes(o[0])||![1,2,3].includes(o[1]))||type==='combineTerms'&&!(o[0]>=1&&o[0]<=15))throw Error('Select at least one option in each Unit 2 setting.');
+}
+function signedTerm(n,v=''){return (n<0?'−':'+')+' '+(v&&Math.abs(n)===1?'':Math.abs(n))+v}
+function firstTerm(n,v=''){return (n<0?'−':'')+(v&&Math.abs(n)===1?'':Math.abs(n))+v}
+function unit2Fraction(n){return '<span class="fraction"><span class="numerator">x</span><span class="denominator">'+n+'</span></span>'}
+function unit2Expression(p){
+ if(p.type==='oneStep'||p.type==='twoStep'){
+ const lhs=p.factor===1?'x':p.divide?unit2Fraction(p.factor):p.factor+'x';
+ return lhs+(p.offset?' '+signedTerm(p.offset):'')+' = '+p.rhs;
+ }
+ if(p.type==='distribute')return p.a+'('+firstTerm(p.b,'x')+' '+signedTerm(p.c)+')';
+ return p.terms.map((t,i)=>i?signedTerm(t.n,t.v):firstTerm(t.n,t.v)).join(' ');
+}
+function unit2Identity(p){return p.type+'|'+unit2Expression(p)}
+function unit2Pool(type,o){
+ validateUnit2Options(type,o);
+ const pool=[],seen=new Set();
+ function push(p){p={type,...p};const k=unit2Identity(p);if(!seen.has(k)){seen.add(k);pool.push(p)}}
+ if(type==='oneStep'||type==='twoStep'){
+ // Start with integer x, apply multiplication/division, then addition/subtraction.
+ // Settings describe the inverse operation the student uses to solve, not generation.
+ const addOps=type==='oneStep'?[1,2].filter(b=>o[0]&b):[1,2].filter(b=>o[0]&b);
+ const mulOps=type==='oneStep'?[4,8].filter(b=>o[0]&b):[1,2].filter(b=>o[1]&b).map(b=>b===1?4:8);
+ for(let x=-10;x<=10;x++){
+ if(type==='oneStep')for(const op of addOps)for(let k=1;k<=10;k++){
+ const offset=op===1?-k:k;push({factor:1,divide:false,offset,rhs:x+offset,answer:x});
+ }
+ for(const op of mulOps)for(let k=2;k<=10;k++){
+ // Solve by multiplying => x/k; solve by dividing => kx.
+ const divide=op===4;if(divide&&x%k)continue;
+ const base=divide?x/k:k*x;
+ if(type==='oneStep')push({factor:k,divide,offset:0,rhs:base,answer:x});
+ else for(const a of addOps)for(let c=1;c<=10;c++){
+ const offset=a===1?-c:c;push({factor:k,divide,offset,rhs:base+offset,answer:x});
+ }
+ }
+ }
+ }else if(type==='distribute'){
+ for(let a=2;a<=10;a++)for(let b=-10;b<=10;b++)if(b)for(let c=-10;c<=10;c++)if(c)push({a,b,c});
+ }else{
+ // Each selected category is eligible, not compulsory on every question.
+ // Use 2-3 groups and at least two terms per group, with nonzero combined coefficients.
+ const selected=[];if(o[0]&1)selected.push('');if(o[0]&2)selected.push('x');if(o[0]&4)selected.push('y');
+ const rng=rngFrom(0x2c04+o[0]);const randLetters=['a','b','c','m','n','p','r','t','z'];
+ for(let k=0;k<1800;k++){
+ const groups=selected.slice();if(o[0]&8)groups.push(randLetters[randint(rng,0,randLetters.length-1)]);
+ shuffle(rng,groups);groups.splice(Math.min(groups.length,randint(rng,1,3)));
+ const terms=[];for(const v of groups){
+ let a=randint(rng,1,10)*(randint(rng,0,1)?1:-1),b=randint(rng,1,10)*(randint(rng,0,1)?1:-1);
+ if(a+b===0)b=-b;terms.push({n:a,v},{n:b,v});
+ }shuffle(rng,terms);push({terms,groups:[...groups].sort((a,b)=>a===''?1:b===''?-1:a.localeCompare(b))});
+ }
+ }
+ return pool;
+}
+function makeUnit2Problems(s,a){const pool=unit2Pool(activityType(a.id),a.options);if(a.count>pool.length)throw Error('Not enough unique Unit 2 questions.');return shuffle(rngFrom(s.seed),pool).slice(0,a.count)}
+function regenerateUnit2Question(s,problems,index,random=Math.random){
+ const p=problems[index],a=s.activities.find(a=>a.id===p.activityId),pool=unit2Pool(p.type,a.options),used=new Set(problems.map(questionIdentity)),eligible=[];
+ for(let i=0;i<pool.length;i++)if(!used.has(questionIdentity(pool[i])))eligible.push(i);
+ if(!eligible.length)throw Error('No other unique question fits.');const c=eligible[Math.floor(random()*eligible.length)],updated=problems.slice();
+ updated[index]=tagActivity(pool[c],a,null);return {settings:{...s,questionOverrides:{...s.questionOverrides,[s.questionOrder?.[index]??index]:c}},problems:updated};
+}
+function unit2Prompt(p){return (p.type==='distribute'?'Distribute: ':p.type==='combineTerms'?'Combine like terms: ':'Solve: ')+'<span class="unit2-expression">'+unit2Expression(p)+'</span>'}
+function unit2Instructions(p){return p.type==='combineTerms'?'Drag or select terms to group like terms, then enter the combined coefficient in each group.':p.type==='distribute'?'Multiply both terms inside the parentheses. Enter signed numbers in both boxes.':'Solve for x.'}
+function unit2Integer(raw){const t=String(raw??'').trim().replaceAll('−','-');return /^[+-]?\d+$/.test(t)?Number(t):NaN}
+function unit2AnswerCorrect(p,v){
+ if(p.type==='oneStep'||p.type==='twoStep')return unit2Integer(v.answer)===p.answer;
+ if(p.type==='distribute')return unit2Integer(v.coefficient)===p.a*p.b&&unit2Integer(v.constant)===p.a*p.c;
+ return p.terms.every((t,i)=>Number(v.placements?.[i])===p.groups.indexOf(t.v))&&p.groups.every((g,i)=>unit2Integer(v['sum'+i])===p.terms.filter(t=>t.v===g).reduce((sum,t)=>sum+t.n,0));
+}
+function unit2Combined(p){return p.groups.map(v=>({v,n:p.terms.filter(t=>t.v===v).reduce((s,t)=>s+t.n,0)}))}
+function unit2PrintResponse(p,key){
+ if(p.type==='oneStep'||p.type==='twoStep')return '<div class="print-slope">x = '+(key?p.answer:'________')+'</div>';
+ if(p.type==='distribute')return '<div class="print-slope">'+(key?firstTerm(p.a*p.b,'x')+' '+signedTerm(p.a*p.c):'________ x + (________)')+'</div>';
+ const combined=unit2Combined(p);
+ return '<div class="print-slope">'+(key?combined.map((t,i)=>i?signedTerm(t.n,t.v):firstTerm(t.n,t.v)).join(' '):combined.map(t=>'________'+t.v).join(' + '))+'</div>';
+}

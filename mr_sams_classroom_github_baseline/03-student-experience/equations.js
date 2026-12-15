@@ -1,0 +1,29 @@
+/* Unit 2 response UI. Sorting supports drag/drop and click-to-place for touch and keyboard. */
+function renderUnit2Student(i,p){
+ const a=studentAnswers[i],host=$('graph'+i),v=a.values;
+ function changed(){a.feedback='';$('feedback'+i).textContent='';safeSave()}
+ function input(name,label){return '<input type="text" inputmode="numeric" data-unit2-value="'+name+'" aria-label="'+label+'" autocomplete="off">'}
+ if(p.type==='oneStep'||p.type==='twoStep')host.innerHTML='<div class="unit2-answer">x = '+input('answer','Solution for x')+'</div>';
+ else if(p.type==='distribute')host.innerHTML='<div class="unit2-answer">'+input('coefficient','Coefficient of x')+' x <span class="unit2-sign">'+(String(v.constant||'').trim().match(/^[-−]/)?'−':'+')+'</span> '+input('constant','Signed constant')+'</div><p class="hint unit2-hint">Type a minus sign inside the constant box for a negative number.</p>';
+ else{
+ const placements=v.placements&&typeof v.placements==='object'?v.placements:{};v.placements=placements;
+ const selected=Number.isInteger(v.selectedTerm)?v.selectedTerm:-1;
+ const tile=(t,j)=>'<button type="button" draggable="true" class="term-tile'+(selected===j?' selected':'')+'" data-term="'+j+'" aria-pressed="'+(selected===j)+'">'+firstTerm(t.n,t.v)+'</button>';
+ const available=p.terms.map((t,j)=>placements[j]===undefined?tile(t,j):'').join('');
+ host.innerHTML='<div class="term-bank" data-zone="-1" tabindex="0" role="group" aria-label="Unsorted terms">'+(available||'<span class="muted">All terms placed</span>')+'</div><div class="term-groups">'+p.groups.map((g,k)=> (k?'<span class="term-plus">+</span>':'')+'<div class="term-group"><div class="term-zone" data-zone="'+k+'" tabindex="0" role="button" aria-label="Place '+(g?g+' terms':'constants')+' here"><strong>'+(g?g+' terms':'Constants')+'</strong><div class="term-tiles">'+p.terms.map((t,j)=>placements[j]===k?tile(t,j):'').join('')+'</div></div><div class="term-total">'+input('sum'+k,g?'Combined coefficient of '+g:'Combined constant')+g+'</div></div>').join('')+'</div><p class="hint unit2-hint">Drag terms into groups, or select a term and click a group. Drag back to the bank to change your answer.</p>';
+ function move(j,k){if(!Number.isInteger(j)||j<0||j>=p.terms.length||k<-1||k>=p.groups.length)return;if(k===-1)delete placements[j];else placements[j]=k;v.selectedTerm=-1;changed();renderUnit2Student(i,p)}
+ host.querySelectorAll('[data-term]').forEach(b=>{
+ b.ondragstart=e=>{e.dataTransfer.setData('text/plain',b.dataset.term);e.dataTransfer.effectAllowed='move'};
+ b.onclick=e=>{e.stopPropagation();const j=Number(b.dataset.term);v.selectedTerm=selected===j?-1:j;safeSave();renderUnit2Student(i,p)};
+ });
+ host.querySelectorAll('[data-zone]').forEach(zone=>{
+ const k=Number(zone.dataset.zone);zone.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='move';zone.classList.add('drag-over')};
+ zone.ondragleave=()=>zone.classList.remove('drag-over');zone.ondrop=e=>{e.preventDefault();e.stopPropagation();zone.classList.remove('drag-over');const raw=e.dataTransfer.getData('text/plain');if(/^\d+$/.test(raw))move(Number(raw),k)};
+ zone.onclick=()=>{if(selected>=0)move(selected,k)};zone.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===zone&&selected>=0){e.preventDefault();move(selected,k)}};
+ });
+ }
+ host.querySelectorAll('[data-unit2-value]').forEach(el=>{const k=el.dataset.unit2Value;el.value=v[k]??'';el.oninput=()=>{v[k]=el.value;changed();if(k==='constant'){const sign=host.querySelector('.unit2-sign');if(sign)sign.textContent=/^[-−]/.test(el.value.trim())?'−':'+'}}});
+}
+function checkUnit2Student(i){
+ const a=studentAnswers[i],p=studentProblems[i],correct=unit2AnswerCorrect(p,a.values);a.feedback=correct?'Correct! Great work.':'Not quite. Check your work and try again.';const el=$('feedback'+i);el.textContent=a.feedback;el.className='feedback '+(correct?'good':'bad');
+}

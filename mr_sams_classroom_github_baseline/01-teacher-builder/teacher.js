@@ -127,6 +127,7 @@ function slopeResponse(p, { print = false, key = false } = {}) {
     ((mask & 4) ? equationFields(p) : '') + '</div>';
 }
 function problemPrompt(p) {
+    if(isUnit2Problem(p.type))return unit2Prompt(p);
     if(p.type==='systemGraph')return systemPrompt(p);
     if (p.type === 'plotPairs') return 'Graph the four ordered pairs from the table.';
     if (p.askMask===4 && !p.undefinedSlope && p.type==='slopeTable') return 'Write the equation from the table.';
@@ -200,7 +201,7 @@ $('generate').onclick = () => {
 };
 function targetControls(){return [...document.querySelectorAll('.worksheet-config input[type=checkbox], .worksheet-config input[type=number]')]}
 function saveTargetControls(){try{localStorage.setItem('mrsam-target-settings-v2',JSON.stringify({skillRanks:readSkillRanks(),controls:targetControls().map(e=>e.type==='checkbox'?e.checked:e.value),grid:document.querySelector('input[name="gridSizeChoice"]:checked').value,ordering:$('ordering').value,warmup:$('warmupBucket').value}))}catch(e){}}
-try{const saved=JSON.parse(localStorage.getItem('mrsam-target-settings-v2'));if(saved&&saved.controls.length===targetControls().length-3)saved.controls.push(true,false,false);if(saved&&saved.controls.length===targetControls().length-14)saved.controls.push(true,true,true,true,false,false,true,true,true,true,true,true,false,false);if(saved&&saved.controls.length===targetControls().length-15)saved.controls.push('0',true,true,true,true,false,false,true,true,true,true,true,true,false,false);if(saved&&saved.controls.length===targetControls().length){targetControls().forEach((e,i)=>{if(e.type==='checkbox')e.checked=saved.controls[i];else e.value=saved.controls[i]});document.querySelector('input[name="gridSizeChoice"][value="'+saved.grid+'"]').checked=true;$('ordering').value=saved.ordering;$('warmupBucket').value=saved.warmup}}catch(e){}
+try{const saved=JSON.parse(localStorage.getItem('mrsam-target-settings-v2'));if(saved&&[0,3,14,15].includes(targetControls().length-saved.controls.length-16))saved.controls.unshift(...["0",true,true,true,true,"0",true,true,true,true,"0","0",true,true,true,true]);if(saved&&saved.controls.length===targetControls().length-3)saved.controls.push(true,false,false);if(saved&&saved.controls.length===targetControls().length-14)saved.controls.push(true,true,true,true,false,false,true,true,true,true,true,true,false,false);if(saved&&saved.controls.length===targetControls().length-15)saved.controls.push('0',true,true,true,true,false,false,true,true,true,true,true,true,false,false);if(saved&&saved.controls.length===targetControls().length){targetControls().forEach((e,i)=>{if(e.type==='checkbox')e.checked=saved.controls[i];else e.value=saved.controls[i]});document.querySelector('input[name="gridSizeChoice"][value="'+saved.grid+'"]').checked=true;$('ordering').value=saved.ordering;$('warmupBucket').value=saved.warmup}}catch(e){}
 $('clearSettings').onclick=()=>{
  targetControls().forEach(e=>{if(e.type==='checkbox')e.checked=false;else e.value=0});
  $('ordering').value='0';$('compactPreview').hidden=true;current=null;$('publishArea').style.display='none';$('teacherError').textContent='';$('summary').textContent='No worksheet yet';$('teacherContent').innerHTML='<div class="empty">Generate a worksheet to see your equations here.</div>';resetSkillRanks();refreshSkillRanks();saveTargetControls();
@@ -269,7 +270,7 @@ $('practiceMode').onclick=()=>setTeacherWorkspace(false);
 $('masteryMode').onclick=()=>setTeacherWorkspace(true);
 for(const t of Object.values(CURRICULUM_REGISTRY).sort((a,b)=>Number(a.id.slice(1))-Number(b.id.slice(1))).flatMap(u=>u.learningTargets)){
  const row=document.createElement('label');row.className='mastery-target';
- const input=document.createElement('input');input.type='checkbox';input.value=t.id;input.disabled=!t.skills.length;input.checked=!input.disabled;
+ const input=document.createElement('input');input.type='checkbox';input.value=t.id;input.disabled=!t.skills.length||t.id==='U2-LT01';input.checked=!input.disabled;
  const title=document.createElement('span');title.textContent=learningTargetInfo(t.id).label+' — '+t.title;
  const count=document.createElement('small');count.textContent=input.disabled?'Coming later':'3 questions';row.append(input,title,count);$('masteryTargets').append(row);
 }

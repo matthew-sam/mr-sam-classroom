@@ -22,8 +22,8 @@ for(const [i,target] of curriculum.learningTargets.entries()){
  for(const criterion of target.criteria)if(!html.includes('data-criterion-id="'+criterion.id+'"'))throw Error('Missing criterion '+criterion.id);
  for(const id of target.relatedSkills)if(!map.includes(id))throw Error('Unknown related skill '+id);
 }
-const activities=[...html.matchAll(/data-activity-id="([^"]+)"/g)].map(m=>m[1]);if(activities.length!==18||new Set(activities).size!==18)throw Error("Expected 18 distinct target activities");
-console.log('CURRICULUM PASS: five targets and eighteen independent activity placements');
+const activities=[...html.matchAll(/data-activity-id="([^"]+)"/g)].map(m=>m[1]);if(activities.length!==20||new Set(activities).size!==20)throw Error("Expected 20 distinct target activities");
+console.log('CURRICULUM PASS: five targets and twenty independent activity placements');
 
 if(html.indexOf('id="ordering"')>html.indexOf('<section class="unit-navigation">'))throw Error('Question order must be worksheet-wide');
 

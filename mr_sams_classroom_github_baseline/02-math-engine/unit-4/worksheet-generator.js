@@ -78,6 +78,7 @@ function questionCandidatePool(s, type) {
     throw Error('Unsupported question type.');
 }
 function questionIdentity(p) {
+    if(isInequalityProblem(p.type))return inequalityIdentity(p);
     if(isUnit2Problem(p.type))return unit2Identity(p);
     if(p.type==='systemGraph')return 'systemGraph|'+p.lines.map(l=>l.verticalX!==undefined?'x='+l.verticalX:[l.n,l.d,l.b].join('/')).sort().join('|');
     const line = p.verticalX !== undefined ? 'x='+p.verticalX : p.undefinedSlope ? 'x='+(p.x ?? p.pts?.[0]?.[0] ?? p.xs?.[0]) : [p.n ?? p.rate,p.d ?? 1,p.b].join('/');
@@ -164,10 +165,10 @@ const TARGET_ACTIVITIES = [
  ['U4-LT04-S09','connectGraph'],['U4-LT04-S07','slopeGraph'],
  ['U4-LT05-S01','extend'],['U4-LT05-S08','connectTable'],['U4-LT05-S05','slopeTable'],['U4-LT05-S06','slopePoints'],
  ['U4-LT99-S02','outputs'],['U4-LT99-S04','plotPairs'],['U4-LT99-S01','extend'],['U5-LT02-S01','systemGraph'],
- ['U2-LT01-S01','oneStep'], ['U2-LT01-S02','twoStep'], ['U2-LT01-S03','distribute'], ['U2-LT01-S04','combineTerms']
+ ['U2-LT01-S01','oneStep'], ['U2-LT01-S02','twoStep'], ['U2-LT01-S03','distribute'], ['U2-LT01-S04','combineTerms'],['U6-LT01-S01','oneInequality'],['U6-LT01-S02','twoInequality']
 ];
 const CONNECTION_FIELDS=['mask','graphBMask','connectLayout','connectZeroCenter'];
-const TARGET_FIELDS={oneStep:['oneOperationMask','unit2Flags'],twoStep:['twoFirstMask','twoSecondMask','unit2Flags'],distribute:['unit2Flags'],combineTerms:['combineMask','unit2Flags'],systemGraph:['mask','graphBMask','graphDirectionMask','systemSolutionMask'],graph:['mask','graphBMask','graphDirectionMask'],extend:['extendSlopeMask','extendBMask','extendLayout'],outputs:['outputsSlopeMask','outputsBMask','outputsXMask','formMask','outputsLayout'],plotPairs:['plotLayoutMask'],slopeTable:['slopeTableMask','slopeTableAsk','slopeTableLayout'],slopePoints:['slopePointsMask','slopePointsAsk','twoPointAid'],slopeGraph:['slopeGraphMask','slopeGraphAsk'],connectTable:CONNECTION_FIELDS,connectGraph:CONNECTION_FIELDS,connectEquation:CONNECTION_FIELDS};
+const TARGET_FIELDS={oneInequality:['oneOperationMask','unit2Flags','inequalitySymbolMask','inequalityFlags'],twoInequality:['twoFirstMask','twoSecondMask','unit2Flags','inequalitySymbolMask','inequalityFlags'],oneStep:['oneOperationMask','unit2Flags'],twoStep:['twoFirstMask','twoSecondMask','unit2Flags'],distribute:['unit2Flags'],combineTerms:['combineMask','unit2Flags'],systemGraph:['mask','graphBMask','graphDirectionMask','systemSolutionMask'],graph:['mask','graphBMask','graphDirectionMask'],extend:['extendSlopeMask','extendBMask','extendLayout'],outputs:['outputsSlopeMask','outputsBMask','outputsXMask','formMask','outputsLayout'],plotPairs:['plotLayoutMask'],slopeTable:['slopeTableMask','slopeTableAsk','slopeTableLayout'],slopePoints:['slopePointsMask','slopePointsAsk','twoPointAid'],slopeGraph:['slopeGraphMask','slopeGraphAsk'],connectTable:CONNECTION_FIELDS,connectGraph:CONNECTION_FIELDS,connectEquation:CONNECTION_FIELDS};
 function activityType(id){return TARGET_ACTIVITIES.find(a=>a[0]===id)?.[1]}
 function activitySettings(s,a){
  const type=activityType(a.id), v={version:8,connectTableCount:0,connectGraphCount:0,connectEquationCount:0,connectLayout:0,askMask:1,graphDirection:0,plotCount:4,plotLayout:0,slopeUndefined:false,slopeTableCount:4,slopePointsCount:4,slopeGraphCount:4,slopeMask:7,slopeTableLayout:0,twoPointAid:true,graphCount:4,extendCount:4,outputsCount:4,mask:7,intercepts:0,grid:10,ordering:0,extendLayout:0,outputsLayout:0,extendRateMin:-10,extendRateMax:10,extendBMin:-10,extendBMax:10,outputsRateMin:-10,outputsRateMax:10,outputsBMin:-10,outputsBMax:10,outputsXMode:0,formMask:7,seed:12345,extendSlopeMask:15,extendBMask:7,outputsSlopeMask:15,outputsBMask:7,outputsXMask:15,graphBMask:7,graphDirectionMask:3,plotLayoutMask:3,slopeTableMask:7,slopePointsMask:7,slopeGraphMask:7,slopeTableAsk:1,slopePointsAsk:1,slopeGraphAsk:1,connectZeroCenter:true,warmupBucket:'C'};
@@ -187,6 +188,7 @@ function validateTargetSettings(s){
  const type=activityType(a.id);
  if(!type||used.has(a.id)||!Number.isInteger(a.count)||a.count<1||a.count>40||!Array.isArray(a.options)||(a.options.length!==TARGET_FIELDS[type].length&&!(type==='systemGraph'&&[0,3].includes(a.options.length))&&!(isUnit2Problem(type)&&a.options.length===unit2LegacyLength(type)))||a.options.some(x=>!Number.isInteger(x)||x<0||x>255))throw Error('Invalid skill settings.');
  used.add(a.id);count+=a.count;
+ if(isInequalityProblem(type)){validateInequalityOptions(type,a.options);continue;}
  if(isUnit2Problem(type)){validateUnit2Options(type,a.options);continue;}
  if(type==='systemGraph'){if(a.options.length)validateSystemOptions(s,a.options);continue;}
  const v=activitySettings(s,a);
@@ -211,8 +213,8 @@ function makeTargetProblems(s){
  });
  for(const [id,type] of orderedActivities){
  const a=s.activities.find(a=>a.id===id);if(!a)continue;
- const v=type==='systemGraph'||isUnit2Problem(type)?null:activitySettings(s,a);
- for(let p of (isUnit2Problem(type)?makeUnit2Problems(s,a):type==='systemGraph'?makeSystemProblems(s,a.count,a.options):makeProblems(v))){
+ const v=type==='systemGraph'||isUnit2Problem(type)||isInequalityProblem(type)?null:activitySettings(s,a);
+ for(let p of (isInequalityProblem(type)?makeInequalityProblems(s,a):isUnit2Problem(type)?makeUnit2Problems(s,a):type==='systemGraph'?makeSystemProblems(s,a.count,a.options):makeProblems(v))){
  if(used.has(questionIdentity(p))){
  const pool=questionCandidatePool(v,type).filter(q=>!used.has(questionIdentity(replacementQuestion(v,p,q))));
  if(!pool.length)throw Error('Not enough unique questions across learning targets for '+id+'.');
@@ -225,9 +227,9 @@ function makeTargetProblems(s){
  for(const [slot,candidate] of Object.entries(s.questionOverrides||{})){
  const i=Number(slot), p=problems[i], a=s.activities.find(a=>a.id===p?.activityId);
  if(!a||!Number.isInteger(i)||!Number.isInteger(candidate)||candidate<0)throw Error('Invalid question replacement.');
- const v=p.type==='systemGraph'||isUnit2Problem(p.type)?null:activitySettings(s,a), q=isUnit2Problem(p.type)?unit2Pool(p.type,a.options)[candidate]:p.type==='systemGraph'?systemCandidatePool(s.grid,a.options)[candidate]:questionCandidatePool(v,p.type)[candidate];
+ const v=p.type==='systemGraph'||isUnit2Problem(p.type)||isInequalityProblem(p.type)?null:activitySettings(s,a), q=isInequalityProblem(p.type)?inequalityPool(p.type,a.options)[candidate]:isUnit2Problem(p.type)?unit2Pool(p.type,a.options)[candidate]:p.type==='systemGraph'?systemCandidatePool(s.grid,a.options)[candidate]:questionCandidatePool(v,p.type)[candidate];
  if(!q)throw Error('Invalid replacement candidate.');
- problems[i]=tagActivity(p.type==='systemGraph'||isUnit2Problem(p.type)?q:replacementQuestion(v,p,q),a,v);
+ problems[i]=tagActivity(p.type==='systemGraph'||isUnit2Problem(p.type)||isInequalityProblem(p.type)?q:replacementQuestion(v,p,q),a,v);
  }
  if(new Set(problems.map(questionIdentity)).size!==problems.length)throw Error('Duplicate worksheet question.');
  return s.questionOrder ? s.questionOrder.map(i=>problems[i]) : problems;
@@ -235,6 +237,7 @@ function makeTargetProblems(s){
 function regenerateTargetQuestion(s,problems,index,random){
  const p=problems[index],a=s.activities.find(a=>a.id===p?.activityId);
  if(!a)throw Error('Question not found.');
+ if(isInequalityProblem(p.type))return regenerateInequalityQuestion(s,problems,index,random);
  if(isUnit2Problem(p.type))return regenerateUnit2Question(s,problems,index,random);
  if(p.type==='systemGraph')return regenerateSystemQuestion(s,problems,index,random);
  const v=activitySettings(s,a), result=regenerateQuestion(v,problems,index,random);
@@ -252,6 +255,7 @@ function reorderTargetQuestions(s,from,to){
 // Representative fixed coverage; a new seed changes the actual questions.
 function masterySettings(targets,seed,grid=10){
  const recipes={
+ 'U6-LT01':[['U6-LT01-S01',1,[15,4,15,1]],['U6-LT01-S02',2,[3,3,4,15,1]]],
  'U5-LT02':[['U5-LT02-S01',3,[103,7,3,7]]],
  'U4-LT01':[['U4-LT01-S07',3,[111,1]]],
  'U4-LT02':[['U4-LT02-S05',1,[103,1,0]],['U4-LT02-S06',2,[103,1,1]]],

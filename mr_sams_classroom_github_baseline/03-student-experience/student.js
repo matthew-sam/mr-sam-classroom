@@ -9,7 +9,7 @@
 // Both layouts render the same indexed answer objects; never copy or reset answers on a view change.
 let studentLayout = 'single', progressCollapsed = false;
 function renderQuestionCard(id, host) {
-    const p = studentProblems[id], a = studentAnswers[id], g = studentSettings.grid, equationSkill = isUnit2Problem(p.type), system = p.type === 'systemGraph', graph = p.type === 'graph', plot = p.type === 'plotPairs', slope = isSlope(p), connect = p.type.startsWith('connect');
+    const p = studentProblems[id], a = studentAnswers[id], g = studentSettings.grid, inequalitySkill = isInequalityProblem(p.type), equationSkill = isUnit2Problem(p.type), system = p.type === 'systemGraph', graph = p.type === 'graph', plot = p.type === 'plotPairs', slope = isSlope(p), connect = p.type.startsWith('connect');
     const card = document.createElement('article');
     card.className = 'problem';
     card.dataset.questionIndex = String(id);
@@ -24,7 +24,7 @@ function renderQuestionCard(id, host) {
         card.prepend(heading);
     }
     card.innerHTML += '<div id="graph' + id + '"></div><div class="actionline"><button class="btn" id="check' + id + '">Check answer</button>' + ((graph || plot) ? '<button class="subbtn" id="undo' + id + '">Undo point</button>' : '') + '<button class="subbtn" id="clear' + id + '">Clear</button></div><div class="feedback" id="feedback' + id + '" aria-live="polite"></div>';
-    const instructions = equationSkill ? unit2Instructions(p) : system ? 'Plot two points for the blue line, then two for the red line. Enter the intersection or select the number of solutions.' : plot ? 'Use the table to plot four points. Click a point again to remove it.' : graph ? 'Click two points on the graph, then check your answer.' : slope && p.askMask===4 && !p.undefinedSlope ? 'Write the equation in slope-intercept form. Type / for a stacked fraction.' : slope ? 'Find the slope. You may mark points on the graph for help; only the slope answer is graded. Type / for a stacked fraction.' : connect ? 'Convert between the table, equation, and graph. All required parts must be correct.' : 'Fill in the missing table cells, then check your answers.';
+    const instructions = inequalitySkill ? 'Solve for x, select the inequality symbol, and graph the solution on the number line.' : equationSkill ? unit2Instructions(p) : system ? 'Plot two points for the blue line, then two for the red line. Enter the intersection or select the number of solutions.' : plot ? 'Use the table to plot four points. Click a point again to remove it.' : graph ? 'Click two points on the graph, then check your answer.' : slope && p.askMask===4 && !p.undefinedSlope ? 'Write the equation in slope-intercept form. Type / for a stacked fraction.' : slope ? 'Find the slope. You may mark points on the graph for help; only the slope answer is graded. Type / for a stacked fraction.' : connect ? 'Convert between the table, equation, and graph. All required parts must be correct.' : 'Fill in the missing table cells, then check your answers.';
     if (studentLayout === 'all') {
         const hint = document.createElement('p');
         hint.className = 'all-question-instructions muted';
@@ -37,9 +37,13 @@ function renderQuestionCard(id, host) {
     card.addEventListener('pointerdown', select);
     $('check' + id).onclick = () => {
         currentQuestion = id;
-        recordQuestionCheck(id, () => equationSkill ? checkUnit2Student(id) : system ? checkSystemStudent(id) : graph ? checkGraph(id) : plot ? checkPlot(id) : slope ? checkSlope(id) : connect ? checkConnection(id) : checkTable(id));
+        recordQuestionCheck(id, () => inequalitySkill ? checkInequalityStudent(id) : equationSkill ? checkUnit2Student(id) : system ? checkSystemStudent(id) : graph ? checkGraph(id) : plot ? checkPlot(id) : slope ? checkSlope(id) : connect ? checkConnection(id) : checkTable(id));
     };
-    if(equationSkill){
+    if(inequalitySkill){
+        $('clear'+id).onclick=()=>{a.values={};a.points=[];a.feedback='';renderInequalityStudent(id,p);$('feedback'+id).textContent='';safeSave()};
+        renderInequalityStudent(id,p);
+    }
+    else if(equationSkill){
         $('clear'+id).onclick=()=>{a.values={};a.points=[];a.feedback='';renderUnit2Student(id,p);$('feedback'+id).textContent='';safeSave()};
         renderUnit2Student(id,p);
     }

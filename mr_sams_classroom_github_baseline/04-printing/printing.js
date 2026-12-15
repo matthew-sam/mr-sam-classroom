@@ -72,7 +72,11 @@ function renderPrint(key) {
             label.innerHTML = printProblemPrompt(p, i);
             card.append(label);
 
-            if(isUnit2Problem(p.type)){
+            if(isInequalityProblem(p.type)){
+                const response=document.createElement('div');response.innerHTML=inequalityPrintResponse(p,key);card.append(response);card.append(makeNumberLine(key?{point:p.answer,closed:p.solutionSymbol.length===2,direction:p.solutionSymbol.startsWith('<')?'left':'right'}:{}));
+                const space=document.createElement('div');space.className='print-workspace';card.append(space);
+            }
+            else if(isUnit2Problem(p.type)){
                 const response=document.createElement('div');response.innerHTML=unit2PrintResponse(p,key);card.append(response);
                 const space=document.createElement('div');space.className='print-workspace';card.append(space);
             }

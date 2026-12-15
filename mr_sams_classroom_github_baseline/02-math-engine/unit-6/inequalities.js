@@ -17,7 +17,7 @@ function inequalityPool(type,o){
  if(flags&2&&!unit2Nice(b))return;
  for(const symbol of symbols){const p={...b,type,symbol,solutionSymbol:b.factor<0?reverseInequality(symbol):symbol};const k=inequalityIdentity(p);if(!seen.has(k)){seen.add(k);pool.push(p)}}
  }
- for(const b of unit2Pool(baseType,baseOptions)){
+ for(const b of ((flags&10)===10?revisedEasyPool(baseType,baseOptions,true):unit2Pool(baseType,baseOptions))){
  push(b);
  if(o.at(-1)&&!(flags&1)&&b.factor!==1){
  const factor=-b.factor,base=b.divide?b.answer/factor:b.answer*factor;
@@ -26,7 +26,7 @@ function inequalityPool(type,o){
  }
  return pool;
 }
-function makeInequalityProblems(s,a){const pool=inequalityPool(activityType(a.id),a.options);if(a.count>pool.length)throw Error('Not enough unique inequalities. Broaden the settings.');return shuffle(rngFrom(s.seed),pool).slice(0,a.count)}
+function makeInequalityProblems(s,a){const pool=inequalityPool(activityType(a.id),a.options);if(a.count>pool.length)throw Error('Not enough unique inequalities. Broaden the settings.');return (unit2Flags(inequalityBaseType(activityType(a.id)),a.options.slice(0,-2))&10)===10?balancedEasyQuestions(pool,a.count,rngFrom(s.seed)):shuffle(rngFrom(s.seed),pool).slice(0,a.count)}
 function regenerateInequalityQuestion(s,problems,index,random=Math.random){
  const p=problems[index],a=s.activities.find(a=>a.id===p.activityId),pool=inequalityPool(p.type,a.options),used=new Set(problems.map(questionIdentity)),eligible=[];
  for(let i=0;i<pool.length;i++)if(!used.has(questionIdentity(pool[i])))eligible.push(i);
@@ -37,5 +37,5 @@ function inequalityPrompt(p){return 'Solve and graph: <span class="unit2-express
 function inequalityAnswerCorrect(p,v){return unit2Integer(v.answer)===p.answer&&v.symbol===p.solutionSymbol&&v.point===p.answer&&v.closed===(p.solutionSymbol.length===2)&&v.direction===(p.solutionSymbol.startsWith('<')?'left':'right')&&(!p.explain||(unit2ExplanationSteps(p).every((s,i)=>v['explain'+i]===s.operation)&&v.flip===(p.factor<0?'yes':'no')))}
 function inequalityPrintResponse(p,key){
  const explanation=p.explain?unit2ExplanationSteps(p).map((s,i)=>'<div class="print-unit2-explanation">'+s.label+'<div>'+(key?UNIT2_OPERATIONS.find(op=>op[0]===s.operation)[1]:UNIT2_OPERATIONS.map(op=>'□ '+op[1]).join(' '))+'</div></div>').join('')+'<div class="print-unit2-explanation">Flip the inequality sign? '+(key?(p.factor<0?'Yes':'No'):'□ Yes &nbsp; □ No')+'</div>':'';
- return '<div class="print-slope">x '+(key?inequalitySymbol(p.solutionSymbol)+' '+p.answer:'________ &nbsp; ________')+'</div>'+explanation;
+ return explanation+'<div class="print-slope">x '+(key?inequalitySymbol(p.solutionSymbol)+' '+p.answer:'________ &nbsp; ________')+'</div>';
 }

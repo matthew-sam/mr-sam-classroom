@@ -22,7 +22,7 @@ function readSettings() {
  if(name.endsWith('Layout')){const h=card.querySelector('[data-layout-choice="0"]').checked,v=card.querySelector('[data-layout-choice="1"]').checked;if(!h&&!v)throw Error('Choose a table layout for '+id+'.');const layout=h&&v?2:v?1:0;return name==='extendLayout'?layout+4*(1+[...card.querySelectorAll('[data-mask-group="extendAsk"]:checked')].reduce((n,e)=>n|Number(e.value),0)):layout}
  if(['U4-LT04-S07','U4-LT05-S05','U4-LT05-S06'].includes(id)&&name.endsWith('Ask'))return 4;
  const mask=[...card.querySelectorAll('[data-mask-group="'+name+'"]:checked')].reduce((n,e)=>n|Number(e.value),0);
- return mask | (['extendSlopeMask','outputsSlopeMask','slopeTableMask','slopePointsMask','slopeGraphMask'].includes(name)?64:0) | (name==='outputsSlopeMask'?128:0);
+ return mask | (name==='unit2Flags' && (mask&2) && ['oneStep','twoStep','oneInequality','twoInequality'].includes(type)?8:0) | (['extendSlopeMask','outputsSlopeMask','slopeTableMask','slopePointsMask','slopeGraphMask'].includes(name)?64:0) | (name==='outputsSlopeMask'?128:0);
  });
  s.activities.push({id,count,options});
  }

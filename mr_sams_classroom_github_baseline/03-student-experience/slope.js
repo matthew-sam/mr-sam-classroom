@@ -82,6 +82,7 @@ function renderSlopeStudent(i, p) {
         host.append(wrapper);
         drawSlopeScratch(i, p, wrapper);
     }
+    if(p.type==='slopePoints'&&p.twoPointTable)host.insertAdjacentHTML('beforeend',twoPointTableMarkup(p));
     host.insertAdjacentHTML('beforeend', slopeResponse(p));
     host.querySelectorAll('input[data-field]').forEach(input => {
         input.value = a.values[input.dataset.field] ?? '';
@@ -167,4 +168,10 @@ function checkSlope(i) {
     const el = $('feedback' + i);
     el.textContent = a.feedback;
     el.className = 'feedback ' + (correct ? 'good' : 'bad');
+}
+
+// Optional scratch table: students transcribe the two ordered pairs; equation grading is unchanged.
+function twoPointTableMarkup(p,{print=false,key=false}={}){
+ const rows=p.pts.map((pt,i)=>'<tr>'+pt.map((value,j)=>'<td>'+(print?(key?value:'&nbsp;'):'<input type="text" inputmode="numeric" data-field="point'+i+(j?'Y':'X')+'" aria-label="Point '+(i+1)+' '+(j?'y':'x')+' coordinate">')+'</td>').join('')+'</tr>').join('');
+ return '<table class="'+(print?'print-table':'student-table')+' two-point-table"><thead><tr><th>x</th><th>y</th></tr></thead><tbody>'+rows+'</tbody></table>';
 }

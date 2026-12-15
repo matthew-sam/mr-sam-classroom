@@ -144,3 +144,8 @@ function unit2RationalCorrect(p,raw){
  return b!==0n&&a*d===n*b;
 }
 function unit2AnswerLabel(p){return p.answerDenominator?'<span class="fraction"><span class="numerator">'+p.answerNumerator+'</span><span class="denominator">'+p.answerDenominator+'</span></span>':String(p.answer)}
+
+function unit2SolvePrintLayout(p,key){
+ const explanations=p.explain?unit2ExplanationSteps(p).map((step,i)=>'<div class="print-unit2-explanation"><strong>'+(p.type==='twoStep'?'Step '+(i+1)+': ':'')+step.label+'</strong><div class="print-unit2-operation-list">'+(key?UNIT2_OPERATIONS.find(op=>op[0]===step.operation)[1]:UNIT2_OPERATIONS.map(op=>'<span>□ '+op[1]+'</span>').join(''))+'</div></div>').join(''):'';
+ return '<div class="print-unit2-solve-columns'+(p.explain?' with-explanation':'')+'">'+(p.explain?'<div class="print-unit2-explanation-column">'+explanations+'</div>':'')+'<div class="print-unit2-equation-column"><div class="unit2-expression">'+unit2Expression(p)+'</div><div class="print-slope">x = '+(key?unit2AnswerLabel(p):'________')+'</div></div></div>';
+}

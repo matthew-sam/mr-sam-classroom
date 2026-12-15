@@ -25,6 +25,7 @@ function planPrintPages(problems, ordering) {
 // Print-only wording; keep both ordered pairs together on their own line.
 function printProblemPrompt(p, i) {
     const number = (i + 1) + '. &nbsp; ';
+    if(p.type==='oneStep'||p.type==='twoStep')return number+'Solve.';
     if (p.type === 'slopePoints') {
         const directions = p.askMask === 4 && !p.undefinedSlope ? 'Write the equation of the line through:' : 'Find the slope between:';
         const pairs = p.pts.map(q => '(' + q[0] + ', ' + q[1] + ')').join(' and ');
@@ -77,7 +78,8 @@ function renderPrint(key) {
                 const space=document.createElement('div');space.className='print-workspace';card.append(space);
             }
             else if(isUnit2Problem(p.type)){
-                const response=document.createElement('div');response.innerHTML=unit2PrintResponse(p,key);card.append(response);
+                const response=document.createElement('div');
+                if(p.type==='oneStep'||p.type==='twoStep'){card.classList.add('print-unit2-solve');response.className='print-unit2-solve-body';response.innerHTML=unit2SolvePrintLayout(p,key);}else response.innerHTML=unit2PrintResponse(p,key);card.append(response);
                 const space=document.createElement('div');space.className='print-workspace';card.append(space);
             }
             else if (p.type==='systemGraph') {
@@ -133,6 +135,7 @@ function renderPrint(key) {
 
                 }
 
+                if(p.type==='slopePoints'&&p.twoPointTable){const table=document.createElement('div');table.className='print-two-point-table';table.innerHTML=twoPointTableMarkup(p,{print:true,key});card.append(table);}
                 const resp = document.createElement('div');
                 resp.innerHTML = slopeResponse(p, { print: true, key });
                 card.append(resp);

@@ -1713,3 +1713,19 @@ button:disabled {
 .inequality-number-line{display:block;width:100%;max-width:760px;margin:8px auto;overflow:visible}.inequality-graph{text-align:center;margin:16px auto}.inequality-choices{display:flex;justify-content:center;gap:7px;flex-wrap:wrap;margin:7px auto}.inequality-choices button[aria-pressed=true]{background:#0d8178;color:white}.inequality-selected-symbol{min-width:25px;text-align:center}.inequality-graph select{padding:6px;border:1px solid #aabdc7;border-radius:6px}@media print{.four-up .inequality-number-line{width:100%;max-height:22mm}.four-up .print-problem:has(.inequality-number-line) .print-unit2-explanation{font-size:9pt;margin:1mm 0}.four-up .print-problem:has(.inequality-number-line) .print-slope{margin:2mm 0}}
 
 .unit2-rational-preview{display:flex;justify-content:center;min-height:0;margin:4px auto}.unit2-rational-preview:empty{display:none}
+
+.two-point-table{border-collapse:collapse;width:min(180px,100%);margin:10px auto;table-layout:fixed}.two-point-table th,.two-point-table td{border:1px solid #aabdc7;text-align:center;padding:4px}.two-point-table input{width:100%;box-sizing:border-box;text-align:center;padding:5px;border:0;background:transparent}
+@media print{
+ .four-up .print-unit2-solve-body{width:100%}
+ .four-up .print-unit2-solve-columns{display:grid;grid-template-columns:1fr;gap:3mm;align-items:start}
+ .four-up .print-unit2-solve-columns.with-explanation{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .four-up .print-unit2-explanation-column{border-right:1px solid #ccc;padding-right:2mm}
+ .four-up .print-unit2-explanation{font-size:9pt;margin:1mm 0 3mm}
+ .four-up .print-unit2-operation-list{display:grid;grid-template-columns:1fr;gap:0.5mm;font-size:9pt}
+ .four-up .print-unit2-equation-column{text-align:center;padding-top:2mm}
+ .four-up .print-unit2-equation-column .unit2-expression{font-size:15pt}
+ .four-up .print-unit2-equation-column .print-slope{font-size:13pt;margin-top:10mm;white-space:nowrap}
+ .four-up .print-two-point-table .two-point-table{width:32mm;margin:1mm auto}
+ .four-up .print-two-point-table td{height:6mm}
+ .four-up .slope-print:has(.print-two-point-table) .print-visual svg{max-height:54mm}
+}

@@ -54,6 +54,7 @@ function slopePool(s, type) {
                 if (j - i > 4) continue;
 
                 const pts = [all[i], all[j]];
+                if(type==='slopePoints'&&s.twoPointYAxis&&!pts.some(pt=>pt[0]===0))continue;
 
                 pool.push({ type, n: q.n, d: q.d, b, pts });
 

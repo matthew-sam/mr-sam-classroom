@@ -176,6 +176,7 @@ function activitySettings(s,a){
  v[type==='plotPairs'?'plotCount':type+'Count']=a.count;
  Object.assign(v,{seed:s.seed,grid:s.grid,ordering:0,warmupBucket:s.warmupBucket});
  TARGET_FIELDS[type].forEach((k,i)=>v[k]=['twoPointAid','connectZeroCenter'].includes(k)?!!a.options[i]:a.options[i]);
+ if(a.id==='U4-LT05-S06'&&(a.options[2]&8)){v.twoPointAid=!!(a.options[2]&1);v.twoPointTable=!!(a.options[2]&2);v.twoPointYAxis=!!(a.options[2]&4);v.slopePointsMask&=~24;}
  // The extend layout byte carries an optional response mask in its high bits.
  // Values 0–2 are older codes (slope response only), unchanged.
  if(type==='extend' && v.extendLayout>=4){v.extendAsk=(v.extendLayout>>2)-1;v.extendLayout&=3;}
@@ -191,6 +192,7 @@ function validateTargetSettings(s){
  if(isInequalityProblem(type)){validateInequalityOptions(type,a.options);continue;}
  if(isUnit2Problem(type)){validateUnit2Options(type,a.options);continue;}
  if(type==='systemGraph'){if(a.options.length)validateSystemOptions(s,a.options);continue;}
+ if(type==='slopePoints'&&!(a.id==='U4-LT05-S06'?[0,1,8,9,10,11,12,13,14,15]:[0,1]).includes(a.options[2]))throw Error('Invalid two-point aid settings.');
  const v=activitySettings(s,a);
  if(type==='extend' && a.options[2]>2 && (a.options[2]<4 || a.options[2]>34 || (a.options[2]&3)>2))throw Error('Invalid extend response settings.');
  if(type.startsWith('connect')&&(!(v.mask&64)||!allowedSlopes(v.mask).length||!v.graphBMask))throw Error('Choose slope and y-intercept types for each connection skill.');
@@ -201,7 +203,7 @@ function validateTargetSettings(s){
  if(s.questionOrder!==undefined && (s.ordering!==1||!Array.isArray(s.questionOrder)||s.questionOrder.length!==count||new Set(s.questionOrder).size!==count||s.questionOrder.some(i=>!Number.isInteger(i)||i<0||i>=count)))throw Error('Invalid custom question order.');
  if(s.mastery){const counts={};for(const a of s.activities){const t=a.id.split('-').slice(0,2).join('-');counts[t]=(counts[t]||0)+a.count;if(t==='U4-LT99')throw Error('Prerequisite skills are not mastery targets.');}if(s.ordering!==0||s.warmupBucket!=='N'||Object.values(counts).some(n=>n!==3))throw Error('Mastery checks require three questions per target.');}
 }
-function tagActivity(p,a,v){return {...p,activityId:a.id,learningTargetId:a.id.split('-').slice(0,2).join('-'),...(p.type==='slopePoints'?{twoPointAid:v.twoPointAid}:{}),...(p.type==='extend'&&v.extendAsk!==undefined?{askMask:v.extendAsk}:{})}}
+function tagActivity(p,a,v){return {...p,activityId:a.id,learningTargetId:a.id.split('-').slice(0,2).join('-'),...(p.type==='slopePoints'?{twoPointAid:v.twoPointAid,...(v.twoPointTable!==undefined?{twoPointTable:v.twoPointTable,twoPointYAxis:v.twoPointYAxis}:{})}:{}),...(p.type==='extend'&&v.extendAsk!==undefined?{askMask:v.extendAsk}:{})}}
 function makeTargetProblems(s){
  validateTargetSettings(s);
  const r=rngFrom(s.seed), problems=[], used=new Set();
@@ -261,7 +263,7 @@ function masterySettings(targets,seed,grid=10){
  'U4-LT02':[['U4-LT02-S05',1,[103,1,0]],['U4-LT02-S06',2,[103,1,1]]],
  'U4-LT03':[['U4-LT03-S03',1,[103,7,3]],['U4-LT03-S10',1,[103,7,0,1]],['U4-LT03-S08',1,[103,7,0,1]]],
  'U4-LT04':[['U4-LT04-S07',2,[103,4]],['U4-LT04-S09',1,[103,7,0,1]]],
- 'U4-LT05':[['U4-LT05-S05',1,[103,4,0]],['U4-LT05-S06',2,[103,4,1]]]
+ 'U4-LT05':[['U4-LT05-S05',1,[103,4,0]],['U4-LT05-S06',2,[103,4,13]]]
  };
  if(!targets.length||new Set(targets).size!==targets.length||targets.some(t=>!recipes[t]))throw Error('Select at least one learning target.');
  const s={version:9,seed,grid,ordering:0,warmupBucket:'N',mastery:true,activities:targets.flatMap(t=>recipes[t].map(([id,count,options])=>({id,count,options})))};

@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),path=require('path'),root=path.resolve(__dirname,'..');
-const names=['shared/math.js','02-math-engine/unit-4/tables.js','02-math-engine/unit-4/slope.js','02-math-engine/unit-4/connections-generator.js','02-math-engine/unit-4/slope-generator.js','02-math-engine/unit-4/plotting-generator.js','02-math-engine/unit-2/equations.js','02-math-engine/unit-5/systems.js','02-math-engine/unit-4/worksheet-generator.js','02-math-engine/core/codes.js'];
+const names=['shared/math.js','02-math-engine/unit-4/tables.js','02-math-engine/unit-4/slope.js','02-math-engine/unit-4/connections-generator.js','02-math-engine/unit-4/slope-generator.js','02-math-engine/unit-4/plotting-generator.js','02-math-engine/unit-2/equations.js','02-math-engine/unit-6/inequalities.js','02-math-engine/unit-5/systems.js','02-math-engine/unit-4/worksheet-generator.js','02-math-engine/core/codes.js'];
 vm.runInNewContext(names.map(n=>fs.readFileSync(path.join(root,n),'utf8')).join('\n')+`
 let tested=0;const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 for(const [type,opts] of [['oneStep',[[1],[2],[4],[8],[15]]],['twoStep',[[1,1],[1,2],[2,1],[2,2],[3,3]]],['distribute',[[]]],['combineTerms',[[1],[2],[4],[8],[15]]]])for(const options of opts){

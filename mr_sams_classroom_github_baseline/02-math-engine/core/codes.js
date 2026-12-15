@@ -279,7 +279,7 @@ function decodeTarget(raw){
  if(a.length<11||![1,2,3,4].includes(a[0])||checksum(a.slice(0,-1))!==a.at(-1)||bytesToCode(a)!==raw)throw Error('Invalid learning target code.');
  const s={version:9,seed:((a[1]<<24)|(a[2]<<16)|(a[3]<<8)|a[4])>>>0,grid:a[5],ordering:a[6],warmupBucket:'ABCN'[a[7]],activities:[]};
  let i=9;
- for(let j=0;j<a[8];j++){const entry=TARGET_ACTIVITIES[a[i++]],count=a[i++];if(!entry)throw Error('Invalid activity.');const n=entry[1]==='systemGraph'?(a[0]===4?a[i++]:0):TARGET_FIELDS[entry[1]].length;if(entry[1]==='systemGraph'&&![0,3].includes(n))throw Error('Invalid systems settings.');s.activities.push({id:entry[0],count,options:a.slice(i,i+n)});i+=n}
+ for(let j=0;j<a[8];j++){const entry=TARGET_ACTIVITIES[a[i++]],count=a[i++];if(!entry)throw Error('Invalid activity.');const n=entry[1]==='systemGraph'?(a[0]===4?a[i++]:0):TARGET_FIELDS[entry[1]].length;if(entry[1]==='systemGraph'&&![0,3,4].includes(n))throw Error('Invalid systems settings.');s.activities.push({id:entry[0],count,options:a.slice(i,i+n)});i+=n}
  const n=a[i++];if(n>40||i+n*4>a.length-1)throw Error('Invalid learning target replacements.');
  if(n)s.questionOverrides={};
  for(let j=0;j<n;j++){const slot=a[i++],c=(a[i++]<<16)|(a[i++]<<8)|a[i++];if(slot>=40||Object.hasOwn(s.questionOverrides,slot))throw Error('Invalid replacement.');s.questionOverrides[slot]=c}

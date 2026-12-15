@@ -165,7 +165,7 @@ const TARGET_ACTIVITIES = [
  ['U4-LT99-S02','outputs'],['U4-LT99-S04','plotPairs'],['U4-LT99-S01','extend'],['U5-LT02-S01','systemGraph']
 ];
 const CONNECTION_FIELDS=['mask','graphBMask','connectLayout','connectZeroCenter'];
-const TARGET_FIELDS={systemGraph:['mask','graphBMask','graphDirectionMask'],graph:['mask','graphBMask','graphDirectionMask'],extend:['extendSlopeMask','extendBMask','extendLayout'],outputs:['outputsSlopeMask','outputsBMask','outputsXMask','formMask','outputsLayout'],plotPairs:['plotLayoutMask'],slopeTable:['slopeTableMask','slopeTableAsk','slopeTableLayout'],slopePoints:['slopePointsMask','slopePointsAsk','twoPointAid'],slopeGraph:['slopeGraphMask','slopeGraphAsk'],connectTable:CONNECTION_FIELDS,connectGraph:CONNECTION_FIELDS,connectEquation:CONNECTION_FIELDS};
+const TARGET_FIELDS={systemGraph:['mask','graphBMask','graphDirectionMask','systemSolutionMask'],graph:['mask','graphBMask','graphDirectionMask'],extend:['extendSlopeMask','extendBMask','extendLayout'],outputs:['outputsSlopeMask','outputsBMask','outputsXMask','formMask','outputsLayout'],plotPairs:['plotLayoutMask'],slopeTable:['slopeTableMask','slopeTableAsk','slopeTableLayout'],slopePoints:['slopePointsMask','slopePointsAsk','twoPointAid'],slopeGraph:['slopeGraphMask','slopeGraphAsk'],connectTable:CONNECTION_FIELDS,connectGraph:CONNECTION_FIELDS,connectEquation:CONNECTION_FIELDS};
 function activityType(id){return TARGET_ACTIVITIES.find(a=>a[0]===id)?.[1]}
 function activitySettings(s,a){
  const type=activityType(a.id), v={version:8,connectTableCount:0,connectGraphCount:0,connectEquationCount:0,connectLayout:0,askMask:1,graphDirection:0,plotCount:4,plotLayout:0,slopeUndefined:false,slopeTableCount:4,slopePointsCount:4,slopeGraphCount:4,slopeMask:7,slopeTableLayout:0,twoPointAid:true,graphCount:4,extendCount:4,outputsCount:4,mask:7,intercepts:0,grid:10,ordering:0,extendLayout:0,outputsLayout:0,extendRateMin:-10,extendRateMax:10,extendBMin:-10,extendBMax:10,outputsRateMin:-10,outputsRateMax:10,outputsBMin:-10,outputsBMax:10,outputsXMode:0,formMask:7,seed:12345,extendSlopeMask:15,extendBMask:7,outputsSlopeMask:15,outputsBMask:7,outputsXMask:15,graphBMask:7,graphDirectionMask:3,plotLayoutMask:3,slopeTableMask:7,slopePointsMask:7,slopeGraphMask:7,slopeTableAsk:1,slopePointsAsk:1,slopeGraphAsk:1,connectZeroCenter:true,warmupBucket:'C'};
@@ -183,7 +183,7 @@ function validateTargetSettings(s){
  let count=0;const used=new Set();
  for(const a of s.activities){
  const type=activityType(a.id);
- if(!type||used.has(a.id)||!Number.isInteger(a.count)||a.count<1||a.count>40||!Array.isArray(a.options)||(a.options.length!==TARGET_FIELDS[type].length&&!(type==='systemGraph'&&a.options.length===0))||a.options.some(x=>!Number.isInteger(x)||x<0||x>255))throw Error('Invalid skill settings.');
+ if(!type||used.has(a.id)||!Number.isInteger(a.count)||a.count<1||a.count>40||!Array.isArray(a.options)||(a.options.length!==TARGET_FIELDS[type].length&&!(type==='systemGraph'&&[0,3].includes(a.options.length)))||a.options.some(x=>!Number.isInteger(x)||x<0||x>255))throw Error('Invalid skill settings.');
  used.add(a.id);count+=a.count;
  if(type==='systemGraph'){if(a.options.length)validateSystemOptions(s,a.options);continue;}
  const v=activitySettings(s,a);
@@ -248,7 +248,7 @@ function reorderTargetQuestions(s,from,to){
 // Representative fixed coverage; a new seed changes the actual questions.
 function masterySettings(targets,seed,grid=10){
  const recipes={
- 'U5-LT02':[['U5-LT02-S01',3,[103,7,3]]],
+ 'U5-LT02':[['U5-LT02-S01',3,[103,7,3,7]]],
  'U4-LT01':[['U4-LT01-S07',3,[111,1]]],
  'U4-LT02':[['U4-LT02-S05',1,[103,1,0]],['U4-LT02-S06',2,[103,1,1]]],
  'U4-LT03':[['U4-LT03-S03',1,[103,7,3]],['U4-LT03-S10',1,[103,7,0,1]],['U4-LT03-S08',1,[103,7,0,1]]],

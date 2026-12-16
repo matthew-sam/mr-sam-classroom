@@ -201,6 +201,7 @@ function validateTargetSettings(s){
  validate(v);
  }
  if(count<1||count>40)throw Error('Choose 1–40 questions total.');
+ if(s.questionEdits!==undefined){if(!s.questionEdits||typeof s.questionEdits!=='object'||Array.isArray(s.questionEdits))throw Error('Invalid question edits.');for(const [slot,e] of Object.entries(s.questionEdits)){if(!Number.isInteger(+slot)||+slot<0||+slot>=count||!e||!Array.isArray(e.options)||e.options.length>8||e.options.some(n=>!Number.isInteger(n)||n<0||n>255)||!Number.isInteger(e.candidate)||e.candidate<0||e.candidate>0xffffff||Object.hasOwn(s.questionOverrides||{},slot))throw Error('Invalid question edit.');}}
  if(s.skillOrder && s.ordering!==0)throw Error('Skill ordering requires grouped practice.');
  if(s.questionOrder!==undefined && (s.ordering!==1||!Array.isArray(s.questionOrder)||s.questionOrder.length!==count||new Set(s.questionOrder).size!==count||s.questionOrder.some(i=>!Number.isInteger(i)||i<0||i>=count)))throw Error('Invalid custom question order.');
  if(s.mastery){const counts={};for(const a of s.activities){const t=a.id.split('-').slice(0,2).join('-');counts[t]=(counts[t]||0)+a.count;if(/-LT99$/.test(t))throw Error('Prerequisite skills are not mastery targets.');}if(s.ordering!==0||s.warmupBucket!=='N'||Object.values(counts).some(n=>n!==3))throw Error('Mastery checks require three questions per target.');}
@@ -235,12 +236,14 @@ function makeTargetProblems(s){
  if(!q)throw Error('Invalid replacement candidate.');
  problems[i]=tagActivity(p.type==='systemGraph'||isUnit2Problem(p.type)||isInequalityProblem(p.type)?q:replacementQuestion(v,p,q),a,v);
  }
+ for(const [slot,e] of Object.entries(s.questionEdits||{})){const original=problems[+slot],a=s.activities.find(a=>a.id===original?.activityId);if(!a)throw Error('Invalid edited question.');const ctx=questionEditContext(s,a,e.options);const q=ctx.pool[e.candidate];if(!q)throw Error('Invalid edited candidate.');problems[+slot]=questionEditCandidate(ctx,q,e.candidate);}
  if(new Set(problems.map(questionIdentity)).size!==problems.length)throw Error('Duplicate worksheet question.');
  return s.questionOrder ? s.questionOrder.map(i=>problems[i]) : problems;
 }
 function regenerateTargetQuestion(s,problems,index,random){
  const p=problems[index],a=s.activities.find(a=>a.id===p?.activityId);
  if(!a)throw Error('Question not found.');
+ const edit=s.questionEdits?.[s.questionOrder?.[index]??index];if(edit)return customizeTargetQuestion(s,problems,index,edit.options,random);
  if(isInequalityProblem(p.type))return regenerateInequalityQuestion(s,problems,index,random);
  if(isUnit2Problem(p.type))return regenerateUnit2Question(s,problems,index,random);
  if(p.type==='systemGraph')return regenerateSystemQuestion(s,problems,index,random);
@@ -281,3 +284,37 @@ function masterySettings(targets,seed,grid=10){
  const s={version:9,seed,grid,ordering:0,warmupBucket:'N',mastery:true,activities};
  validateTargetSettings(s);return s;
 }
+
+/* Per-question settings are keyed by original (pre-manual-reorder) slot. */
+function questionEditContext(s,activity,options){
+ const a={id:activity.id,count:1,options:options.slice()},type=activityType(a.id);
+ validateTargetSettings({version:9,seed:s.seed,grid:s.grid,ordering:0,warmupBucket:'N',activities:[a]});
+ const special=isUnit2Problem(type)||isInequalityProblem(type)||type==='systemGraph';
+ const v=special?null:activitySettings(s,a);
+ const pool=isUnit2Problem(type)?unit2Pool(type,options):isInequalityProblem(type)?inequalityPool(type,options):type==='systemGraph'?systemCandidatePool(s.grid,options):questionCandidatePool(v,type);
+ return {s,a,type,v,pool,special};
+}
+function questionEditCandidate(ctx,q,index){
+ const {a,type,v,special}=ctx;
+ if(special)return tagActivity(q,a,v);
+ const original={type};
+ const r=rngFrom((ctx.s.seed^Math.imul(index+1,2654435761))>>>0);
+ if(['extend','outputs','slopeTable','connectTable','connectGraph','connectEquation','plotPairs'].includes(type)){
+ const layout=type==='extend'?v.extendLayout:type==='outputs'?v.outputsLayout:type==='slopeTable'?v.slopeTableLayout:type==='plotPairs'?((v.plotLayoutMask&3)===3?2:(v.plotLayoutMask&2)?1:0):v.connectLayout;
+ original.layout=layout===2?randint(r,0,1):layout;
+ }
+ if(type.startsWith('slope'))original.askMask=v[type+'Ask'];
+ return tagActivity(replacementQuestion(v,original,q),a,v);
+}
+function customizeTargetQuestion(s,problems,index,options,random=Math.random){
+ const original=problems[index],a=s.activities.find(a=>a.id===original?.activityId);if(!a)throw Error('Question not found.');
+ const ctx=questionEditContext(s,a,options),used=new Set(problems.filter((_,i)=>i!==index).map(questionIdentity)),originalKey=questionIdentity(original),eligible=[],fallback=[];
+ for(let i=0;i<ctx.pool.length;i++){const q=questionEditCandidate(ctx,ctx.pool[i],i),key=questionIdentity(q);if(!used.has(key)){fallback.push(i);if(key!==originalKey)eligible.push(i);}}
+ const choices=eligible.length?eligible:fallback;if(!choices.length)throw Error('No unique question fits these settings.');
+ const candidate=choices[Math.min(choices.length-1,Math.floor(random()*choices.length))],slot=s.questionOrder?.[index]??index;
+ const overrides={...s.questionOverrides};delete overrides[slot];
+ const settings={...s,questionOverrides:overrides,questionEdits:{...s.questionEdits,[slot]:{options:options.slice(),candidate}}};
+ const updated=problems.slice();updated[index]=questionEditCandidate(ctx,ctx.pool[candidate],candidate);
+ return {settings,problems:updated};
+}
+function questionOptionsAt(s,problems,index){const p=problems[index],slot=s.questionOrder?.[index]??index;return (s.questionEdits?.[slot]?.options||s.activities.find(a=>a.id===p.activityId).options).slice();}

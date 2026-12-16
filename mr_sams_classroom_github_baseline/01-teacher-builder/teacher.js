@@ -10,12 +10,19 @@
 function readSettings() {
  refreshSkillRanks();
  const s={version:9,seed:crypto.getRandomValues(new Uint32Array(1))[0],grid:Number(document.querySelector('input[name="gridSizeChoice"]:checked').value),ordering:Number($('ordering').value),warmupBucket:$('warmupBucket').value,activities:[]};
- for(const card of document.querySelectorAll('[data-activity-id]')){
+ for(const card of document.querySelectorAll('.worksheet-config [data-activity-id]')){
  const id=card.dataset.activityId,type=activityType(id),count=Number(card.querySelector('input[type=number]').value);
  if(!count)continue;
+ const options=readActivityOptions(card,id);
+ s.activities.push({id,count,options});
+ }
+ if(s.ordering===0){s.skillOrder=true;s.activities.sort((a,b)=>skillPracticeRank(a.id)-skillPracticeRank(b.id));}
+ validate(s);return s;
+}
+function readActivityOptions(card,id){const type=activityType(id);
  const checked=name=>!!card.querySelector('[data-setting="'+name+'"]')?.checked;
  const bits=names=>names.reduce((n,[name,b])=>n|(checked(name)?b:0),0);
- const options=TARGET_FIELDS[type].map(name=>{
+ return TARGET_FIELDS[type].map(name=>{
  if(name==='mask')return 64|bits([['pos',1],['neg',2],['frac',4],['zero',8],['graphUndefined',16],['whole',32]]);
  if(name==='formMask')return bits([['formFull',1],['formNoM',2],['formNoB',4]]);
  if(name==='twoPointAid'&&id==='U4-LT05-S06')return 8|(+checked('twoPointAid'))|(+checked('twoPointTable')<<1)|(+checked('twoPointYAxis')<<2);
@@ -25,10 +32,6 @@ function readSettings() {
  const mask=[...card.querySelectorAll('[data-mask-group="'+name+'"]:checked')].reduce((n,e)=>n|Number(e.value),0);
  return mask | (name==='unit2Flags' && (mask&2) && ['oneStep','twoStep','oneInequality','twoInequality'].includes(type)?8:0) | (['extendSlopeMask','outputsSlopeMask','slopeTableMask','slopePointsMask','slopeGraphMask'].includes(name)?64:0) | (name==='outputsSlopeMask'?128:0);
  });
- s.activities.push({id,count,options});
- }
- if(s.ordering===0){s.skillOrder=true;s.activities.sort((a,b)=>skillPracticeRank(a.id)-skillPracticeRank(b.id));}
- validate(s);return s;
 }
 function setMode(mode) {
     const teacher = mode === 'teacher';
@@ -147,6 +150,7 @@ function problemPrompt(p) {
     if (p.type === 'outputs' && p.verticalX !== undefined) return 'Find the missing outputs for ' + formatEquation(p) + '.';
     return 'Find the missing outputs for ' + formatEquation({ n: p.n ?? p.rate, d: p.d ?? 1, b: p.b }) + '.'
 }
+let previewExpanded=new Set(),previewSettingsOpen=new Set();
 function updateTeacher() {
     const s = current.settings, ps = current.problems;
     let html = '<div class="preview"><p class="muted" style="font-size:13px">This exact worksheet is recreated by its class code.</p><div id="questionRefreshStatus" class="muted" role="status"></div>';
@@ -161,7 +165,7 @@ function updateTeacher() {
             gridOpen = true;
             previousTarget = targetId;
         }
-        html += '<div class="equation"'+(s.ordering===1?' draggable="true" data-reorder-index="'+i+'"':'')+'><span><span class="skill-id">' + skillLabel(ps[i]) + '</span><span class="num">' + (i + 1) + '.</span><span class="eqtext" style="font-size:15px">' + problemPrompt(ps[i]) + '</span></span><button type="button" class="subbtn regenerate-question" data-question-index="' + i + '" title="Regenerate question ' + (i+1) + '" aria-label="Regenerate question ' + (i+1) + '"><span aria-hidden="true">&#x21bb;</span></button></div>';
+        html += '<div class="equation"'+(s.ordering===1?' draggable="true" data-reorder-index="'+i+'"':'')+'><span><span class="skill-id">' + skillLabel(ps[i]) + '</span><span class="num">' + (i + 1) + '.</span><span class="eqtext" style="font-size:15px">' + problemPrompt(ps[i]) + '</span></span><div class="preview-card-actions"><button type="button" class="subbtn" data-expand-question="'+i+'" aria-expanded="'+previewExpanded.has(i)+'">'+(previewExpanded.has(i)?'Collapse':'Expand')+'</button><button type="button" class="subbtn regenerate-question" data-question-index="' + i + '" title="Regenerate question ' + (i+1) + '" aria-label="Regenerate question ' + (i+1) + '"><span aria-hidden="true">&#x21bb;</span></button><button type="button" class="subbtn" data-edit-question="'+i+'" aria-expanded="'+previewSettingsOpen.has(i)+'">Settings</button></div><div class="preview-question-settings" data-settings-host="'+i+'" hidden></div><div class="preview-student-question" data-student-host="'+i+'" hidden></div></div>';
     }
     html += (gridOpen ? '</div>' : '') + '</div>';
     $('teacherContent').innerHTML = html;
@@ -169,6 +173,7 @@ function updateTeacher() {
         button.onclick=()=>refreshTeacherQuestion(Number(button.dataset.questionIndex));
     });
     $('compactPreview').hidden=s.ordering!==1;
+    bindEditablePreview();$('expandPreviewAll').disabled=false;$('collapsePreviewAll').disabled=false;
     $('teacherContent').classList.toggle('compact-preview',s.ordering===1&&compactTeacherPreview);
     if(s.ordering===1) bindQuestionReordering();
     $('summary').textContent = (s.mastery?'Mastery check · ':'') + ps.length + ' questions';
@@ -193,7 +198,7 @@ $('generate').onclick = () => {
     try {
         $('teacherError').textContent = '';
         const settings = readSettings(), problems = makeProblems(settings);
-        current = { settings, problems, code: encode(settings) };
+        previewExpanded.clear();previewSettingsOpen.clear();current = { settings, problems, code: encode(settings) };
         updateTeacher();
         try {
             saveTargetControls()
@@ -243,7 +248,7 @@ $('previewStudent').onclick = () => current && window.open(studentURL(current.co
 function moveTeacherQuestion(from,to){
  if(from===to)return;
  try{
- const updated=reorderTargetQuestions(current.settings,from,to);
+ const updated=reorderTargetQuestions(current.settings,from,to);previewExpanded.clear();previewSettingsOpen.clear();
  current={...current,...updated,code:encode(updated.settings)};
  updateTeacher();
  $('questionRefreshStatus').textContent='Question moved. Class code updated.';
@@ -291,7 +296,7 @@ $('generateMastery').onclick=()=>{
  try{
  $('masteryError').textContent='';
  const settings=masterySettings(selectedMasteryTargets(),crypto.getRandomValues(new Uint32Array(1))[0],Number(document.querySelector('input[name="gridSizeChoice"]:checked').value));
- current={settings,problems:makeProblems(settings),code:encode(settings)};updateTeacher();
+ previewExpanded.clear();previewSettingsOpen.clear();current={settings,problems:makeProblems(settings),code:encode(settings)};updateTeacher();
  }catch(e){$('masteryError').textContent=e.message}
 };
 
@@ -363,7 +368,7 @@ function updateSidebarSummary(){
  const preview=teacherPreviewMode(),mastery=teacherMasteryMode(),counts=new Map(),targetCounts=new Map();
  if(preview&&current){for(const p of current.problems){const id=p.learningTargetId||'Unassigned',u=id.split('-')[0];counts.set(u,(counts.get(u)||0)+1);targetCounts.set(id,(targetCounts.get(id)||0)+1)}}
  else if(preview){}else if(mastery){for(const id of selectedMasteryTargets()){const u=id.split('-')[0];counts.set(u,(counts.get(u)||0)+3);targetCounts.set(id,3)}}
- else for(const card of document.querySelectorAll('#teacherView [data-activity-id]')){
+ else for(const card of document.querySelectorAll('.worksheet-config [data-activity-id]')){
  const n=Number(card.querySelector('input[type=number]')?.value)||0;if(n<=0)continue;const id=card.dataset.activityId,u=id.split('-')[0],target=id.split('-').slice(0,2).join('-');counts.set(u,(counts.get(u)||0)+n);targetCounts.set(target,(targetCounts.get(target)||0)+n);}
  const total=[...counts.values()].reduce((a,b)=>a+b,0),grouped=preview&&current?current.settings.ordering===0:mastery||$('ordering').value==='0',pages=grouped?[...targetCounts.values()].reduce((s,n)=>s+Math.ceil(n/4),0):Math.ceil(total/4);
  box.innerHTML='<strong class="sidebar-count">'+total+' question'+(total===1?'':'s')+'</strong><div class="muted">'+pages+' printed page'+(pages===1?'':'s')+'</div>'+([...counts].sort((a,b)=>Number(a[0].slice(1))-Number(b[0].slice(1))).map(([u,n])=>'<div class="sidebar-unit-count">Unit '+u.slice(1)+' <span>'+n+'</span></div>').join('')||'<p class="hint">Choose skills to get started.</p>');
@@ -404,7 +409,7 @@ function initTeacherSidebar(){
  for(const [id,title,desc] of [['warmup','Warm-up','Vocabulary'],['closer','Closer','Coming later']]){
  const btn=document.createElement('button');btn.type='button';btn.className='teacher-unit-button lesson-stage-button';btn.dataset.unit=id;btn.innerHTML='<span class="nav-unit"></span><span class="nav-count" hidden></span><span class="nav-name"></span>';btn.querySelector('.nav-unit').textContent=title;btn.querySelector('.nav-name').textContent=desc;btn.onclick=()=>{setTeacherWorkspace('practice');selectTeacherUnit(id)};if(id==='warmup')nav.prepend(btn);else nav.append(btn);
  }
- for(const card of document.querySelectorAll('#teacherView [data-activity-id]')){
+ for(const card of document.querySelectorAll('.worksheet-config [data-activity-id]')){
  const summary=card.querySelector(':scope > summary'),count=card.querySelector('input[type=number]'),row=count.closest('.skillrow');
  const title=document.createElement('span');title.className='skill-summary-title';title.textContent=summary.textContent.trim();summary.replaceChildren(title);
  const holder=document.createElement('span');holder.className='quick-count';const label=document.createElement('span');label.className='quick-count-label';label.textContent='Questions';holder.append(label);
@@ -423,3 +428,42 @@ function initTeacherSidebar(){
  const currentPanel=document.querySelector('.unit-placeholder[data-unit="'+selectedTeacherUnit()+'"]');currentPanel?.querySelector('.learning-target:not([data-learning-target-id="U4-LT99"])')?.setAttribute('open','');
 }
 initTeacherSidebar();
+
+function bindEditablePreview(){
+ const host=$('teacherContent');
+ for(const btn of host.querySelectorAll('[data-expand-question]'))btn.onclick=()=>{const i=+btn.dataset.expandQuestion;if(previewExpanded.has(i))previewExpanded.delete(i);else previewExpanded.add(i);renderPreviewExpansion(i);};
+ for(const btn of host.querySelectorAll('[data-edit-question]'))btn.onclick=()=>{const i=+btn.dataset.editQuestion;if(previewSettingsOpen.has(i))previewSettingsOpen.delete(i);else previewSettingsOpen.add(i);renderPreviewSettings(i);};
+ for(const i of previewExpanded)if(i<current.problems.length)renderPreviewExpansion(i);
+ for(const i of previewSettingsOpen)if(i<current.problems.length)renderPreviewSettings(i);
+}
+function renderPreviewExpansion(i){
+ const host=$('teacherContent').querySelector('[data-student-host="'+i+'"]'),btn=$('teacherContent').querySelector('[data-expand-question="'+i+'"]');if(!host)return;
+ const open=previewExpanded.has(i);host.hidden=!open;btn.textContent=open?'Collapse':'Expand';btn.setAttribute('aria-expanded',String(open));if(!open){host.replaceChildren();return;}
+ if(host.firstChild)return;
+ // The iframe runs the exact student question renderer in an isolated document.
+ const frame=document.createElement('iframe');frame.title='Student question '+(i+1);frame.className='preview-question-frame';frame.loading='lazy';
+ const url=new URL(studentURL(current.code));url.searchParams.set('questionPreview',String(i));frame.src=url.href;
+ frame.onload=()=>{try{const doc=frame.contentDocument;if(doc){const resize=()=>{frame.style.height=Math.max(180,doc.documentElement.scrollHeight+8)+'px'};resize();if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(doc.body)}}catch(e){}};
+ host.append(frame);
+}
+function setPreviewCardOptions(card,id,options){
+ const type=activityType(id),fields=TARGET_FIELDS[type];
+ const values=Object.fromEntries(fields.map((name,i)=>[name,options[i]??0]));
+ for(const e of card.querySelectorAll('input[type=checkbox]')){
+ const group=e.dataset.maskGroup,name=e.dataset.setting;
+ if(group){let mask=values[group]??0;if(group==='extendAsk')mask=values.extendLayout>=4?(values.extendLayout>>2)-1:1;e.checked=!!(mask&Number(e.value));}
+ else if(e.dataset.layoutChoice!==undefined){const field=fields.find(n=>n.endsWith('Layout'));const val=field==='extendLayout'?values[field]&3:values[field];e.checked=val===2||val===Number(e.dataset.layoutChoice);}
+ else if(name){const bits={pos:1,neg:2,frac:4,zero:8,graphUndefined:16,whole:32};const forms={formFull:1,formNoM:2,formNoB:4};if(bits[name])e.checked=!!(values.mask&bits[name]);else if(forms[name])e.checked=!!(values.formMask&forms[name]);else if(name==='twoPointAid')e.checked=!!(values.twoPointAid&1);else if(name==='twoPointTable')e.checked=!!(values.twoPointAid&2);else if(name==='twoPointYAxis')e.checked=!!(values.twoPointAid&4);else e.checked=!!values[name];}
+ }
+}
+function renderPreviewSettings(i){
+ const host=$('teacherContent').querySelector('[data-settings-host="'+i+'"]'),btn=$('teacherContent').querySelector('[data-edit-question="'+i+'"]');if(!host)return;
+ const open=previewSettingsOpen.has(i);host.hidden=!open;btn.setAttribute('aria-expanded',String(open));host.replaceChildren();if(!open)return;
+ const p=current.problems[i],id=p.activityId,source=document.querySelector('.worksheet-config [data-activity-id="'+id+'"]');if(!source){host.textContent='Settings unavailable for this legacy skill.';return;}
+ const card=source.cloneNode(true);card.removeAttribute('data-activity-id');card.removeAttribute('data-skill-id');card.querySelector('summary')?.remove();card.querySelector('.skill-order-row')?.remove();card.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));card.querySelectorAll('[for]').forEach(e=>e.removeAttribute('for'));card.open=true;
+ setPreviewCardOptions(card,id,questionOptionsAt(current.settings,current.problems,i));host.append(card);
+ const apply=document.createElement('button');apply.className='btn';apply.type='button';apply.textContent='Apply and regenerate';apply.onclick=()=>{try{const options=readActivityOptions(card,id),updated=customizeTargetQuestion(current.settings,current.problems,i,options),code=encode(updated.settings);current={...current,...updated,code};previewSettingsOpen.delete(i);updateTeacher();$('questionRefreshStatus').textContent='Question '+(i+1)+' updated. Class code updated.';}catch(e){error.textContent=e.message;}};
+ const error=document.createElement('p');error.className='error';host.append(apply,error);
+}
+$('expandPreviewAll').onclick=()=>{if(!current)return;previewExpanded=new Set(current.problems.map((_,i)=>i));for(const i of previewExpanded)renderPreviewExpansion(i)};
+$('collapsePreviewAll').onclick=()=>{if(!current)return;previewExpanded.clear();current.problems.forEach((_,i)=>renderPreviewExpansion(i))};

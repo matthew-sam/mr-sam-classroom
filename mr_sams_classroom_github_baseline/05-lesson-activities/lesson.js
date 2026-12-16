@@ -144,6 +144,9 @@ $('join').onclick = () => {
 
 (function init() {
     const qs = new URLSearchParams(location.search), code = qs.get('code'), teacher = qs.has('teacher') || (location.protocol === 'file:' && !qs.has('student') && !code);
+    if(qs.has('questionPreview')&&code){
+        try{const s=decode(code),i=Number(qs.get('questionPreview'));studentSettings=s;studentProblems=makeProblems(s);if(!Number.isInteger(i)||i<0||i>=studentProblems.length)throw Error('Invalid preview question.');studentAnswers=studentProblems.map(()=>({points:[],values:{},feedback:''}));studentLayout='all';activeLessonCode='';document.body.classList.add('question-preview');const host=document.createElement('main');host.id='isolatedQuestionPreview';document.body.append(host);renderQuestionCard(i,host);return;}catch(e){document.body.classList.add('question-preview');const host=document.createElement('main');host.id='isolatedQuestionPreview';host.textContent=e.message;document.body.append(host);return;}
+    }
     if (teacher) {
         setMode('teacher');
         return

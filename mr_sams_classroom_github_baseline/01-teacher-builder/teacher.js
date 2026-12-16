@@ -184,7 +184,7 @@ function updateTeacher() {
 function refreshTeacherQuestion(index) {
     if(!current)return;
     try {
-        const updated=regenerateQuestion(current.settings,current.problems,index);
+        const updated=Object.keys(current.settings.questionEdits||{}).length?customizeTargetQuestion(current.settings,current.problems,index,questionOptionsAt(current.settings,current.problems,index)):regenerateQuestion(current.settings,current.problems,index);
         const code=encode(updated.settings);
         current={...current,...updated,code};
         updateTeacher();
@@ -443,7 +443,7 @@ function renderPreviewExpansion(i){
  // The iframe runs the exact student question renderer in an isolated document.
  const frame=document.createElement('iframe');frame.title='Student question '+(i+1);frame.className='preview-question-frame';frame.loading='lazy';
  const url=new URL(studentURL(current.code));url.searchParams.set('questionPreview',String(i));frame.src=url.href;
- frame.onload=()=>{try{const doc=frame.contentDocument;if(doc){const resize=()=>{frame.style.height=Math.max(180,doc.documentElement.scrollHeight+8)+'px'};resize();if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(doc.body)}}catch(e){}};
+ frame.onload=()=>{try{const doc=frame.contentDocument;if(doc){const resize=()=>{frame.style.height=Math.max(180,doc.getElementById('isolatedQuestionPreview')?.getBoundingClientRect().height+8||520)+'px'};resize();if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(doc.body)}}catch(e){}};
  host.append(frame);
 }
 function setPreviewCardOptions(card,id,options){

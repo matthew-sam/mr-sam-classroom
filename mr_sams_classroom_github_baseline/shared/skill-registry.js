@@ -80,7 +80,7 @@ U5:{"id":"U5","title":"Systems of Equations","standards":[{"id":"A.REI.12","desc
                 ]
             }
         ],
-        "miscSkills": ["U4-S02","U4-S04","U4-S01","U4-S09"],
+        "miscSkills": ["U4-S02","U4-S04","U4-S01","U4-S09","U4-S10","U4-S08"],
         "learningTargets": [
             {
                 "title": "I can use slope triangles to find the slope of lines.",
@@ -145,9 +145,7 @@ U5:{"id":"U5","title":"Systems of Equations","standards":[{"id":"A.REI.12","desc
                     "F.IF.7"
                 ],
                 "skills": [
-                    "U4-S03",
-                    "U4-S10",
-                    "U4-S08"
+                    "U4-S03"
                 ],
                 "relatedSkills": [],
                 "id": "U4-LT03"

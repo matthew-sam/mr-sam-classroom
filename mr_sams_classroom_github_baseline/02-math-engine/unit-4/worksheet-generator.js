@@ -166,7 +166,7 @@ const TARGET_ACTIVITIES = [
  ['U4-LT04-S09','connectGraph'],['U4-LT04-S07','slopeGraph'],
  ['U4-LT05-S01','extend'],['U4-LT05-S08','connectTable'],['U4-LT05-S05','slopeTable'],['U4-LT05-S06','slopePoints'],
  ['U4-LT99-S02','outputs'],['U4-LT99-S04','plotPairs'],['U4-LT99-S01','extend'],['U5-LT02-S01','systemGraph'],
- ['U2-LT01-S01','oneStep'], ['U2-LT01-S02','twoStep'], ['U2-LT01-S03','distribute'], ['U2-LT01-S04','combineTerms'],['U6-LT01-S01','oneInequality'],['U6-LT01-S02','twoInequality'],['U4-LT99-S09','connectGraph']
+ ['U2-LT01-S01','oneStep'], ['U2-LT01-S02','twoStep'], ['U2-LT01-S03','distribute'], ['U2-LT01-S04','combineTerms'],['U6-LT01-S01','oneInequality'],['U6-LT01-S02','twoInequality'],['U4-LT99-S09','connectGraph'],['U4-LT99-S10','connectEquation'],['U4-LT99-S08','connectTable']
 ];
 const CONNECTION_FIELDS=['mask','graphBMask','connectLayout','connectZeroCenter'];
 const TARGET_FIELDS={oneInequality:['oneOperationMask','unit2Flags','inequalitySymbolMask','inequalityFlags'],twoInequality:['twoFirstMask','twoSecondMask','unit2Flags','inequalitySymbolMask','inequalityFlags'],oneStep:['oneOperationMask','unit2Flags'],twoStep:['twoFirstMask','twoSecondMask','unit2Flags'],distribute:['unit2Flags'],combineTerms:['combineMask','unit2Flags'],systemGraph:['mask','graphBMask','graphDirectionMask','systemSolutionMask'],graph:['mask','graphBMask','graphDirectionMask'],extend:['extendSlopeMask','extendBMask','extendLayout'],outputs:['outputsSlopeMask','outputsBMask','outputsXMask','formMask','outputsLayout'],plotPairs:['plotLayoutMask'],slopeTable:['slopeTableMask','slopeTableAsk','slopeTableLayout'],slopePoints:['slopePointsMask','slopePointsAsk','twoPointAid'],slopeGraph:['slopeGraphMask','slopeGraphAsk'],connectTable:CONNECTION_FIELDS,connectGraph:CONNECTION_FIELDS,connectEquation:CONNECTION_FIELDS};
@@ -263,7 +263,7 @@ function masterySettings(targets,seed,grid=10){
  'U5-LT02':[['U5-LT02-S01',3,[103,7,3,7]]],
  'U4-LT01':[['U4-LT01-S07',3,[111,1]]],
  'U4-LT02':[['U4-LT02-S05',1,[103,1,0]],['U4-LT02-S06',2,[103,1,1]]],
- 'U4-LT03':[['U4-LT03-S03',1,[103,7,3]],['U4-LT03-S10',1,[103,7,0,1]],['U4-LT03-S08',1,[103,7,0,1]]],
+ 'U4-LT03':[['U4-LT03-S03',3,[103,7,3]]],
  'U4-LT04':[['U4-LT04-S07',3,[103,4]]],
  'U4-LT05':[['U4-LT05-S05',1,[103,4,0]],['U4-LT05-S06',2,[103,4,13]]]
  };

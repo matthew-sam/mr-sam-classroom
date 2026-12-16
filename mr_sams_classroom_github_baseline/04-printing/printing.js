@@ -25,6 +25,7 @@ function planPrintPages(problems, ordering) {
 // Print-only wording; keep both ordered pairs together on their own line.
 function printProblemPrompt(p, i) {
     const number = (i + 1) + '. &nbsp; ';
+    if(isInequalityProblem(p.type))return number+'Solve and graph.';
     if(p.type==='oneStep'||p.type==='twoStep')return number+'Solve.';
     if (p.type === 'slopePoints') {
         const directions = p.askMask === 4 && !p.undefinedSlope ? 'Write the equation of the line through:' : 'Find the slope between:';
@@ -74,8 +75,9 @@ function renderPrint(key) {
             card.append(label);
 
             if(isInequalityProblem(p.type)){
-                const response=document.createElement('div');response.innerHTML=inequalityPrintResponse(p,key);card.append(response);card.append(makeNumberLine(key?{point:p.answer,closed:p.solutionSymbol.length===2,direction:p.solutionSymbol.startsWith('<')?'left':'right'}:{}));
+                card.classList.add('print-inequality-solve');const response=document.createElement('div');response.className='print-unit2-solve-body';response.innerHTML=inequalityPrintResponse(p,key);card.append(response);
                 const space=document.createElement('div');space.className='print-workspace';card.append(space);
+                const line=document.createElement('div');line.className='print-inequality-line';line.append(makeNumberLine(key?{point:p.answer,closed:p.solutionSymbol.length===2,direction:p.solutionSymbol.startsWith('<')?'left':'right'}:{}));card.append(line);
             }
             else if(isUnit2Problem(p.type)){
                 const response=document.createElement('div');

@@ -14,7 +14,7 @@ function renderQuestionCard(id, host) {
     card.className = 'problem';
     card.dataset.questionIndex = String(id);
     card.dataset.skillId = skillInfo(p).id; // Stable ID, also useful when inspecting the page.
-    card.innerHTML = graph ? '<div class="problem-head"><h3><span class="num">' + (id + 1) + '.</span>' + problemPrompt(p) + '</h3><span class="status" id="pointState' + id + '">Select point 1</span></div>' : '<div class="table-question-title"><span class="num">' + (id + 1) + '.</span> ' + ((p.type==='oneStep'||p.type==='twoStep')?'Solve.':problemPrompt(p)) + '</div>';
+    card.innerHTML = graph ? '<div class="problem-head"><h3><span class="num">' + (id + 1) + '.</span>' + problemPrompt(p) + '</h3><span class="status" id="pointState' + id + '">Select point 1</span></div>' : '<div class="table-question-title"><span class="num">' + (id + 1) + '.</span> ' + (inequalitySkill?'Solve and graph.':(p.type==='oneStep'||p.type==='twoStep')?'Solve.':problemPrompt(p)) + '</div>';
     card.insertAdjacentHTML('afterbegin', '<div class="skill-id">' + skillLabel(p) + ' · Question ' + (id + 1) + '</div>');
     const target = studentSettings.ordering === 0 ? learningTargetInfo(p.learningTargetId) : null;
     if (target) {

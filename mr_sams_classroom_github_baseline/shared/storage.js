@@ -11,8 +11,9 @@ function progressKey() {
     return 'mrsam-v10-progress-' + activeLessonCode
 }
 // Write student progress to browser storage; failures are nonfatal.
+let teacherQuestionPreviewDepth=0;
 function safeSave() {
-    if (!activeLessonCode || lessonBooting) return;
+    if (teacherQuestionPreviewDepth || !activeLessonCode || lessonBooting) return;
     try {
         localStorage.setItem('mrsam-v10-last-code', activeLessonCode);
         localStorage.setItem(progressKey(), JSON.stringify({ stage: lessonStage, answers: studentAnswers.map(a => ({ points: a.points, values: a.values, feedback: a.feedback, checks: a.checks || 0, correct: !!a.correct })), warmupMatches, currentQuestion, version: 10 }))

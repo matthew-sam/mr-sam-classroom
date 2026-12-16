@@ -8,14 +8,14 @@
 
 // Both layouts render the same indexed answer objects; never copy or reset answers on a view change.
 let studentLayout = 'single', progressCollapsed = false;
-function renderQuestionCard(id, host) {
+function renderQuestionCard(id, host, {preview=false,displayIndex=id}={}) {
     const p = studentProblems[id], a = studentAnswers[id], g = studentSettings.grid, inequalitySkill = isInequalityProblem(p.type), equationSkill = isUnit2Problem(p.type), system = p.type === 'systemGraph', graph = p.type === 'graph', plot = p.type === 'plotPairs', slope = isSlope(p), connect = p.type.startsWith('connect');
     const card = document.createElement('article');
     card.className = 'problem';
     card.dataset.questionIndex = String(id);
     card.dataset.skillId = skillInfo(p).id; // Stable ID, also useful when inspecting the page.
-    card.innerHTML = graph ? '<div class="problem-head"><h3><span class="num">' + (id + 1) + '.</span>' + problemPrompt(p) + '</h3><span class="status" id="pointState' + id + '">Select point 1</span></div>' : '<div class="table-question-title"><span class="num">' + (id + 1) + '.</span> ' + (inequalitySkill?'Solve and graph.':(p.type==='oneStep'||p.type==='twoStep')?'Solve.':problemPrompt(p)) + '</div>';
-    card.insertAdjacentHTML('afterbegin', '<div class="skill-id">' + skillLabel(p) + ' · Question ' + (id + 1) + '</div>');
+    card.innerHTML = graph ? '<div class="problem-head"><h3><span class="num">' + (displayIndex + 1) + '.</span>' + problemPrompt(p) + '</h3><span class="status" id="pointState' + id + '">Select point 1</span></div>' : '<div class="table-question-title"><span class="num">' + (displayIndex + 1) + '.</span> ' + (inequalitySkill?'Solve and graph.':(p.type==='oneStep'||p.type==='twoStep')?'Solve.':problemPrompt(p)) + '</div>';
+    card.insertAdjacentHTML('afterbegin', '<div class="skill-id">' + skillLabel(p) + ' · Question ' + (displayIndex + 1) + '</div>');
     const target = studentSettings.ordering === 0 ? learningTargetInfo(p.learningTargetId) : null;
     if (target) {
         const heading = document.createElement('div');
@@ -32,12 +32,13 @@ function renderQuestionCard(id, host) {
         card.insertBefore(hint, card.querySelector('#graph' + id));
     } else $('studentInstructions').textContent = instructions;
     host.append(card);
-    const select = () => { currentQuestion = id; safeSave(); };
+    const select = () => { if(!preview){currentQuestion = id; safeSave();} };
     card.addEventListener('focusin', select);
     card.addEventListener('pointerdown', select);
     $('check' + id).onclick = () => {
-        currentQuestion = id;
-        recordQuestionCheck(id, () => inequalitySkill ? checkInequalityStudent(id) : equationSkill ? checkUnit2Student(id) : system ? checkSystemStudent(id) : graph ? checkGraph(id) : plot ? checkPlot(id) : slope ? checkSlope(id) : connect ? checkConnection(id) : checkTable(id));
+        if(!preview)currentQuestion = id;
+        const check=() => inequalitySkill ? checkInequalityStudent(id) : equationSkill ? checkUnit2Student(id) : system ? checkSystemStudent(id) : graph ? checkGraph(id) : plot ? checkPlot(id) : slope ? checkSlope(id) : connect ? checkConnection(id) : checkTable(id);
+        if(preview)check();else recordQuestionCheck(id,check);
     };
     if(inequalitySkill){
         $('clear'+id).onclick=()=>{a.values={};a.points=[];a.feedback='';renderInequalityStudent(id,p);$('feedback'+id).textContent='';safeSave()};

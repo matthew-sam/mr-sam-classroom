@@ -150,7 +150,8 @@ function problemPrompt(p) {
     if (p.type === 'outputs' && p.verticalX !== undefined) return 'Find the missing outputs for ' + formatEquation(p) + '.';
     return 'Find the missing outputs for ' + formatEquation({ n: p.n ?? p.rate, d: p.d ?? 1, b: p.b }) + '.'
 }
-let previewExpanded=new Set(),previewSettingsOpen=new Set();
+let previewExpanded=new Set(),previewSettingsOpen=new Set(),previewSession=null;
+const PREVIEW_INDEX_BASE=1000;
 function updateTeacher() {
     const s = current.settings, ps = current.problems;
     let html = '<div class="preview"><p class="muted" style="font-size:13px">This exact worksheet is recreated by its class code.</p><div id="questionRefreshStatus" class="muted" role="status"></div>';
@@ -169,11 +170,11 @@ function updateTeacher() {
     }
     html += (gridOpen ? '</div>' : '') + '</div>';
     $('teacherContent').innerHTML = html;
-    $('teacherContent').querySelectorAll('[data-question-index]').forEach(button=>{
+    $('teacherContent').querySelectorAll('button.regenerate-question[data-question-index]').forEach(button=>{
         button.onclick=()=>refreshTeacherQuestion(Number(button.dataset.questionIndex));
     });
     $('compactPreview').hidden=s.ordering!==1;
-    bindEditablePreview();$('expandPreviewAll').disabled=false;$('collapsePreviewAll').disabled=false;
+    bindEditablePreview();$('togglePreviewAll').disabled=false;updatePreviewToggle();
     $('teacherContent').classList.toggle('compact-preview',s.ordering===1&&compactTeacherPreview);
     if(s.ordering===1) bindQuestionReordering();
     $('summary').textContent = (s.mastery?'Mastery check · ':'') + ps.length + ' questions';
@@ -436,15 +437,40 @@ function bindEditablePreview(){
  for(const i of previewExpanded)if(i<current.problems.length)renderPreviewExpansion(i);
  for(const i of previewSettingsOpen)if(i<current.problems.length)renderPreviewSettings(i);
 }
+function updatePreviewToggle(){const all=!!current&&current.problems.length>0&&previewExpanded.size===current.problems.length;const b=$('togglePreviewAll');b.textContent=all?'Collapse all':'Expand all';b.setAttribute('aria-expanded',String(all));}
+function withPreviewStudentContext(fn){
+ const previous={studentProblems,studentAnswers,studentSettings,studentLayout,currentQuestion};
+ const session=previewSession;
+ studentProblems=session.problems;studentAnswers=session.answers;studentSettings=session.settings;studentLayout='all';
+ teacherQuestionPreviewDepth++;
+ try{return fn()}finally{teacherQuestionPreviewDepth--;studentProblems=previous.studentProblems;studentAnswers=previous.studentAnswers;studentSettings=previous.studentSettings;studentLayout=previous.studentLayout;currentQuestion=previous.currentQuestion;}
+}
 function renderPreviewExpansion(i){
  const host=$('teacherContent').querySelector('[data-student-host="'+i+'"]'),btn=$('teacherContent').querySelector('[data-expand-question="'+i+'"]');if(!host)return;
- const open=previewExpanded.has(i);host.hidden=!open;btn.textContent=open?'Collapse':'Expand';btn.setAttribute('aria-expanded',String(open));if(!open){host.replaceChildren();return;}
- if(host.firstChild)return;
- // The iframe runs the exact student question renderer in an isolated document.
- const frame=document.createElement('iframe');frame.title='Student question '+(i+1);frame.className='preview-question-frame';frame.loading='lazy';
- const url=new URL(studentURL(current.code));url.searchParams.set('questionPreview',String(i));frame.src=url.href;
- frame.onload=()=>{try{const doc=frame.contentDocument;if(doc){const resize=()=>{frame.style.height=Math.max(180,doc.getElementById('isolatedQuestionPreview')?.getBoundingClientRect().height+8||520)+'px'};resize();if(typeof ResizeObserver!=='undefined')new ResizeObserver(resize).observe(doc.body)}}catch(e){}};
- host.append(frame);
+ const open=previewExpanded.has(i);host.hidden=!open;btn.textContent=open?'Collapse':'Expand';btn.setAttribute('aria-expanded',String(open));updatePreviewToggle();if(!open){host.replaceChildren();return;}if(host.firstChild)return;
+ if(!previewSession||previewSession.code!==current.code){
+ const problems=[],answers=[];current.problems.forEach((p,j)=>{problems[PREVIEW_INDEX_BASE+j]=p;answers[PREVIEW_INDEX_BASE+j]={points:[],values:{},feedback:''}});previewSession={code:current.code,problems,answers,settings:current.settings};
+ }
+ // Render directly; never navigate to a second HTML document.
+ try{withPreviewStudentContext(()=>renderQuestionCard(PREVIEW_INDEX_BASE+i,host,{preview:true,displayIndex:i}));}
+ catch(e){host.textContent='Unable to display this question: '+e.message;return;}
+ // Student renderers assign event handlers and sometimes redraw themselves. Wrap the entire
+ // event dispatch context (capture through bubble), including newly created input controls.
+ // Preview-specific checking avoids lesson progress and persistence.
+}
+function installPreviewContextEvents(){
+ const host=$('teacherContent');
+ const events=['click','input','change','keydown','keyup','pointerdown','pointerup','focusin','dragstart','dragover','drop','dragend','touchstart','touchend'];
+ // Each event reaches capture before the student renderer's handlers. Restore at bubble,
+ // with a microtask fallback for handlers that stop propagation.
+ for(const name of events){
+ host.addEventListener(name,e=>{if(!e.target.closest('.preview-student-question')||!previewSession)return;
+ const prior={studentProblems,studentAnswers,studentSettings,studentLayout,currentQuestion};
+ studentProblems=previewSession.problems;studentAnswers=previewSession.answers;studentSettings=previewSession.settings;studentLayout='all';teacherQuestionPreviewDepth++;
+ let done=false;const restore=()=>{if(done)return;done=true;teacherQuestionPreviewDepth--;studentProblems=prior.studentProblems;studentAnswers=prior.studentAnswers;studentSettings=prior.studentSettings;studentLayout=prior.studentLayout;currentQuestion=prior.currentQuestion;};
+ queueMicrotask(restore);
+ },true);
+ }
 }
 function setPreviewCardOptions(card,id,options){
  const type=activityType(id),fields=TARGET_FIELDS[type];
@@ -465,5 +491,5 @@ function renderPreviewSettings(i){
  const apply=document.createElement('button');apply.className='btn';apply.type='button';apply.textContent='Apply and regenerate';apply.onclick=()=>{try{const options=readActivityOptions(card,id),updated=customizeTargetQuestion(current.settings,current.problems,i,options),code=encode(updated.settings);current={...current,...updated,code};previewSettingsOpen.delete(i);updateTeacher();$('questionRefreshStatus').textContent='Question '+(i+1)+' updated. Class code updated.';}catch(e){error.textContent=e.message;}};
  const error=document.createElement('p');error.className='error';host.append(apply,error);
 }
-$('expandPreviewAll').onclick=()=>{if(!current)return;previewExpanded=new Set(current.problems.map((_,i)=>i));for(const i of previewExpanded)renderPreviewExpansion(i)};
-$('collapsePreviewAll').onclick=()=>{if(!current)return;previewExpanded.clear();current.problems.forEach((_,i)=>renderPreviewExpansion(i))};
+$('togglePreviewAll').onclick=()=>{if(!current)return;const all=previewExpanded.size===current.problems.length;previewExpanded=all?new Set():new Set(current.problems.map((_,i)=>i));current.problems.forEach((_,i)=>renderPreviewExpansion(i));updatePreviewToggle();};
+installPreviewContextEvents();

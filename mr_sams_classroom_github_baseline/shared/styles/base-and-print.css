@@ -1849,3 +1849,5 @@ button:disabled {
 @media screen and (max-width:850px){
  #teacherView .worksheet-config .unit-skill-grid{grid-template-columns:minmax(0,1fr)!important}
 }
+
+@media screen{#teacherView .preview-student-question .problem{background:#fff;border:1px solid #dce5e9;border-radius:10px;padding:14px;margin:0;width:100%;box-shadow:none}#teacherView .preview-student-question .student-target-heading{display:none}#teacherView .preview-student-question .graph{max-width:520px;margin-left:auto;margin-right:auto}#teacherView .preview-student-question .actionline{margin-top:12px}}

@@ -259,11 +259,11 @@ function bindQuestionReordering(){
  let from=null;
  const cards=[...$('teacherContent').querySelectorAll('[data-reorder-index]')];
  cards.forEach((card,i)=>{
- card.addEventListener('dragstart',e=>{from=i;e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move'});
+ card.addEventListener('dragstart',e=>{if(e.target.closest('.preview-student-question,.preview-question-settings'))return;from=i;e.dataTransfer.setData('text/plain',String(i));e.dataTransfer.effectAllowed='move'});
  card.addEventListener('dragover',e=>{e.preventDefault();card.classList.add('drag-over')});
  card.addEventListener('dragleave',()=>card.classList.remove('drag-over'));
  card.addEventListener('dragend',()=>{from=null;cards.forEach(c=>c.classList.remove('drag-over'))});
- card.addEventListener('drop',e=>{e.preventDefault();card.classList.remove('drag-over');if(from!==null)moveTeacherQuestion(from,i);from=null});
+ card.addEventListener('drop',e=>{if(e.target.closest('.preview-student-question,.preview-question-settings'))return;e.preventDefault();card.classList.remove('drag-over');if(from!==null)moveTeacherQuestion(from,i);from=null});
  const actions=document.createElement('div');actions.className='reorder-actions';
  for(const [delta,label] of [[-1,'←'],[1,'→']]){
  const b=document.createElement('button');b.type='button';b.className='subbtn';b.textContent=label;b.disabled=i+delta<0||i+delta>=cards.length;b.setAttribute('aria-label',delta<0?'Move question earlier':'Move question later');b.onclick=()=>moveTeacherQuestion(i,i+delta);actions.append(b);
@@ -459,17 +459,17 @@ function renderPreviewExpansion(i){
  // Preview-specific checking avoids lesson progress and persistence.
 }
 function installPreviewContextEvents(){
- const host=$('teacherContent');
- const events=['click','input','change','keydown','keyup','pointerdown','pointerup','focusin','dragstart','dragover','drop','dragend','touchstart','touchend'];
- // Each event reaches capture before the student renderer's handlers. Restore at bubble,
- // with a microtask fallback for handlers that stop propagation.
+ const host=$('teacherContent'),events=['click','input','change','keydown','keyup','pointerdown','pointerup','focusin','dragstart','dragover','drop','dragend','touchstart','touchend'];
+ const restores=new WeakMap();
  for(const name of events){
- host.addEventListener(name,e=>{if(!e.target.closest('.preview-student-question')||!previewSession)return;
+ host.addEventListener(name,e=>{
+ if(!e.target.closest('.preview-student-question')||!previewSession||teacherQuestionPreviewDepth)return;
  const prior={studentProblems,studentAnswers,studentSettings,studentLayout,currentQuestion};
  studentProblems=previewSession.problems;studentAnswers=previewSession.answers;studentSettings=previewSession.settings;studentLayout='all';teacherQuestionPreviewDepth++;
  let done=false;const restore=()=>{if(done)return;done=true;teacherQuestionPreviewDepth--;studentProblems=prior.studentProblems;studentAnswers=prior.studentAnswers;studentSettings=prior.studentSettings;studentLayout=prior.studentLayout;currentQuestion=prior.currentQuestion;};
- queueMicrotask(restore);
+ restores.set(e,restore);queueMicrotask(restore);
  },true);
+ host.addEventListener(name,e=>restores.get(e)?.());
  }
 }
 function setPreviewCardOptions(card,id,options){

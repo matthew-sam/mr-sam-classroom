@@ -212,8 +212,8 @@ function makeTargetProblems(s){
  // Preserve the immutable class-code registry order within each target, but
  // visit units and targets numerically even when future activities are appended.
  const orderedActivities=TARGET_ACTIVITIES.slice().sort(([a],[b])=>{
-     const x=/^U(\d+)-LT(\d+)/.exec(a),y=/^U(\d+)-LT(\d+)/.exec(b);
-     return Number(x[1])-Number(y[1]) || Number(x[2])-Number(y[2]) || (s.skillOrder ? s.activities.findIndex(t=>t.id===a)-s.activities.findIndex(t=>t.id===b) : 0);
+     const x=/^U(\d+)-LT(\d+)([A-Z]?)/.exec(a),y=/^U(\d+)-LT(\d+)([A-Z]?)/.exec(b);
+     return Number(x[1])-Number(y[1]) || Number(x[2])-Number(y[2]) || x[3].localeCompare(y[3]) || (s.skillOrder ? s.activities.findIndex(t=>t.id===a)-s.activities.findIndex(t=>t.id===b) : 0);
  });
  for(const [id,type] of orderedActivities){
  const a=s.activities.find(a=>a.id===id);if(!a)continue;

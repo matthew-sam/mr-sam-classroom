@@ -174,7 +174,7 @@ function updateTeacher() {
     $('summary').textContent = (s.mastery?'Mastery check · ':'') + ps.length + ' questions';
     $('classCode').textContent = current.code;
     $('teacherUnlockWord').textContent = current.settings.warmupBucket === 'N' ? 'Not required' : lessonUnlockWord(current.settings.seed);
-    $('publishArea').style.display = 'block'
+    $('publishArea').style.display = 'block';updateSidebarSummary();
 }
 function refreshTeacherQuestion(index) {
     if(!current)return;
@@ -269,17 +269,18 @@ function setTeacherWorkspace(mastery){
  $('practiceConfig').hidden=mastery;$('masteryConfig').hidden=!mastery;
  $('practiceMode').setAttribute('aria-pressed',String(!mastery));$('masteryMode').setAttribute('aria-pressed',String(mastery));
  current=null;$('compactPreview').hidden=true;$('publishArea').style.display='none';$('summary').textContent='No worksheet yet';$('teacherContent').innerHTML='<div class="empty">Generate questions to see your preview here.</div>';
+ updateSidebarSummary();
 }
 $('practiceMode').onclick=()=>setTeacherWorkspace(false);
 $('masteryMode').onclick=()=>setTeacherWorkspace(true);
 for(const t of Object.values(CURRICULUM_REGISTRY).sort((a,b)=>Number(a.id.slice(1))-Number(b.id.slice(1))).flatMap(u=>u.learningTargets)){
- const row=document.createElement('label');row.className='mastery-target';
+ const row=document.createElement('label');row.className='mastery-target';row.dataset.masteryUnit=t.id.split('-')[0];
  const input=document.createElement('input');input.type='checkbox';input.value=t.id;input.disabled=!t.skills.length||t.id==='U2-LT01';input.checked=!input.disabled;
- const title=document.createElement('span');title.textContent=learningTargetInfo(t.id).label+' — '+t.title;
+ const title=document.createElement('span');title.textContent=learningTargetInfo(t.id).label+(t.subtitle?' — '+t.subtitle:'')+' — '+t.title;
  const count=document.createElement('small');count.textContent=input.disabled?'Coming later':'3 questions';row.append(input,title,count);$('masteryTargets').append(row);
 }
 function selectedMasteryTargets(){return [...$('masteryTargets').querySelectorAll('input:checked')].map(e=>e.value)}
-function updateMasteryTotal(){const n=selectedMasteryTargets().length;$('masteryTotal').textContent=n*3+' questions · '+n+' printed pages'}
+function updateMasteryTotal(){const n=selectedMasteryTargets().length;$('masteryTotal').textContent=n*3+' questions · '+n+' printed pages';updateSidebarSummary()}
 $('masteryTargets').onchange=updateMasteryTotal;updateMasteryTotal();
 $('generateMastery').onclick=()=>{
  try{
@@ -331,7 +332,7 @@ $('generateMastery').onclick=()=>{
  select.addEventListener('change',()=>moveSkillRank(target.dataset.learningTargetId,card.dataset.activityId,Number(select.value)));
  }
  }
- try{const saved=JSON.parse(localStorage.getItem('mrsam-target-settings-v2'));for(const [key,ids] of Object.entries(saved?.skillRanks||{}))if(Array.isArray(ids))skillRankLists.set(key,[...new Set(ids)])}catch(e){}
+ try{const saved=JSON.parse(localStorage.getItem('mrsam-target-settings-v3')||localStorage.getItem('mrsam-target-settings-v2'));for(const [key,ids] of Object.entries(saved?.skillRanks||{}))if(Array.isArray(ids))skillRankLists.set(key,[...new Set(ids)])}catch(e){}
  $('ordering').addEventListener('change',()=>{refreshSkillRanks();saveTargetControls()});refreshSkillRanks();
  let compactTeacherPreview=false;
  try{compactTeacherPreview=localStorage.getItem('mrsam-compact-preview')==='1'}catch(e){}
@@ -345,3 +346,67 @@ function showUnitPracticeTab(misc){
 }
 $('targetSkillsTab').onclick=()=>showUnitPracticeTab(false);
 $('miscSkillsTab').onclick=()=>showUnitPracticeTab(true);
+
+/* Teacher workspace navigation. Keep all existing settings mounted across units. */
+function teacherMasteryMode(){return $('masteryMode').getAttribute('aria-pressed')==='true'}
+function selectedTeacherUnit(){return $('teacherUnitNav')?.querySelector('[aria-current="true"]')?.dataset.unit||'U4'}
+function updateSidebarSummary(){
+ const box=$('sidebarWorksheetSummary');if(!box)return;
+ const mastery=teacherMasteryMode(),counts=new Map(),targetCounts=new Map();
+ if(mastery){for(const id of selectedMasteryTargets()){const u=id.split('-')[0];counts.set(u,(counts.get(u)||0)+3);targetCounts.set(id,3)}}
+ else for(const card of document.querySelectorAll('#teacherView [data-activity-id]')){
+ const n=Number(card.querySelector('input[type=number]')?.value)||0;if(n<=0)continue;const id=card.dataset.activityId,u=id.split('-')[0],target=id.split('-').slice(0,2).join('-');counts.set(u,(counts.get(u)||0)+n);targetCounts.set(target,(targetCounts.get(target)||0)+n);}
+ const total=[...counts.values()].reduce((a,b)=>a+b,0),grouped=mastery||$('ordering').value==='0',pages=grouped?[...targetCounts.values()].reduce((s,n)=>s+Math.ceil(n/4),0):Math.ceil(total/4);
+ box.innerHTML='<strong class="sidebar-count">'+total+' question'+(total===1?'':'s')+'</strong><div class="muted">'+pages+' printed page'+(pages===1?'':'s')+'</div>'+([...counts].sort((a,b)=>Number(a[0].slice(1))-Number(b[0].slice(1))).map(([u,n])=>'<div class="sidebar-unit-count">Unit '+u.slice(1)+' <span>'+n+'</span></div>').join('')||'<p class="hint">Choose skills to get started.</p>');
+ for(const btn of $('teacherUnitNav').querySelectorAll('[data-unit]')){const n=counts.get(btn.dataset.unit)||0;btn.querySelector('.nav-count').textContent=n?String(n):'';btn.querySelector('.nav-count').hidden=!n;}
+ for(const target of document.querySelectorAll('#teacherView .learning-target[data-learning-target-id]')){const n=targetCounts.get(target.dataset.learningTargetId)||0;const label=target.querySelector(':scope > summary .target-count');if(label){label.textContent=n?n+' selected':'';label.hidden=!n;}}
+ $('sidebarGenerate').textContent=mastery?'Generate mastery check':'Generate worksheet';$('sidebarClear').textContent=mastery?'Clear targets':'Clear selections';$('sidebarPreview').disabled=$('publishArea').style.display==='none';
+ const warm=$('warmupBucket'),order=$('ordering'),grid=document.querySelector('input[name="gridSizeChoice"]:checked');if($('globalSettingsSummary'))$('globalSettingsSummary').textContent=(order.value==='0'?'Grouped':'Mixed')+' · ±'+grid.value+' · '+(warm.value==='N'?'No warm-up':'Warm-up on');
+}
+function selectTeacherUnit(id){
+ const nav=$('teacherUnitNav');if(!nav.querySelector('[data-unit="'+id+'"]'))id='U4';
+ for(const btn of nav.querySelectorAll('[data-unit]'))btn.setAttribute('aria-current',String(btn.dataset.unit===id));
+ for(const panel of document.querySelectorAll('.unit-navigation > .unit-placeholder')){const show=panel.dataset.unit===id;panel.hidden=!show;panel.open=show;}
+ for(const row of $('masteryTargets').querySelectorAll('.mastery-target'))row.hidden=row.dataset.masteryUnit!==id;
+ const hasTargets=[...$('masteryTargets').querySelectorAll('.mastery-target')].some(row=>!row.hidden);
+ $('masteryEmptyUnit').hidden=hasTargets;
+ $('masteryUnitTitle').textContent=nav.querySelector('[data-unit="'+id+'"] .nav-name').textContent;
+ try{localStorage.setItem('mrsam-teacher-unit',id)}catch(e){}
+ updateSidebarSummary();
+}
+function initTeacherSidebar(){
+ const shell=document.querySelector('.teacher-workspace-main'),nav=$('teacherUnitNav');
+ shell.prepend($('masteryConfig'));
+ const warmup=$('warmupBucket').closest('.field');document.querySelector('.global-settings-grid').append(warmup);
+ const panels=[...document.querySelectorAll('.unit-navigation > .unit-placeholder')];
+ for(const panel of panels){
+ const sum=panel.querySelector(':scope > summary'),title=sum.textContent.trim().replace(/\s+/g,' '),id='U'+title.match(/^Unit (\d+)/)[1];panel.dataset.unit=id;sum.classList.add('workspace-unit-title');sum.addEventListener('click',e=>e.preventDefault());
+ const name=title.replace(/^Unit \d+\s*—\s*/,'').replace(/\s*· Coming later$/,'');
+ const btn=document.createElement('button');btn.type='button';btn.className='teacher-unit-button';btn.dataset.unit=id;btn.innerHTML='<span class="nav-unit">Unit '+id.slice(1)+'</span><span class="nav-count" hidden></span><span class="nav-name"></span>';btn.querySelector('.nav-name').textContent=name;btn.onclick=()=>selectTeacherUnit(id);nav.append(btn);
+ if(!panel.classList.contains('unit-active')){const msg=document.createElement('p');msg.className='empty';msg.textContent='Curriculum and worksheet skills coming later.';panel.append(msg);}
+ const standards=panel.querySelector(':scope > .curriculum-standards');if(standards){const d=document.createElement('details');d.className='curriculum-info';const s=document.createElement('summary');s.textContent='Common Core standards';standards.before(d);d.append(s,standards);const h=standards.querySelector('h3');if(h)h.hidden=true;}
+ for(const target of panel.querySelectorAll('.learning-target')){
+ const summary=target.querySelector(':scope > summary'),count=document.createElement('span');count.className='target-count';count.hidden=true;summary.append(count);
+ const criteria=target.querySelector('.success-criteria');if(criteria){const heading=criteria.previousElementSibling;const d=document.createElement('details');d.className='curriculum-info target-criteria';const s=document.createElement('summary');s.textContent='Success criteria';criteria.before(d);d.append(s,criteria);if(heading?.tagName==='H4')heading.hidden=true;}
+ target.open=target.dataset.learningTargetId==='U4-LT99';
+ }
+ }
+ for(const card of document.querySelectorAll('#teacherView [data-activity-id]')){
+ const summary=card.querySelector(':scope > summary'),count=card.querySelector('input[type=number]'),row=count.closest('.skillrow');
+ const title=document.createElement('span');title.className='skill-summary-title';title.textContent=summary.textContent.trim();summary.replaceChildren(title);
+ const holder=document.createElement('span');holder.className='quick-count';const label=document.createElement('span');label.className='quick-count-label';label.textContent='Questions';holder.append(label);
+ const button=(delta,text)=>{const b=document.createElement('button');b.type='button';b.className='quick-count-button';b.textContent=text;b.setAttribute('aria-label',(delta<0?'Remove':'Add')+' question: '+title.textContent);b.onclick=e=>{e.preventDefault();e.stopPropagation();count.value=String(Math.max(0,Math.min(40,(Number(count.value)||0)+delta)));count.dispatchEvent(new Event('input',{bubbles:true}));count.dispatchEvent(new Event('change',{bubbles:true}));};return b};
+ holder.append(button(-1,'−'),count,button(1,'+'));summary.append(holder);count.setAttribute('aria-label','Number of questions');count.addEventListener('click',e=>e.stopPropagation());count.addEventListener('keydown',e=>e.stopPropagation());holder.addEventListener('click',e=>{if(e.target!==count)e.preventDefault();e.stopPropagation()});row.remove();
+ card.open=false;
+ }
+ const heading=document.createElement('h3');heading.id='masteryUnitTitle';heading.className='mastery-unit-title';$('masteryTargets').before(heading);const empty=document.createElement('p');empty.className='empty';empty.id='masteryEmptyUnit';empty.textContent='Mastery checks for this unit are coming later.';$('masteryTargets').after(empty);
+ $('sidebarGenerate').onclick=()=>{(teacherMasteryMode()?$('generateMastery'):$('generate')).click();const error=teacherMasteryMode()?$('masteryError'):$('teacherError');if(error.textContent)error.scrollIntoView({block:'nearest'});};
+ $('sidebarClear').onclick=()=>{if(teacherMasteryMode()){$('masteryTargets').querySelectorAll('input').forEach(e=>e.checked=false);updateMasteryTotal()}else $('clearSettings').click();updateSidebarSummary()};
+ $('sidebarPreview').onclick=()=>$('publishArea').scrollIntoView({behavior:'smooth',block:'start'});
+ $('teacherView').addEventListener('input',e=>{if(e.target.matches('input[type=number],input[type=checkbox],input[type=radio],select'))updateSidebarSummary()});
+ $('teacherView').addEventListener('change',e=>{if(e.target.closest('.worksheet-config')){saveTargetControls();updateSidebarSummary()}});
+ let initial='U4';try{initial=localStorage.getItem('mrsam-teacher-unit')||initial}catch(e){}
+ selectTeacherUnit(initial);
+ const currentPanel=document.querySelector('.unit-placeholder[data-unit="'+selectedTeacherUnit()+'"]');currentPanel?.querySelector('.learning-target:not([data-learning-target-id="U4-LT99"])')?.setAttribute('open','');
+}
+initTeacherSidebar();

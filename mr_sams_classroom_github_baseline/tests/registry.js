@@ -31,4 +31,4 @@ const misc=html.slice(html.indexOf('id="miscSkillsPanel"'),html.indexOf('Unit 5 
 
 if(!activities.includes('U5-LT02-S01'))throw Error('Missing systems activity');
 
-const u2=vm.runInContext('CURRICULUM_REGISTRY.U2',ctx);if(u2.learningTargets.length!==2||u2.learningTargets[1].id!=='U2-LT02'||u2.learningTargets[0].skills.length!==4)throw Error('Unit 2 registry');
+const u2=vm.runInContext('CURRICULUM_REGISTRY.U2',ctx);if(u2.learningTargets.length!==3||u2.learningTargets[0].displayNumber!=='2.1a'||u2.learningTargets[1].id!=='U2-LT01B'||u2.learningTargets[1].displayNumber!=='2.1b'||u2.learningTargets[2].id!=='U2-LT02'||u2.learningTargets[0].skills.length!==4)throw Error('Unit 2 registry');

@@ -42,6 +42,7 @@
 <div class="builder-mode" role="group" aria-label="Teacher workspace">
 <button type="button" class="btn secondary" id="practiceMode" aria-pressed="true">Worksheet builder</button>
 <button type="button" class="btn secondary" id="masteryMode" aria-pressed="false">Mastery check</button>
+<button type="button" class="btn secondary" id="previewMode" aria-pressed="false">Preview / Code / Print</button>
 </div>
 <section class="panel" id="masteryConfig" hidden>
 <h2>Mastery Check — Learning Targets</h2>
@@ -52,7 +53,7 @@
 <p class="error" id="masteryError" role="alert"></p>
 </section>
 <div class="teacher-workspace-shell"><aside class="teacher-sidebar" aria-label="Worksheet navigation"><div class="teacher-sidebar-inner"><p class="sidebar-label">Curriculum</p><nav id="teacherUnitNav" aria-label="Units"></nav><div class="sidebar-divider"></div><p class="sidebar-label">Worksheet summary</p><div id="sidebarWorksheetSummary" aria-live="polite"></div><div class="sidebar-actions"><button type="button" class="btn full" id="sidebarGenerate">Generate worksheet</button><button type="button" class="subbtn" id="sidebarClear">Clear selections</button><button type="button" class="subbtn" id="sidebarPreview">View preview</button></div></div></aside><div class="teacher-workspace-main"><div class="lesson-config-grid" id="practiceConfig">
-<section class="panel config-column warmup-config" hidden>
+<section class="panel config-column warmup-config" id="warmupConfig" hidden>
 <h2>
       Warm-up
      </h2>
@@ -60,6 +61,7 @@
 <label for="warmupBucket">
        Digital warm-up
       </label>
+<p class="hint">Choose the vocabulary activity students complete before the worksheet. Select None to skip the warm-up and unlock word.</p>
 <select id="warmupBucket">
 <option selected="" value="C">
         Mixed vocabulary — 25-term bank
@@ -1268,11 +1270,11 @@
 </p>
 </div>
 </section>
-<section class="panel config-column closer-config" hidden>
+<section class="panel config-column closer-config" id="closerConfig" hidden>
 <h2>
       Closer
      </h2>
-<details class="skill-panel">
+<details class="skill-panel" open>
 <summary>
        Closer activities — coming later
       </summary>
@@ -1284,7 +1286,7 @@
 </details>
 </section>
 </div>
-<div id="publishArea" style="display:none">
+<section id="previewWorkspace" hidden aria-label="Preview, code and print"><div id="publishArea" style="display:none">
 <div class="publish">
 <strong>
        Student lesson code
@@ -1350,7 +1352,7 @@
      </div>
 </div>
 
-</section></div></div>
+</section></section></div></div>
 </main>
 <!-- STUDENT APP: Code entry, vocabulary, pause, practice, and local completion. The Google Sites build uses this same markup. -->
 <main class="wrap" hidden="" id="studentView">

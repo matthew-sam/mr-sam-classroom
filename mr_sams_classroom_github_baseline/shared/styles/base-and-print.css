@@ -1822,3 +1822,17 @@ button:disabled {
  #teacherView .teacher-workspace-main{width:100%}
  #teacherView .unit-skill-grid .checkbox-grid{grid-template-columns:1fr!important}
 }
+
+@media screen{
+ #teacherView .builder-mode{flex-wrap:wrap}
+ #teacherView .builder-mode button[aria-pressed=true]{background:#e6f4f1;border-color:#a7d2c7;color:#146c61;font-weight:750}
+ #teacherView .lesson-stage-button{border-color:#e1e9ec}
+ #teacherView .lesson-stage-button[data-unit=warmup]{margin-bottom:6px}
+ #teacherView .lesson-stage-button[data-unit=closer]{margin-top:6px}
+ #teacherView #warmupConfig,#teacherView #closerConfig{padding:22px}
+ #teacherView #warmupConfig .field{max-width:580px}
+ #teacherView #previewWorkspace{min-width:0}
+ #teacherView #previewWorkspace #publishArea{margin:0 0 14px}
+ #teacherView #previewWorkspace .worksheet-preview-panel{margin:0}
+ #teacherView #previewWorkspace .code{overflow-wrap:anywhere}
+}

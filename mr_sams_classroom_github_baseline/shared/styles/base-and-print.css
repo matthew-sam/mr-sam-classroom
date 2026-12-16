@@ -1836,3 +1836,16 @@ button:disabled {
  #teacherView #previewWorkspace .worksheet-preview-panel{margin:0}
  #teacherView #previewWorkspace .code{overflow-wrap:anywhere}
 }
+
+/* Compact two-column skill cards, with one column on narrow screens. */
+@media screen{
+ #teacherView .worksheet-config .unit-skill-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start;gap:9px}
+ #teacherView .unit-skill-grid>.skill-panel>summary{flex-wrap:wrap;gap:6px;min-height:44px}
+ #teacherView .skill-summary-title{flex:1 1 125px}
+ #teacherView .quick-count-label{display:none}
+ #teacherView .unit-skill-grid .skill-inner{padding:10px}
+ #teacherView .unit-skill-grid .checkbox-grid .check{font-size:11px;padding:5px 6px}
+}
+@media screen and (max-width:850px){
+ #teacherView .worksheet-config .unit-skill-grid{grid-template-columns:minmax(0,1fr)!important}
+}

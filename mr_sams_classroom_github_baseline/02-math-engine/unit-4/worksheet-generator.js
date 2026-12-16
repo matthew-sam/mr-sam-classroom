@@ -166,7 +166,7 @@ const TARGET_ACTIVITIES = [
  ['U4-LT04-S09','connectGraph'],['U4-LT04-S07','slopeGraph'],
  ['U4-LT05-S01','extend'],['U4-LT05-S08','connectTable'],['U4-LT05-S05','slopeTable'],['U4-LT05-S06','slopePoints'],
  ['U4-LT99-S02','outputs'],['U4-LT99-S04','plotPairs'],['U4-LT99-S01','extend'],['U5-LT02-S01','systemGraph'],
- ['U2-LT01-S01','oneStep'], ['U2-LT01-S02','twoStep'], ['U2-LT01-S03','distribute'], ['U2-LT01-S04','combineTerms'],['U6-LT01-S01','oneInequality'],['U6-LT01-S02','twoInequality'],['U4-LT99-S09','connectGraph'],['U4-LT99-S10','connectEquation'],['U4-LT99-S08','connectTable']
+ ['U2-LT01-S01','oneStep'], ['U2-LT01-S02','twoStep'], ['U2-LT01-S03','distribute'], ['U2-LT01-S04','combineTerms'],['U6-LT01-S01','oneInequality'],['U6-LT01-S02','twoInequality'],['U4-LT99-S09','connectGraph'],['U4-LT99-S10','connectEquation'],['U4-LT99-S08','connectTable'],['U2-LT99-S01','oneStep']
 ];
 const CONNECTION_FIELDS=['mask','graphBMask','connectLayout','connectZeroCenter'];
 const TARGET_FIELDS={oneInequality:['oneOperationMask','unit2Flags','inequalitySymbolMask','inequalityFlags'],twoInequality:['twoFirstMask','twoSecondMask','unit2Flags','inequalitySymbolMask','inequalityFlags'],oneStep:['oneOperationMask','unit2Flags'],twoStep:['twoFirstMask','twoSecondMask','unit2Flags'],distribute:['unit2Flags'],combineTerms:['combineMask','unit2Flags'],systemGraph:['mask','graphBMask','graphDirectionMask','systemSolutionMask'],graph:['mask','graphBMask','graphDirectionMask'],extend:['extendSlopeMask','extendBMask','extendLayout'],outputs:['outputsSlopeMask','outputsBMask','outputsXMask','formMask','outputsLayout'],plotPairs:['plotLayoutMask'],slopeTable:['slopeTableMask','slopeTableAsk','slopeTableLayout'],slopePoints:['slopePointsMask','slopePointsAsk','twoPointAid'],slopeGraph:['slopeGraphMask','slopeGraphAsk'],connectTable:CONNECTION_FIELDS,connectGraph:CONNECTION_FIELDS,connectEquation:CONNECTION_FIELDS};
@@ -203,7 +203,7 @@ function validateTargetSettings(s){
  if(count<1||count>40)throw Error('Choose 1–40 questions total.');
  if(s.skillOrder && s.ordering!==0)throw Error('Skill ordering requires grouped practice.');
  if(s.questionOrder!==undefined && (s.ordering!==1||!Array.isArray(s.questionOrder)||s.questionOrder.length!==count||new Set(s.questionOrder).size!==count||s.questionOrder.some(i=>!Number.isInteger(i)||i<0||i>=count)))throw Error('Invalid custom question order.');
- if(s.mastery){const counts={};for(const a of s.activities){const t=a.id.split('-').slice(0,2).join('-');counts[t]=(counts[t]||0)+a.count;if(t==='U4-LT99')throw Error('Prerequisite skills are not mastery targets.');}if(s.ordering!==0||s.warmupBucket!=='N'||Object.values(counts).some(n=>n!==3))throw Error('Mastery checks require three questions per target.');}
+ if(s.mastery){const counts={};for(const a of s.activities){const t=a.id.split('-').slice(0,2).join('-');counts[t]=(counts[t]||0)+a.count;if(/-LT99$/.test(t))throw Error('Prerequisite skills are not mastery targets.');}if(s.ordering!==0||s.warmupBucket!=='N'||Object.values(counts).some(n=>n!==3))throw Error('Mastery checks require three questions per target.');}
 }
 function tagActivity(p,a,v){return {...p,activityId:a.id,learningTargetId:a.id.split('-').slice(0,2).join('-'),...(p.type==='slopePoints'?{twoPointAid:v.twoPointAid,...(v.twoPointTable!==undefined?{twoPointTable:v.twoPointTable,twoPointYAxis:v.twoPointYAxis}:{})}:{}),...(v?.graphTableOnly?{graphTableOnly:true}:{}),...(p.type==='extend'&&v.extendAsk!==undefined?{askMask:v.extendAsk}:{})}}
 function makeTargetProblems(s){
@@ -257,17 +257,27 @@ function reorderTargetQuestions(s,from,to){
  return {settings,problems:makeProblems(settings)};
 }
 // Representative fixed coverage; a new seed changes the actual questions.
+// Default assessment options, separate from worksheet-builder preferences.
+// Future basic/proficient/mastery levels can provide different option sets.
+const MASTERY_SKILL_OPTIONS={
+ 'U2-LT01-S02':[3,3,4], 'U2-LT01-S03':[0], 'U2-LT01-S04':[15,0],
+ 'U4-LT01-S07':[111,1], 'U4-LT02-S05':[103,1,0], 'U4-LT02-S06':[103,1,1],
+ 'U4-LT03-S03':[103,7,3], 'U4-LT04-S07':[103,4],
+ 'U4-LT05-S05':[103,4,0], 'U4-LT05-S06':[103,4,13],
+ 'U5-LT02-S01':[103,7,3,7],
+ 'U6-LT01-S01':[15,4,15,1], 'U6-LT01-S02':[3,3,4,15,1]
+};
+function masteryActivitiesForTarget(target){
+ return Object.keys(MASTERY_SKILL_OPTIONS).filter(id=>id.split('-').slice(0,2).join('-')===target);
+}
 function masterySettings(targets,seed,grid=10){
- const recipes={
- 'U6-LT01':[['U6-LT01-S01',1,[15,4,15,1]],['U6-LT01-S02',2,[3,3,4,15,1]]],
- 'U5-LT02':[['U5-LT02-S01',3,[103,7,3,7]]],
- 'U4-LT01':[['U4-LT01-S07',3,[111,1]]],
- 'U4-LT02':[['U4-LT02-S05',1,[103,1,0]],['U4-LT02-S06',2,[103,1,1]]],
- 'U4-LT03':[['U4-LT03-S03',3,[103,7,3]]],
- 'U4-LT04':[['U4-LT04-S07',3,[103,4]]],
- 'U4-LT05':[['U4-LT05-S05',1,[103,4,0]],['U4-LT05-S06',2,[103,4,13]]]
- };
- if(!targets.length||new Set(targets).size!==targets.length||targets.some(t=>!recipes[t]))throw Error('Select at least one learning target.');
- const s={version:9,seed,grid,ordering:0,warmupBucket:'N',mastery:true,activities:targets.flatMap(t=>recipes[t].map(([id,count,options])=>({id,count,options})))};
+ if(!targets.length||new Set(targets).size!==targets.length||targets.some(t=>{const n=masteryActivitiesForTarget(t).length;return n<1||n>3}))throw Error('Select at least one available learning target.');
+ const rng=rngFrom(seed),activities=[];
+ for(const t of targets){
+ const ids=masteryActivitiesForTarget(t),counts=ids.map(()=>1);
+ for(let n=ids.length;n<3;n++)counts[randint(rng,0,ids.length-1)]++;
+ ids.forEach((id,i)=>activities.push({id,count:counts[i],options:MASTERY_SKILL_OPTIONS[id].slice()}));
+ }
+ const s={version:9,seed,grid,ordering:0,warmupBucket:'N',mastery:true,activities};
  validateTargetSettings(s);return s;
 }

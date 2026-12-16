@@ -205,7 +205,7 @@ $('generate').onclick = () => {
 function targetControls(){return [...document.querySelectorAll('.worksheet-config input[type=checkbox], .worksheet-config input[type=number]')]}
 function teacherControlKey(e){const card=e.closest('[data-activity-id]');const id=card?.dataset.activityId||'';return id+'|'+(e.dataset.setting||e.dataset.maskGroup||('layout'+e.dataset.layoutChoice))+'|'+(e.dataset.maskGroup?e.value:'');}
 function saveTargetControls(){try{localStorage.setItem('mrsam-target-settings-v3',JSON.stringify({skillRanks:readSkillRanks(),controls:Object.fromEntries(targetControls().map(e=>[teacherControlKey(e),e.type==='checkbox'?e.checked:e.value])),grid:document.querySelector('input[name="gridSizeChoice"]:checked').value,ordering:$('ordering').value,warmup:$('warmupBucket').value}))}catch(e){}}
-try{const controls=targetControls(),saved=JSON.parse(localStorage.getItem('mrsam-target-settings-v3')),old=JSON.parse(localStorage.getItem('mrsam-target-settings-v2'));let data=saved||old;if(saved){controls.forEach(e=>{let k=teacherControlKey(e);if(!Object.hasOwn(saved.controls,k)&&/^U4-LT99-S(10|08)\|/.test(k))k=k.replace('U4-LT99','U4-LT03');if(Object.hasOwn(saved.controls,k)){if(e.type==='checkbox')e.checked=saved.controls[k];else e.value=saved.controls[k]}})}else if(old&&old.controls.length===controls.length+1){const conv=controls.filter(e=>/^U4-LT99-S(10|08)$/.test(e.closest('[data-activity-id]')?.dataset.activityId||'')),prior=controls.filter(e=>!conv.includes(e));prior.splice(prior.findIndex(e=>e.closest('[data-activity-id]')?.dataset.activityId==='U4-LT04-S07'),0,...conv);const moved=prior.filter(e=>e.closest('[data-activity-id]')?.dataset.activityId==='U4-LT99-S09'),remaining=prior.filter(e=>!moved.includes(e)),at=remaining.findIndex(e=>e.closest('[data-activity-id]')?.dataset.activityId==='U4-LT04-S07'),values=old.controls.slice(),block=values.splice(at,moved.length+1);remaining.forEach((e,i)=>{if(e.type==='checkbox')e.checked=values[i];else e.value=values[i]});moved.forEach((e,i)=>{if(e.type==='checkbox')e.checked=block[i];else e.value=block[i]});}if(data){document.querySelector('input[name="gridSizeChoice"][value="'+data.grid+'"]').checked=true;$('ordering').value=data.ordering;$('warmupBucket').value=data.warmup}}catch(e){}
+try{const controls=targetControls(),saved=JSON.parse(localStorage.getItem('mrsam-target-settings-v3')),old=JSON.parse(localStorage.getItem('mrsam-target-settings-v2'));let data=saved||old;if(saved){controls.forEach(e=>{let k=teacherControlKey(e);if(!Object.hasOwn(saved.controls,k)&&k.startsWith('U2-LT99-S01|'))k=k.replace('U2-LT99','U2-LT01');if(!Object.hasOwn(saved.controls,k)&&/^U4-LT99-S(10|08)\|/.test(k))k=k.replace('U4-LT99','U4-LT03');if(Object.hasOwn(saved.controls,k)){if(e.type==='checkbox')e.checked=saved.controls[k];else e.value=saved.controls[k]}})}else if(old&&old.controls.length===controls.length+1){const one=controls.filter(e=>e.closest('[data-activity-id]')?.dataset.activityId==='U2-LT99-S01'),ordered=controls.filter(e=>!one.includes(e));ordered.splice(ordered.findIndex(e=>e.closest('[data-activity-id]')?.dataset.activityId==='U2-LT01-S02'),0,...one);const conv=ordered.filter(e=>/^U4-LT99-S(10|08)$/.test(e.closest('[data-activity-id]')?.dataset.activityId||'')),prior=ordered.filter(e=>!conv.includes(e));prior.splice(prior.findIndex(e=>e.closest('[data-activity-id]')?.dataset.activityId==='U4-LT04-S07'),0,...conv);const moved=prior.filter(e=>e.closest('[data-activity-id]')?.dataset.activityId==='U4-LT99-S09'),remaining=prior.filter(e=>!moved.includes(e)),at=remaining.findIndex(e=>e.closest('[data-activity-id]')?.dataset.activityId==='U4-LT04-S07'),values=old.controls.slice(),block=values.splice(at,moved.length+1);remaining.forEach((e,i)=>{if(e.type==='checkbox')e.checked=values[i];else e.value=values[i]});moved.forEach((e,i)=>{if(e.type==='checkbox')e.checked=block[i];else e.value=block[i]});}if(data){document.querySelector('input[name="gridSizeChoice"][value="'+data.grid+'"]').checked=true;$('ordering').value=data.ordering;$('warmupBucket').value=data.warmup}}catch(e){}
 $('clearSettings').onclick=()=>{
  targetControls().forEach(e=>{if(e.type==='checkbox')e.checked=false;else e.value=0});
  $('ordering').value='0';$('teacherError').textContent='';resetSkillRanks();refreshSkillRanks();saveTargetControls();
@@ -280,7 +280,7 @@ $('masteryMode').onclick=()=>setTeacherWorkspace('mastery');
 $('previewMode').onclick=()=>setTeacherWorkspace('preview');
 for(const t of Object.values(CURRICULUM_REGISTRY).sort((a,b)=>Number(a.id.slice(1))-Number(b.id.slice(1))).flatMap(u=>u.learningTargets)){
  const row=document.createElement('label');row.className='mastery-target';row.dataset.masteryUnit=t.id.split('-')[0];
- const input=document.createElement('input');input.type='checkbox';input.value=t.id;input.disabled=!t.skills.length||t.id==='U2-LT01';input.checked=!input.disabled;
+ const input=document.createElement('input');input.type='checkbox';input.value=t.id;input.disabled=!t.skills.length||masteryActivitiesForTarget(t.id).length!==t.skills.length||t.skills.length>3;input.checked=!input.disabled;
  const title=document.createElement('span');title.textContent=learningTargetInfo(t.id).label+(t.subtitle?' — '+t.subtitle:'')+' — '+t.title;
  const count=document.createElement('small');count.textContent=input.disabled?'Coming later':'3 questions';row.append(input,title,count);$('masteryTargets').append(row);
 }
@@ -351,6 +351,8 @@ function showUnitPracticeTab(misc){
 }
 $('targetSkillsTab').onclick=()=>showUnitPracticeTab(false);
 $('miscSkillsTab').onclick=()=>showUnitPracticeTab(true);
+function showUnit2PracticeTab(misc){$('unit2TargetSkillsPanel').hidden=misc;$('unit2MiscSkillsPanel').hidden=!misc;$('unit2TargetSkillsTab').setAttribute('aria-pressed',String(!misc));$('unit2MiscSkillsTab').setAttribute('aria-pressed',String(misc));}
+$('unit2TargetSkillsTab').onclick=()=>showUnit2PracticeTab(false);$('unit2MiscSkillsTab').onclick=()=>showUnit2PracticeTab(true);
 
 /* Teacher workspace navigation. Keep all existing settings mounted across units. */
 function teacherPreviewMode(){return $('previewMode').getAttribute('aria-pressed')==='true'}
@@ -396,7 +398,7 @@ function initTeacherSidebar(){
  for(const target of panel.querySelectorAll('.learning-target')){
  const summary=target.querySelector(':scope > summary'),count=document.createElement('span');count.className='target-count';count.hidden=true;summary.append(count);
  const criteria=target.querySelector('.success-criteria');if(criteria){const heading=criteria.previousElementSibling;const d=document.createElement('details');d.className='curriculum-info target-criteria';const s=document.createElement('summary');s.textContent='Success criteria';criteria.before(d);d.append(s,criteria);if(heading?.tagName==='H4')heading.hidden=true;}
- target.open=target.dataset.learningTargetId==='U4-LT99';
+ target.open=/-LT99$/.test(target.dataset.learningTargetId);
  }
  }
  for(const [id,title,desc] of [['warmup','Warm-up','Vocabulary'],['closer','Closer','Coming later']]){

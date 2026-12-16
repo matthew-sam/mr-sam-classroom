@@ -17,6 +17,11 @@ function connectionCandidatePool(s) {
         const pts = validPoints(p, grid);
         if (pts.length < 3) continue;
 
+        if(s.graphTableOnly){
+            const chosen=pts.filter(q=>q[0]!==0);const candidates=chosen.length>=3?chosen:pts;
+            const pairs=[candidates[0],candidates[Math.floor((candidates.length-1)/2)],candidates.at(-1)];
+            pool.push({...p,graphTableOnly:true,xs:pairs.map(q=>q[0]),ys:pairs.map(q=>q[1])});continue;
+        }
         const intercept = pts.find(q => q[0] === 0);
         if (!intercept) continue;
 

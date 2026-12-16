@@ -12,7 +12,7 @@ function connectTableMarkup(p, { print = false, key = false, editable = false } 
     const cell = (val, field, hide, axis) => {
         if (!hide || key) return '<td>' + val + '</td>';
 
-        if (axis === 'x' && val === 0) return '<td class="given-zero">0</td>';
+        if (!p.graphTableOnly && axis === 'x' && val === 0) return '<td class="given-zero">0</td>';
 
         if (print) return '<td class="blank">&nbsp;</td>';
 
@@ -90,13 +90,13 @@ function renderConnection(i, p) {
     if (source !== 'connectTable') {
         const label = document.createElement('div');
         label.className = 'connect-label';
-        label.textContent = 'Complete the table: choose two integer x-values and all three y-values (x = 0 is given):';
+        label.textContent = p.graphTableOnly?'Complete the table with any three distinct integer-coordinate points on the line:':'Complete the table: choose two integer x-values and all three y-values (x = 0 is given):';
         host.append(label);
         const wrap = document.createElement('div');
         wrap.innerHTML = connectTableMarkup(p, { editable: true });
         host.append(wrap)
     }
-    if (source !== 'connectEquation') {
+    if (source !== 'connectEquation' && !p.graphTableOnly) {
         const label = document.createElement('div');
         label.className = 'connect-label';
         label.textContent = 'Write the equation:';
@@ -142,18 +142,18 @@ function checkConnection(i) {
             ok = false
         } else if (a.points.some(pt => Math.abs(pt[1] * p.d - p.n * pt[0] - p.d * p.b) > 1e-9)) ok = false;
     }
-    if (source !== 'connectEquation') {
+    if (source !== 'connectEquation' && !p.graphTableOnly) {
         const m = String(a.values.eqM || ''), b = String(a.values.eqB || '');
         if (!m.trim() || !b.trim()) missing = true;
         if (!Number.isFinite(slopeAnswerValue(m)) || Math.abs(slopeAnswerValue(m) - p.n / p.d) > 1e-9 || !b.trim() || Number(b) !== p.b) ok = false;
     }
     if (source !== 'connectTable') {
-        const xs = p.xs.map((original, j) => original === 0 ? 0 : Number(String(a.values['x' + j] ?? '').trim()));
+        const xs = p.xs.map((original, j) => !p.graphTableOnly && original === 0 ? 0 : Number(String(a.values['x' + j] ?? '').trim()));
 
         const ys = p.ys.map((_, j) => Number(String(a.values['y' + j] ?? '').trim()));
 
         for (let j = 0; j < 3; j++) {
-            const xtext = p.xs[j] === 0 ? '0' : String(a.values['x' + j] ?? '').trim();
+            const xtext = !p.graphTableOnly && p.xs[j] === 0 ? '0' : String(a.values['x' + j] ?? '').trim();
 
             const ytext = String(a.values['y' + j] ?? '').trim();
 
@@ -169,7 +169,7 @@ function checkConnection(i) {
 
         if (new Set(xs).size !== 3) ok = false;
     }
-    a.feedback = ok ? 'Correct! Great work.' : missing ? 'Complete the table, graph, and equation sections first.' : 'Not quite. Check your work.';
+    a.feedback = ok ? 'Correct! Great work.' : missing ? (p.graphTableOnly?'Complete all three rows.':'Complete the table, graph, and equation sections first.') : 'Not quite. Check your work.';
     const f = $('feedback' + i);
     f.textContent = a.feedback;
     f.className = 'feedback ' + (ok ? 'good' : 'bad');

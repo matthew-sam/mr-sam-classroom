@@ -107,7 +107,7 @@ function renderPrint(key) {
                     wrap.innerHTML = connectTableMarkup(p, { print: true, key, editable: true });
                     card.append(wrap)
                 }
-                if (p.type !== 'connectEquation') {
+                if (p.type !== 'connectEquation' && !p.graphTableOnly) {
                     const wrap = document.createElement('div');
                     wrap.className = 'print-connect-equation';
                     wrap.innerHTML = connectEquationMarkup(p, true, key);

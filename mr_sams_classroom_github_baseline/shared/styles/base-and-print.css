@@ -1729,3 +1729,5 @@ button:disabled {
  .four-up .print-two-point-table td{height:6mm}
  .four-up .slope-print:has(.print-two-point-table) .print-visual svg{max-height:54mm}
 }
+
+.unit2-solve-columns{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:center;container-type:inline-size}.unit2-solve-columns.with-explanation{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.unit2-solve-question{text-align:center;min-width:0;padding:18px 6px}.unit2-solve-expression{font-size:clamp(23px,5cqw,36px);font-weight:650}.unit2-solve-columns .unit2-explanation{margin:8px 0;padding:8px;min-width:0}.unit2-solve-columns .unit2-explain-step{text-align:left}.unit2-solve-columns .unit2-operation-options{justify-content:flex-start}.unit2-solve-columns.with-explanation .unit2-solve-question{border-left:1px solid #cbd5e1}@media(max-width:600px){.unit2-solve-columns.with-explanation{grid-template-columns:1fr}.unit2-solve-columns.with-explanation .unit2-solve-question{border-left:0;grid-row:1}.unit2-solve-columns .unit2-explain-step{text-align:center}.unit2-solve-columns .unit2-operation-options{justify-content:center}}

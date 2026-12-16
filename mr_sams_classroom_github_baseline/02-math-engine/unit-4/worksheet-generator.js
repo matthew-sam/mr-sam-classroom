@@ -82,6 +82,7 @@ function questionIdentity(p) {
     if(isUnit2Problem(p.type))return unit2Identity(p);
     if(p.type==='systemGraph')return 'systemGraph|'+p.lines.map(l=>l.verticalX!==undefined?'x='+l.verticalX:[l.n,l.d,l.b].join('/')).sort().join('|');
     const line = p.verticalX !== undefined ? 'x='+p.verticalX : p.undefinedSlope ? 'x='+(p.x ?? p.pts?.[0]?.[0] ?? p.xs?.[0]) : [p.n ?? p.rate,p.d ?? 1,p.b].join('/');
+    if(p.graphTableOnly)return 'graphTableOnly|'+line;
     if (p.type === 'graph' || p.type === 'slopeGraph' || p.type === 'connectGraph' || p.type === 'connectEquation') return p.type+'|'+line;
     if (p.type === 'slopePoints') return p.type+'|'+p.pts.map(pt=>pt.join(',')).sort().join(';');
     if (p.type === 'outputs') return p.type+'|'+line+'|'+p.xs.join(',');
@@ -165,7 +166,7 @@ const TARGET_ACTIVITIES = [
  ['U4-LT04-S09','connectGraph'],['U4-LT04-S07','slopeGraph'],
  ['U4-LT05-S01','extend'],['U4-LT05-S08','connectTable'],['U4-LT05-S05','slopeTable'],['U4-LT05-S06','slopePoints'],
  ['U4-LT99-S02','outputs'],['U4-LT99-S04','plotPairs'],['U4-LT99-S01','extend'],['U5-LT02-S01','systemGraph'],
- ['U2-LT01-S01','oneStep'], ['U2-LT01-S02','twoStep'], ['U2-LT01-S03','distribute'], ['U2-LT01-S04','combineTerms'],['U6-LT01-S01','oneInequality'],['U6-LT01-S02','twoInequality']
+ ['U2-LT01-S01','oneStep'], ['U2-LT01-S02','twoStep'], ['U2-LT01-S03','distribute'], ['U2-LT01-S04','combineTerms'],['U6-LT01-S01','oneInequality'],['U6-LT01-S02','twoInequality'],['U4-LT99-S09','connectGraph']
 ];
 const CONNECTION_FIELDS=['mask','graphBMask','connectLayout','connectZeroCenter'];
 const TARGET_FIELDS={oneInequality:['oneOperationMask','unit2Flags','inequalitySymbolMask','inequalityFlags'],twoInequality:['twoFirstMask','twoSecondMask','unit2Flags','inequalitySymbolMask','inequalityFlags'],oneStep:['oneOperationMask','unit2Flags'],twoStep:['twoFirstMask','twoSecondMask','unit2Flags'],distribute:['unit2Flags'],combineTerms:['combineMask','unit2Flags'],systemGraph:['mask','graphBMask','graphDirectionMask','systemSolutionMask'],graph:['mask','graphBMask','graphDirectionMask'],extend:['extendSlopeMask','extendBMask','extendLayout'],outputs:['outputsSlopeMask','outputsBMask','outputsXMask','formMask','outputsLayout'],plotPairs:['plotLayoutMask'],slopeTable:['slopeTableMask','slopeTableAsk','slopeTableLayout'],slopePoints:['slopePointsMask','slopePointsAsk','twoPointAid'],slopeGraph:['slopeGraphMask','slopeGraphAsk'],connectTable:CONNECTION_FIELDS,connectGraph:CONNECTION_FIELDS,connectEquation:CONNECTION_FIELDS};
@@ -176,6 +177,7 @@ function activitySettings(s,a){
  v[type==='plotPairs'?'plotCount':type+'Count']=a.count;
  Object.assign(v,{seed:s.seed,grid:s.grid,ordering:0,warmupBucket:s.warmupBucket});
  TARGET_FIELDS[type].forEach((k,i)=>v[k]=['twoPointAid','connectZeroCenter'].includes(k)?!!a.options[i]:a.options[i]);
+ if(a.id==='U4-LT99-S09'){v.graphTableOnly=true;v.connectZeroCenter=false;}
  if(a.id==='U4-LT05-S06'&&(a.options[2]&8)){v.twoPointAid=!!(a.options[2]&1);v.twoPointTable=!!(a.options[2]&2);v.twoPointYAxis=!!(a.options[2]&4);v.slopePointsMask&=~24;}
  // The extend layout byte carries an optional response mask in its high bits.
  // Values 0–2 are older codes (slope response only), unchanged.
@@ -203,7 +205,7 @@ function validateTargetSettings(s){
  if(s.questionOrder!==undefined && (s.ordering!==1||!Array.isArray(s.questionOrder)||s.questionOrder.length!==count||new Set(s.questionOrder).size!==count||s.questionOrder.some(i=>!Number.isInteger(i)||i<0||i>=count)))throw Error('Invalid custom question order.');
  if(s.mastery){const counts={};for(const a of s.activities){const t=a.id.split('-').slice(0,2).join('-');counts[t]=(counts[t]||0)+a.count;if(t==='U4-LT99')throw Error('Prerequisite skills are not mastery targets.');}if(s.ordering!==0||s.warmupBucket!=='N'||Object.values(counts).some(n=>n!==3))throw Error('Mastery checks require three questions per target.');}
 }
-function tagActivity(p,a,v){return {...p,activityId:a.id,learningTargetId:a.id.split('-').slice(0,2).join('-'),...(p.type==='slopePoints'?{twoPointAid:v.twoPointAid,...(v.twoPointTable!==undefined?{twoPointTable:v.twoPointTable,twoPointYAxis:v.twoPointYAxis}:{})}:{}),...(p.type==='extend'&&v.extendAsk!==undefined?{askMask:v.extendAsk}:{})}}
+function tagActivity(p,a,v){return {...p,activityId:a.id,learningTargetId:a.id.split('-').slice(0,2).join('-'),...(p.type==='slopePoints'?{twoPointAid:v.twoPointAid,...(v.twoPointTable!==undefined?{twoPointTable:v.twoPointTable,twoPointYAxis:v.twoPointYAxis}:{})}:{}),...(v?.graphTableOnly?{graphTableOnly:true}:{}),...(p.type==='extend'&&v.extendAsk!==undefined?{askMask:v.extendAsk}:{})}}
 function makeTargetProblems(s){
  validateTargetSettings(s);
  const r=rngFrom(s.seed), problems=[], used=new Set();
@@ -262,7 +264,7 @@ function masterySettings(targets,seed,grid=10){
  'U4-LT01':[['U4-LT01-S07',3,[111,1]]],
  'U4-LT02':[['U4-LT02-S05',1,[103,1,0]],['U4-LT02-S06',2,[103,1,1]]],
  'U4-LT03':[['U4-LT03-S03',1,[103,7,3]],['U4-LT03-S10',1,[103,7,0,1]],['U4-LT03-S08',1,[103,7,0,1]]],
- 'U4-LT04':[['U4-LT04-S07',2,[103,4]],['U4-LT04-S09',1,[103,7,0,1]]],
+ 'U4-LT04':[['U4-LT04-S07',3,[103,4]]],
  'U4-LT05':[['U4-LT05-S05',1,[103,4,0]],['U4-LT05-S06',2,[103,4,13]]]
  };
  if(!targets.length||new Set(targets).size!==targets.length||targets.some(t=>!recipes[t]))throw Error('Select at least one learning target.');

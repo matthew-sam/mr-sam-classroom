@@ -35,6 +35,7 @@ combineTerms:Object.freeze({id:'U2-S04',unit:2,name:'Combine like terms',generat
 // Read the ID/label by problem.type; leave the original problem object untouched.
 function skillInfo(problemOrType) {
     const type = typeof problemOrType === 'string' ? problemOrType : problemOrType?.type;
+    if(typeof problemOrType==='object'&&problemOrType?.graphTableOnly)return {...SKILL_REGISTRY.connectGraph,name:'Graph to table'};
     return SKILL_REGISTRY[type] || {id:'UNKNOWN', unit:null, name:'Unknown skill'};
 }
 function skillLabel(problemOrType) {
@@ -79,7 +80,7 @@ U5:{"id":"U5","title":"Systems of Equations","standards":[{"id":"A.REI.12","desc
                 ]
             }
         ],
-        "miscSkills": ["U4-S02","U4-S04","U4-S01"],
+        "miscSkills": ["U4-S02","U4-S04","U4-S01","U4-S09"],
         "learningTargets": [
             {
                 "title": "I can use slope triangles to find the slope of lines.",
@@ -168,11 +169,9 @@ U5:{"id":"U5","title":"Systems of Equations","standards":[{"id":"A.REI.12","desc
                     "F.BF.1"
                 ],
                 "skills": [
-                    "U4-S09"
-                ],
-                "relatedSkills": [
                     "U4-S07"
                 ],
+                "relatedSkills": [],
                 "id": "U4-LT04"
             },
             {

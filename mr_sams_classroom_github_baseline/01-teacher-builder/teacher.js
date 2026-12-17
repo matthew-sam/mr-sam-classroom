@@ -166,7 +166,7 @@ function updateTeacher() {
             gridOpen = true;
             previousTarget = targetId;
         }
-        html += '<div class="equation"'+(s.ordering===1?' draggable="true" data-reorder-index="'+i+'"':'')+'><span><span class="skill-id">' + skillLabel(ps[i]) + '</span><span class="num">' + (i + 1) + '.</span><span class="eqtext" style="font-size:15px">' + problemPrompt(ps[i]) + '</span></span><div class="preview-card-actions"><button type="button" class="subbtn" data-expand-question="'+i+'" aria-expanded="'+previewExpanded.has(i)+'">'+(previewExpanded.has(i)?'Collapse':'Expand')+'</button><button type="button" class="subbtn regenerate-question" data-question-index="' + i + '" title="Regenerate question ' + (i+1) + '" aria-label="Regenerate question ' + (i+1) + '"><span aria-hidden="true">&#x21bb;</span></button><button type="button" class="subbtn" data-edit-question="'+i+'" aria-expanded="'+previewSettingsOpen.has(i)+'">Settings</button></div><div class="preview-question-settings" data-settings-host="'+i+'" hidden></div><div class="preview-student-question" data-student-host="'+i+'" hidden></div></div>';
+        html += '<div class="equation"'+(s.ordering===1?' draggable="true" data-reorder-index="'+i+'"':'')+'><div class="preview-question-header"><span><span class="skill-id">' + skillLabel(ps[i]) + '</span><span class="num">' + (i + 1) + '.</span><span class="eqtext" style="font-size:15px">' + problemPrompt(ps[i]) + '</span></span><div class="preview-card-actions"><button type="button" class="subbtn" data-expand-question="'+i+'" aria-expanded="'+previewExpanded.has(i)+'">'+(previewExpanded.has(i)?'Collapse':'Expand')+'</button><button type="button" class="subbtn regenerate-question" data-question-index="' + i + '" title="Regenerate question ' + (i+1) + '" aria-label="Regenerate question ' + (i+1) + '"><span aria-hidden="true">&#x21bb;</span></button><button type="button" class="subbtn" data-edit-question="'+i+'" aria-expanded="'+previewSettingsOpen.has(i)+'">Settings</button></div></div><div class="preview-question-settings" data-settings-host="'+i+'" hidden></div><div class="preview-student-question" data-student-host="'+i+'" hidden></div></div>';
     }
     html += (gridOpen ? '</div>' : '') + '</div>';
     $('teacherContent').innerHTML = html;
@@ -376,6 +376,7 @@ function updateSidebarSummary(){
  for(const btn of $('teacherUnitNav').querySelectorAll('[data-unit]')){const n=counts.get(btn.dataset.unit)||0;btn.querySelector('.nav-count').textContent=n?String(n):'';btn.querySelector('.nav-count').hidden=!n;}
  for(const target of document.querySelectorAll('#teacherView .learning-target[data-learning-target-id]')){const n=targetCounts.get(target.dataset.learningTargetId)||0;const label=target.querySelector(':scope > summary .target-count');if(label){label.textContent=n?n+' selected':'';label.hidden=!n;}}
  $('sidebarGenerate').textContent=mastery?'Generate mastery check':'Generate worksheet';$('sidebarClear').textContent=mastery?'Clear targets':'Clear selections';$('sidebarGenerate').hidden=preview;$('sidebarClear').hidden=preview;$('sidebarPreview').hidden=preview;$('sidebarPreview').disabled=!current;for(const b of $('teacherUnitNav').querySelectorAll('[data-unit]')){b.disabled=false;}
+ updateTargetNavigation(targetCounts);
  const warm=$('warmupBucket'),order=$('ordering'),grid=document.querySelector('input[name="gridSizeChoice"]:checked');if($('globalSettingsSummary'))$('globalSettingsSummary').textContent=(order.value==='0'?'Grouped':'Mixed')+' · ±'+grid.value;const warmLabel=$('teacherUnitNav').querySelector('[data-unit="warmup"] .nav-name');if(warmLabel)warmLabel.textContent=warm.value==='N'?'Off':'Vocabulary · On';
 }
 function selectTeacherUnit(id){
@@ -389,6 +390,20 @@ function selectTeacherUnit(id){
  $('masteryUnitTitle').textContent=nav.querySelector('[data-unit="'+id+'"] .nav-name').textContent;
  try{localStorage.setItem('mrsam-teacher-unit',id)}catch(e){}
  updateSidebarSummary();
+}
+function updateTargetNavigation(counts=new Map()){
+ const side=$('teacherTargetSidebar'),nav=$('teacherTargetNav');if(!side||!nav)return;
+ const preview=teacherPreviewMode(),mastery=teacherMasteryMode(),unit=selectedTeacherUnit();
+ const ids=preview?[...new Set((current?.problems||[]).map(p=>p.learningTargetId).filter(Boolean))]:mastery?[...$('masteryTargets').querySelectorAll('input')].map(e=>e.value).filter(id=>id.startsWith(unit+'-')):[...document.querySelectorAll('.worksheet-config [data-learning-target-id]')].map(e=>e.dataset.learningTargetId).filter(id=>id.startsWith(unit+'-'));
+ side.hidden=!ids.length;side.closest('.teacher-workspace-shell').classList.toggle('has-target-sidebar',!!ids.length);
+ const key=(preview?'preview':mastery?'mastery':'practice')+'|'+ids.join(',');if(nav.dataset.key!==key){nav.dataset.key=key;nav.replaceChildren();for(const id of ids){const b=document.createElement('button');b.type='button';b.className='target-nav-button';b.dataset.target=id;const label=document.createElement('span');label.textContent=/-LT99$/.test(id)?'Prerequisite / misc.':(learningTargetInfo(id)?.label||id).replace('Learning Target ','LT ');if(preview&&/-LT99$/.test(id))label.textContent='Unit '+id.split('-')[0].slice(1)+' misc.';const count=document.createElement('span');count.className='target-nav-count';b.append(label,count);b.onclick=()=>jumpToTeacherTarget(id);nav.append(b);}}
+ for(const b of nav.querySelectorAll('button')){const n=counts.get(b.dataset.target)||0;b.querySelector('.target-nav-count').textContent=n?String(n):'';}
+}
+function jumpToTeacherTarget(id){
+ let target;if(teacherPreviewMode()){const i=current?.problems.findIndex(p=>p.learningTargetId===id);if(i>=0)target=$('teacherContent').querySelector('button.regenerate-question[data-question-index="'+i+'"]')?.closest('.equation');}
+ else if(teacherMasteryMode()){target=[...$('masteryTargets').querySelectorAll('input')].find(e=>e.value===id)?.closest('label');}
+ else {if(id.startsWith('U2-'))showUnit2PracticeTab(id.endsWith('-LT99'));if(id.startsWith('U4-'))showUnitPracticeTab(id.endsWith('-LT99'));target=document.querySelector('.worksheet-config [data-learning-target-id="'+id+'"]');if(target)target.open=true;}
+ if(target){for(const b of $('teacherTargetNav').querySelectorAll('button'))b.setAttribute('aria-current',String(b.dataset.target===id));target.scrollIntoView({behavior:'smooth',block:'start'});}
 }
 function initTeacherSidebar(){
  const shell=document.querySelector('.teacher-workspace-main'),nav=$('teacherUnitNav');
